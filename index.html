@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <!-- Firebase SDK (Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -82,6 +85,10 @@
                             <div class="flex items-center gap-2">
                                 <h1 id="portal-title" contenteditable="true" onblur="saveSettings()" class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent focus:outline-none focus:ring-1 focus:ring-purple-500 rounded px-1" title="Başlığı düzenlemek için tıkla">MN Archive</h1>
                                 <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">MN</span>
+                                <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800" title="Firebase Canlı Senkronizasyon Durumu">
+                                    <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                    <span id="cloud-sync-text">Bağlanıyor...</span>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -721,6 +728,14 @@
             view: 'grid'
         };
 
+        // ==========================================
+        // FIREBASE REALTIME DATABASE AYARI
+        // ==========================================
+        const FIREBASE_DB_URL = 'https://mn-archive-6f16c-default-rtdb.europe-west1.firebasedatabase.app/';
+        let dbRef = null;
+        let isFirebaseReady = false;
+        let isApplyingRemoteUpdate = false;
+
         let coverSearchTimer = null;
         let coverMatches = [];
         let currentCoverMatchIndex = 0;
@@ -730,11 +745,124 @@
             applySettingsToUI();
             renderApp();
             lucide.createIcons();
+            initFirebaseSync();
 
             if (state.records.some(r => !r.cover)) {
                 fetchAllMissingCovers(true);
             }
         });
+
+        function updateCloudBadge(status, text) {
+            const dot = document.getElementById('cloud-sync-dot');
+            const label = document.getElementById('cloud-sync-text');
+            if (!dot || !label) return;
+            label.innerText = text;
+            if (status === 'online') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]';
+            } else if (status === 'error') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+            }
+        }
+
+        function sanitizeCuratedLists(rawLists) {
+            const clean = { u1_top100: [], u1_recent15: [], u2_top100: [], u2_recent15: [] };
+            if (!rawLists) return clean;
+            Object.keys(clean).forEach(k => {
+                const val = rawLists[k];
+                if (Array.isArray(val)) {
+                    clean[k] = val.filter(Boolean);
+                } else if (val && typeof val === 'object') {
+                    clean[k] = Object.values(val).filter(Boolean);
+                }
+            });
+            return clean;
+        }
+
+        function initFirebaseSync() {
+            const cleanUrl = (FIREBASE_DB_URL || '').trim().replace(/\/$/, '');
+            if (!cleanUrl || cleanUrl === 'BURAYA_FIREBASE_REALTIME_DB_URL_YAZ' || !cleanUrl.startsWith('http')) {
+                updateCloudBadge('error', 'URL Girilmedi');
+                return;
+            }
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp({ databaseURL: cleanUrl });
+                }
+                dbRef = firebase.database().ref('mn_archive_v1');
+
+                // Bağlantı durumunu anlık takip et
+                firebase.database().ref('.info/connected').on('value', (snap) => {
+                    if (snap.val() === true) {
+                        updateCloudBadge('online', 'Canlı Ortak');
+                    } else {
+                        updateCloudBadge('connecting', 'Çevrimdışı');
+                    }
+                });
+
+                // Buluttaki değişiklikleri anında tüm cihazlara yansıt
+                dbRef.on('value', (snapshot) => {
+                    const remoteData = snapshot.val();
+                    if (!remoteData) {
+                        // Veritabanı henüz boşsa mevcut yerel veriyi ilk kez yükle
+                        isFirebaseReady = true;
+                        pushStateToFirebase();
+                        return;
+                    }
+
+                    isApplyingRemoteUpdate = true;
+                    isFirebaseReady = true;
+
+                    if (remoteData.records) {
+                        const rawRecords = Array.isArray(remoteData.records)
+                            ? remoteData.records.filter(Boolean)
+                            : Object.values(remoteData.records).filter(Boolean);
+                        state.records = rawRecords.map(normalizeRecordRatings);
+                    } else {
+                        state.records = [];
+                    }
+
+                    state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
+
+                    if (remoteData.settings) {
+                        state.settings = { ...state.settings, ...remoteData.settings };
+                    }
+
+                    localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
+                        records: state.records,
+                        curatedLists: state.curatedLists,
+                        settings: state.settings
+                    }));
+
+                    applySettingsToUI();
+                    renderApp();
+                    isApplyingRemoteUpdate = false;
+                }, (err) => {
+                    console.error('Firebase okuma hatası:', err);
+                    updateCloudBadge('error', 'İzin Hatası');
+                    showToast('Firebase erişim hatası! Rules sekmesinden read/write true yapmalısın.', 'error');
+                });
+            } catch (err) {
+                console.error('Firebase başlatma hatası:', err);
+                updateCloudBadge('error', 'Bağlantı Hatası');
+            }
+        }
+
+        function pushStateToFirebase() {
+            if (!dbRef || !isFirebaseReady || isApplyingRemoteUpdate) return;
+            const payload = JSON.parse(JSON.stringify({
+                records: state.records,
+                curatedLists: state.curatedLists,
+                settings: state.settings,
+                updatedAt: Date.now()
+            }));
+            dbRef.set(payload).catch(err => {
+                console.error('Firebase yazma hatası:', err);
+                showToast('Buluta kaydedilirken hata oluştu.', 'error');
+            });
+        }
 
         function normalizeRecordRatings(rec) {
             if (rec.rating1 === undefined || rec.rating2 === undefined) {
@@ -783,6 +911,7 @@
                 curatedLists: state.curatedLists,
                 settings: state.settings
             }));
+            pushStateToFirebase();
         }
 
         // ==========================================
