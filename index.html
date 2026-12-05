@@ -1944,11 +1944,23 @@
             document.getElementById('fetch-missing-covers-btn').style.display = hasMissingCovers ? 'flex' : 'none';
 
             if (total > 0) {
-                const eraCounts = {};
+               const eraCounts = {};
 const genreCounts = {};
 state.records.forEach(r => {
-    const eraLabel = getEraBucketLabel(r.year);
-    if (eraLabel) eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
+    const y = Number(r.year);
+    if (y) {
+        let eraLabel;
+        if (y >= 2020 && y <= 2023) eraLabel = '2020–2023';
+        else if (y === 2024) eraLabel = '2024';
+        else if (y === 2025) eraLabel = '2025';
+        else if (y === 2026) eraLabel = '2026';
+        else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
+        else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
+        else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
+        else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
+
+        eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
+    }
     if (r.genre) genreCounts[r.genre] = (genreCounts[r.genre] || 0) + 1;
 });
 const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
