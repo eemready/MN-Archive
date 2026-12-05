@@ -601,113 +601,7 @@
             }
         };
 
-        const SAMPLE_RECORDS = [
-            {
-                id: 'sample-1',
-                title: 'Neyim Var Ki',
-                artist: 'Ceza & Sagopa Kajmer',
-                year: 2004,
-                genre: 'Türkçe Rap',
-                vibe: 'Efsane Klasik',
-                recommender: 'user1',
-                rating1: 5,
-                rating2: 5,
-                note: 'Türkçe Rap tarihinin zirve noktası. Her dinleyişte ilk günkü tüyleri diken diken etme garantili.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000001
-            },
-            {
-                id: 'sample-2',
-                title: 'Suspus',
-                artist: 'Ceza',
-                year: 2015,
-                genre: 'Türkçe Rap',
-                vibe: 'Hype / Enerji',
-                recommender: 'user2',
-                rating1: 4,
-                rating2: 5,
-                note: 'Klibi ve flow hızı efsane. Arabada ses sistemini test etmek için birebir.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000002
-            },
-            {
-                id: 'sample-3',
-                title: 'Affetmem',
-                artist: 'Blok3',
-                year: 2023,
-                genre: 'Arabesk-Trap',
-                vibe: 'Gece Yolculuğu',
-                recommender: 'user2',
-                rating1: 3,
-                rating2: 4,
-                note: 'Gece uzun yolda camlar hafif aralıkken akıp gidiyor.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000003
-            },
-            {
-                id: 'sample-4',
-                title: 'Bir Pesimistin Gözyaşları',
-                artist: 'Sagopa Kajmer',
-                year: 2004,
-                genre: 'Türkçe Rap',
-                vibe: 'Efkar',
-                recommender: 'user1',
-                rating1: 5,
-                rating2: 4,
-                note: 'Karanlık beatler ve derin sözler. Kış gecelerinin vazgeçilmez albümü.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000004
-            },
-            {
-                id: 'sample-5',
-                title: 'Müptezhel (Albüm)',
-                artist: 'Ezhel',
-                year: 2017,
-                genre: 'Türkçe Rap',
-                vibe: 'Chill / Kafa Dinleme',
-                recommender: 'user1',
-                rating1: 5,
-                rating2: 5,
-                note: 'Türkiye\'de trap ve modern sound\'un kırılma noktası. Şehir ve Geceler hala taze.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000005
-            },
-            {
-                id: 'sample-6',
-                title: 'Resimdeki Gözyaşları',
-                artist: 'Cem Karaca',
-                year: 1968,
-                genre: 'Anadolu Rock',
-                vibe: 'Efsane Klasik',
-                recommender: 'user2',
-                rating1: 5,
-                rating2: 5,
-                note: 'Zaman ötesi bir yorum. "Mutlaka arşivde dursun" denen şaheser.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000006
-            },
-            {
-                id: 'sample-7',
-                title: 'Karanlıkta',
-                artist: 'Motive',
-                year: 2023,
-                genre: 'Türkçe Rap',
-                vibe: 'Gece Yolculuğu',
-                recommender: 'user2',
-                rating1: 0,
-                rating2: 0,
-                note: 'Yeni dönem sound olarak önerildi, bu hafta sonu dinleyip puanlayacağız.',
-                cover: '',
-                isSample: true,
-                createdAt: 1700000007
-            }
-        ];
+       
 
         // Uygulama Durumu (State)
         let state = {
@@ -2051,16 +1945,16 @@
 
             if (total > 0) {
                 const eraCounts = {};
-                const genreCounts = {};
-                state.records.forEach(r => {
-                    const decade = Math.floor(r.year / 10) * 10 + "'ler";
-                    eraCounts[decade] = (eraCounts[decade] || 0) + 1;
-                    if (r.genre) genreCounts[r.genre] = (genreCounts[r.genre] || 0) + 1;
-                });
-                const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
-                const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
-                document.getElementById('stat-top-era').innerText = topEra ? `${topEra[0]} (${topEra[1]})` : '-';
-                document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '-';
+const genreCounts = {};
+state.records.forEach(r => {
+    const eraLabel = getEraBucketLabel(r.year);
+    if (eraLabel) eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
+    if (r.genre) genreCounts[r.genre] = (genreCounts[r.genre] || 0) + 1;
+});
+const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
+const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+document.getElementById('stat-top-era').innerText = topEra ? `${topEra[0]} (${topEra[1]})` : '-';
+document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '-';
             } else {
                 document.getElementById('stat-top-era').innerText = '-';
                 document.getElementById('stat-top-genre').innerText = '-';
