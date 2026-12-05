@@ -841,6 +841,10 @@
             loadFromStorage();
             applySettingsToUI();
             renderApp();
+			const initLat = getLatestAddedRecord();
+            if (initLat) lastKnownLatestId = initLat.id;
+            armBgAutoPlayOnFirstGesture();
+            syncBackgroundPlayerWithLatest(true);
             lucide.createIcons();
             initFirebaseSync();
 
@@ -935,6 +939,11 @@
 
                     applySettingsToUI();
                     renderApp();
+					const curLat = getLatestAddedRecord();
+                    if (curLat && curLat.id !== lastKnownLatestId) {
+                        lastKnownLatestId = curLat.id;
+                        syncBackgroundPlayerWithLatest(true);
+                    }
                     isApplyingRemoteUpdate = false;
                 }, (err) => {
                     console.error('Firebase okuma hatası:', err);
@@ -2578,7 +2587,10 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 state.records.unshift(recordData);
                 showToast(`"${recordData.title}" (${recordData.year}) arşive eklendi!`, 'success');
             }
-
+if (!editId) {
+                lastKnownLatestId = recordData.id;
+                syncBackgroundPlayerWithLatest(true);
+            }
             saveToStorage();
             closeAddModal();
             renderApp();
