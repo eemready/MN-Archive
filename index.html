@@ -741,7 +741,7 @@
 
             audio.src = previewUrl;
             audio.volume = 0.18;
-            audio.loop = true;
+            audio.loop = false;
 
             if (shouldAutoPlay) {
                 audio.play().then(() => {
@@ -858,6 +858,13 @@
             e.stopPropagation();
             playRecordFromCover(playBtn.dataset.bgPlayId);
         });
+		if (bgAudioEl) {
+            bgAudioEl.addEventListener('ended', () => {
+                const hintEl = document.getElementById('player-status-hint');
+                if (hintEl) hintEl.innerText = 'Tamamlandı';
+                updatePlayerButtonUI(false);
+            });
+        }
         const LIST_CONFIGS = {
             u1_top100: {
                 key: 'u1_top100',
