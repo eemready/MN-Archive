@@ -1083,7 +1083,7 @@
             return rec;
         }
 
-        function loadFromStorage() {
+       function loadFromStorage() {
             const savedData = localStorage.getItem('bizim_arsiv_data_v1');
             if (savedData) {
                 try {
@@ -1104,10 +1104,10 @@
                     }
                 } catch (e) {
                     console.error('Veri okuma hatası:', e);
-                    state.records = [...SAMPLE_RECORDS];
+                    state.records = [];
                 }
             } else {
-                state.records = [...SAMPLE_RECORDS];
+                state.records = [];
                 saveToStorage();
             }
         }
