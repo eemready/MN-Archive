@@ -984,7 +984,7 @@
 
         function initFirebaseSync() {
             const cleanUrl = (FIREBASE_DB_URL || '').trim().replace(/\/$/, '');
-            if (!cleanUrl || cleanUrl === 'BURAYA_FIREBASE_REALTIME_DB_URL_YAZ' || !cleanUrl.startsWith('http')) {
+            if (!cleanUrl || cleanUrl === 'https://mn-archive-6f16c-default-rtdb.europe-west1.firebasedatabase.app/' || !cleanUrl.startsWith('http')) {
                 updateCloudBadge('error', 'URL Girilmedi');
                 return;
             }
