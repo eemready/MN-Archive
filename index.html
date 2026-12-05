@@ -325,6 +325,7 @@
         <!-- Dinamik olarak renderCuratedListView() doldurur -->
     </main>
 <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
+    <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER PLAYER) -->
     <div id="bg-player-bar" class="sticky bottom-0 z-30 glass-panel border-t border-zinc-800/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -333,18 +334,27 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
+                        <span id="player-mode-badge" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
                         <span id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Henüz şarkı yok</span>
                     </div>
                     <p id="player-track-artist" class="text-[11px] text-zinc-400 truncate">-</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500">Oto çalma aktif</span>
-                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500 mr-1">Oto çalma aktif</span>
+
+                <button type="button" onclick="playPrevBgTrack()" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-all active:scale-95" title="Önceki Şarkı">
+                    <i data-lucide="skip-back" class="w-4 h-4"></i>
+                </button>
+
+                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95" title="Oynat / Duraklat">
                     <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
-                    <span id="player-toggle-label">Çal</span>
+                    <span id="player-toggle-label">Oynat</span>
+                </button>
+
+                <button type="button" onclick="playNextBgTrack()" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-all active:scale-95" title="Sonraki Şarkı">
+                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
@@ -607,7 +617,7 @@
                         updatePlayerButtonUI(true);
                     }).catch(() => {});
                 } else if (!audio || !audio.src) {
-                    syncBackgroundPlayerWithLatest(true);
+                    loadAndPlayBgRecord(getLatestAddedRecord(), true, 'Son Eklenen');
                 }
             };
 
@@ -616,9 +626,14 @@
             document.addEventListener('touchstart', tryStart, { once: true });
         }
 
+        function getOrderedBgRecords() {
+            if (!Array.isArray(state.records) || state.records.length === 0) return [];
+            return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        }
+
         function getLatestAddedRecord() {
-            if (!Array.isArray(state.records) || state.records.length === 0) return null;
-            return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
+            const ordered = getOrderedBgRecords();
+            return ordered.length > 0 ? ordered[0] : null;
         }
 
         function fetchDeezerPreviewOnly(title, artist) {
@@ -658,43 +673,45 @@
         function updatePlayerButtonUI(isPlaying) {
             const label = document.getElementById('player-toggle-label');
             const icon = document.getElementById('player-toggle-icon');
-            if (label) label.innerText = isPlaying ? 'Duraklat' : 'Çal';
+            if (label) label.innerText = isPlaying ? 'Duraklat' : 'Oynat';
             if (icon) {
                 icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
                 lucide.createIcons();
             }
         }
 
-        async function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
+        async function loadAndPlayBgRecord(targetRecord, shouldAutoPlay = true, badgeText = 'Arşiv') {
             const audio = document.getElementById('bg-audio-element');
             const titleEl = document.getElementById('player-track-title');
             const artistEl = document.getElementById('player-track-artist');
             const coverBox = document.getElementById('player-cover-box');
             const hintEl = document.getElementById('player-status-hint');
+            const badgeEl = document.getElementById('player-mode-badge');
             if (!audio || !titleEl || !artistEl) return;
 
-            const latest = getLatestAddedRecord();
-            if (!latest) {
+            if (!targetRecord) {
                 currentBgRecordId = null;
                 audio.pause();
                 audio.removeAttribute('src');
                 titleEl.innerText = 'Henüz şarkı yok';
                 artistEl.innerText = '-';
+                if (badgeEl) badgeEl.innerText = 'Son Eklenen';
                 if (hintEl) hintEl.innerText = 'Arşiv boş';
                 updatePlayerButtonUI(false);
                 return;
             }
 
-            titleEl.innerText = latest.title;
-            artistEl.innerText = `${latest.artist} (${latest.year || ''})`;
+            if (badgeEl) badgeEl.innerText = badgeText;
+            titleEl.innerText = targetRecord.title;
+            artistEl.innerText = `${targetRecord.artist} (${targetRecord.year || ''})`;
             if (coverBox) {
-                coverBox.innerHTML = latest.cover
-                    ? `<img src="${escapeHTML(latest.cover)}" alt="" class="w-full h-full object-cover">`
+                coverBox.innerHTML = targetRecord.cover
+                    ? `<img src="${escapeHTML(targetRecord.cover)}" alt="" class="w-full h-full object-cover">`
                     : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
                 lucide.createIcons();
             }
 
-            if (currentBgRecordId === latest.id && audio.src) {
+            if (currentBgRecordId === targetRecord.id && audio.src) {
                 if (shouldAutoPlay && audio.paused) {
                     audio.play().then(() => {
                         if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
@@ -708,11 +725,11 @@
                 return;
             }
 
-            currentBgRecordId = latest.id;
+            currentBgRecordId = targetRecord.id;
             if (hintEl) hintEl.innerText = 'Deezer önizlemesi aranıyor...';
 
-            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist);
-            if (currentBgRecordId !== latest.id) return;
+            const previewUrl = await fetchDeezerPreviewOnly(targetRecord.title, targetRecord.artist);
+            if (currentBgRecordId !== targetRecord.id) return;
 
             if (!previewUrl) {
                 audio.pause();
@@ -738,13 +755,39 @@
             }
         }
 
+        function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
+            return loadAndPlayBgRecord(getLatestAddedRecord(), shouldAutoPlay, 'Son Eklenen');
+        }
+
+        function stepBgTrack(delta) {
+            const ordered = getOrderedBgRecords();
+            if (ordered.length === 0) return;
+
+            const curIdx = ordered.findIndex(r => r.id === currentBgRecordId);
+            const baseIdx = curIdx === -1 ? 0 : curIdx;
+            const nextIdx = (baseIdx + delta + ordered.length) % ordered.length;
+            const nextRecord = ordered[nextIdx];
+            const badge = nextIdx === 0 ? 'Son Eklenen' : `#${nextIdx + 1}/${ordered.length}`;
+
+            currentBgRecordId = null;
+            loadAndPlayBgRecord(nextRecord, true, badge);
+        }
+
+        function playPrevBgTrack() {
+            stepBgTrack(-1);
+        }
+
+        function playNextBgTrack() {
+            stepBgTrack(1);
+        }
+
         function toggleBackgroundAudio() {
             const audio = document.getElementById('bg-audio-element');
             const hintEl = document.getElementById('player-status-hint');
             if (!audio) return;
 
             if (!audio.src) {
-                syncBackgroundPlayerWithLatest(true);
+                loadAndPlayBgRecord(getLatestAddedRecord(), true, 'Son Eklenen');
                 return;
             }
 
