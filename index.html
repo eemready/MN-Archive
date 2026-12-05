@@ -324,7 +324,32 @@
     <main id="curated-main-section" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Dinamik olarak renderCuratedListView() doldurur -->
     </main>
+<!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
+    <div id="bg-player-bar" class="sticky bottom-0 z-30 glass-panel border-t border-zinc-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="player-cover-box" class="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                    <i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
+                        <span id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Henüz şarkı yok</span>
+                    </div>
+                    <p id="player-track-artist" class="text-[11px] text-zinc-400 truncate">-</p>
+                </div>
+            </div>
 
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500">Oto çalma aktif</span>
+                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95">
+                    <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span id="player-toggle-label">Çal</span>
+                </button>
+            </div>
+        </div>
+        <audio id="bg-audio-element" preload="auto" class="hidden"></audio>
+    </div>
     <!-- FOOTER -->
     <footer class="border-t border-zinc-900 py-6 mt-12 text-center text-xs text-zinc-500">
         <p>MarwiNessa</p>
@@ -562,6 +587,180 @@
 
     <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
     <script>
+		const bgAudioEl = document.getElementById('bg-audio-element');
+        if (bgAudioEl) bgAudioEl.volume = 0.18;
+        let currentBgRecordId = null;
+        let lastKnownLatestId = null;
+        let bgAutoPlayArmed = false;
+
+        function armBgAutoPlayOnFirstGesture() {
+            if (bgAutoPlayArmed) return;
+            bgAutoPlayArmed = true;
+
+            const tryStart = () => {
+                bgAutoPlayArmed = false;
+                const audio = document.getElementById('bg-audio-element');
+                const hintEl = document.getElementById('player-status-hint');
+                if (audio && audio.src && audio.paused) {
+                    audio.play().then(() => {
+                        if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                        updatePlayerButtonUI(true);
+                    }).catch(() => {});
+                } else if (!audio || !audio.src) {
+                    syncBackgroundPlayerWithLatest(true);
+                }
+            };
+
+            document.addEventListener('click', tryStart, { once: true });
+            document.addEventListener('keydown', tryStart, { once: true });
+            document.addEventListener('touchstart', tryStart, { once: true });
+        }
+
+        function getLatestAddedRecord() {
+            if (!Array.isArray(state.records) || state.records.length === 0) return null;
+            return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
+        }
+
+        function fetchDeezerPreviewOnly(title, artist) {
+            return new Promise((resolve) => {
+                const { cleanTitle, cleanArtist } = normalizeMusicQuery(title, artist);
+                const query = `${cleanArtist} ${cleanTitle}`.trim();
+                if (!query) return resolve(null);
+
+                const cbName = 'bg_dz_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    resolve(null);
+                }, 4500);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(res) {
+                    cleanup();
+                    const item = res && Array.isArray(res.data) ? res.data.find(d => d.preview) : null;
+                    resolve(item ? item.preview : null);
+                };
+
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=5&output=jsonp&callback=${cbName}`;
+                script.onerror = () => {
+                    cleanup();
+                    resolve(null);
+                };
+                document.body.appendChild(script);
+            });
+        }
+
+        function updatePlayerButtonUI(isPlaying) {
+            const label = document.getElementById('player-toggle-label');
+            const icon = document.getElementById('player-toggle-icon');
+            if (label) label.innerText = isPlaying ? 'Duraklat' : 'Çal';
+            if (icon) {
+                icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+                lucide.createIcons();
+            }
+        }
+
+        async function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
+            const audio = document.getElementById('bg-audio-element');
+            const titleEl = document.getElementById('player-track-title');
+            const artistEl = document.getElementById('player-track-artist');
+            const coverBox = document.getElementById('player-cover-box');
+            const hintEl = document.getElementById('player-status-hint');
+            if (!audio || !titleEl || !artistEl) return;
+
+            const latest = getLatestAddedRecord();
+            if (!latest) {
+                currentBgRecordId = null;
+                audio.pause();
+                audio.removeAttribute('src');
+                titleEl.innerText = 'Henüz şarkı yok';
+                artistEl.innerText = '-';
+                if (hintEl) hintEl.innerText = 'Arşiv boş';
+                updatePlayerButtonUI(false);
+                return;
+            }
+
+            titleEl.innerText = latest.title;
+            artistEl.innerText = `${latest.artist} (${latest.year || ''})`;
+            if (coverBox) {
+                coverBox.innerHTML = latest.cover
+                    ? `<img src="${escapeHTML(latest.cover)}" alt="" class="w-full h-full object-cover">`
+                    : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
+                lucide.createIcons();
+            }
+
+            if (currentBgRecordId === latest.id && audio.src) {
+                if (shouldAutoPlay && audio.paused) {
+                    audio.play().then(() => {
+                        if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                        updatePlayerButtonUI(true);
+                    }).catch(() => {
+                        if (hintEl) hintEl.innerText = 'İlk tıkta oto başlar';
+                        armBgAutoPlayOnFirstGesture();
+                        updatePlayerButtonUI(false);
+                    });
+                }
+                return;
+            }
+
+            currentBgRecordId = latest.id;
+            if (hintEl) hintEl.innerText = 'Deezer önizlemesi aranıyor...';
+
+            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist);
+            if (currentBgRecordId !== latest.id) return;
+
+            if (!previewUrl) {
+                audio.pause();
+                audio.removeAttribute('src');
+                if (hintEl) hintEl.innerText = 'Deezer önizlemesi bulunamadı';
+                updatePlayerButtonUI(false);
+                return;
+            }
+
+            audio.src = previewUrl;
+            audio.volume = 0.18;
+            audio.loop = true;
+
+            if (shouldAutoPlay) {
+                audio.play().then(() => {
+                    if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                    updatePlayerButtonUI(true);
+                }).catch(() => {
+                    if (hintEl) hintEl.innerText = 'İlk tıkta oto başlar';
+                    armBgAutoPlayOnFirstGesture();
+                    updatePlayerButtonUI(false);
+                });
+            }
+        }
+
+        function toggleBackgroundAudio() {
+            const audio = document.getElementById('bg-audio-element');
+            const hintEl = document.getElementById('player-status-hint');
+            if (!audio) return;
+
+            if (!audio.src) {
+                syncBackgroundPlayerWithLatest(true);
+                return;
+            }
+
+            if (audio.paused) {
+                audio.play().then(() => {
+                    if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                    updatePlayerButtonUI(true);
+                }).catch(() => {
+                    showToast('Ses çalınamadı.', 'error');
+                });
+            } else {
+                audio.pause();
+                if (hintEl) hintEl.innerText = 'Duraklatıldı';
+                updatePlayerButtonUI(false);
+            }
+        }
         const LIST_CONFIGS = {
             u1_top100: {
                 key: 'u1_top100',
