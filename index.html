@@ -804,6 +804,60 @@
                 updatePlayerButtonUI(false);
             }
         }
+		function syncCoverPlayButtonsUI() {
+            const playingId = (bgAudioEl && !bgAudioEl.paused) ? currentBgRecordId : null;
+            document.querySelectorAll('.bg-cover-play-btn').forEach(btn => {
+                const isThis = btn.dataset.bgPlayId === playingId;
+                btn.title = isThis ? 'Duraklat' : 'Bu şarkıyı çal';
+                if (isThis) {
+                    btn.classList.remove('sm:opacity-0');
+                    btn.classList.add('opacity-100', 'bg-black/55');
+                } else {
+                    btn.classList.remove('opacity-100', 'bg-black/55');
+                    btn.classList.add('opacity-85', 'sm:opacity-0');
+                }
+                const icon = btn.querySelector('i, svg');
+                if (icon) {
+                    icon.setAttribute('data-lucide', isThis ? 'pause' : 'play');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        async function playRecordFromCover(recordId) {
+            const target = state.records.find(r => r.id === recordId) ||
+                Object.values(state.curatedLists || {}).flat().find(item => item.recordId === recordId || item.id === recordId);
+            if (!target) return;
+
+            const normalizedTarget = state.records.find(r => r.id === target.id) || {
+                id: target.recordId || target.id,
+                title: target.title,
+                artist: target.artist,
+                year: target.year || '',
+                cover: target.cover || ''
+            };
+
+            const latest = getLatestAddedRecord();
+            const badge = (latest && latest.id === normalizedTarget.id) ? 'Son Eklenen' : 'Seçilen';
+
+            if (currentBgRecordId === normalizedTarget.id && bgAudioEl && bgAudioEl.src) {
+                toggleBackgroundAudio();
+                syncCoverPlayButtonsUI();
+                return;
+            }
+
+            currentBgRecordId = null;
+            await loadAndPlayBgRecord(normalizedTarget, true, badge);
+            syncCoverPlayButtonsUI();
+        }
+
+        document.addEventListener('click', (e) => {
+            const playBtn = e.target.closest('.bg-cover-play-btn');
+            if (!playBtn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            playRecordFromCover(playBtn.dataset.bgPlayId);
+        });
         const LIST_CONFIGS = {
             u1_top100: {
                 key: 'u1_top100',
@@ -884,6 +938,10 @@
             loadFromStorage();
             applySettingsToUI();
             renderApp();
+			if (bgAudioEl) {
+            bgAudioEl.addEventListener('play', () => { updatePlayerButtonUI(true); });
+            bgAudioEl.addEventListener('pause', () => { updatePlayerButtonUI(false); });
+        }
 			const initLat = getLatestAddedRecord();
             if (initLat) lastKnownLatestId = initLat.id;
             armBgAutoPlayOnFirstGesture();
@@ -1556,21 +1614,33 @@
                 'from-rose-900/70 via-zinc-900 to-zinc-950'
             ];
             const grad = fallbackGradients[Number(record.year || 0) % fallbackGradients.length];
+            const isPlayingThis = currentBgRecordId === record.id && bgAudioEl && !bgAudioEl.paused;
+            const recId = escapeHTML(record.id || '');
+
+            const overlayBtn = `
+                <button type="button" data-bg-play-id="${recId}" class="bg-cover-play-btn absolute inset-0 z-10 flex items-center justify-center bg-black/45 hover:bg-black/60 ${isPlayingThis ? 'opacity-100 bg-black/55' : 'opacity-85 sm:opacity-0 sm:group-hover/cover:opacity-100'} transition-opacity cursor-pointer focus:outline-none" title="${isPlayingThis ? 'Duraklat' : 'Bu şarkıyı çal'}">
+                    <span class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-110">
+                        <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-4 h-4 fill-current"></i>
+                    </span>
+                </button>
+            `;
 
             if (record.cover) {
                 return `
                     <div class="${sizeClass} rounded-xl bg-zinc-900 border border-zinc-800/90 shrink-0 overflow-hidden relative shadow-md group/cover">
-                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                         <div class="hidden w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
                             <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
                         </div>
+                        ${overlayBtn}
                     </div>
                 `;
             }
 
             return `
-                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 flex items-center justify-center shadow-md">
-                    <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
+                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 overflow-hidden relative flex items-center justify-center shadow-md group/cover">
+                    <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/60"></i>
+                    ${overlayBtn}
                 </div>
             `;
         }
