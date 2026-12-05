@@ -861,7 +861,7 @@
 		if (bgAudioEl) {
             bgAudioEl.addEventListener('ended', () => {
                 const hintEl = document.getElementById('player-status-hint');
-                if (hintEl) hintEl.innerText = 'Tamamlandı';
+                if (hintEl) hintEl.innerText = 'Duraklatıldı';
                 updatePlayerButtonUI(false);
             });
         }
