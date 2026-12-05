@@ -796,7 +796,7 @@
                 // Bağlantı durumunu anlık takip et
                 firebase.database().ref('.info/connected').on('value', (snap) => {
                     if (snap.val() === true) {
-                        updateCloudBadge('online', 'Canlı Ortak');
+                        updateCloudBadge('online', 'Aktif');
                     } else {
                         updateCloudBadge('connecting', 'Çevrimdışı');
                     }
