@@ -262,9 +262,9 @@
                     <button onclick="setEraFilter('2010s')" data-era="2010s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2010–2014</button>
                     <button onclick="setEraFilter('2015s')" data-era="2015s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2015–2019</button>
                     <button onclick="setEraFilter('2020s')" data-era="2020s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2020-2023</button>
-                    <button onclick="setEraFilter('2024')" data-era="2025" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2024</button>
+                    <button onclick="setEraFilter('2024')" data-era="2024" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2024</button>
                     <button onclick="setEraFilter('2025')" data-era="2025" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2025</button>
-                    <button onclick="setEraFilter('2026')" data-era="2025" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2026</button>
+                    <button onclick="setEraFilter('2026')" data-era="2026" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2026</button>
                     <input id="custom-year-input" type="number" oninput="renderApp()" placeholder="Örn: 2016" class="w-24 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-purple-500" title="Belirli bir yılı filtrele">
                 </div>
 
@@ -2126,9 +2126,9 @@
                     if (state.filters.era === '2010s' && (y < 2010 || y > 2014)) return false;
 		            if (state.filters.era === '2015s' && (y < 2015 || y > 2019)) return false;
                     if (state.filters.era === '2020s' && (y < 2020 || y > 2023)) return false;
-                    if (state.filters.era === '2023' && y !== 2023) return false;
                     if (state.filters.era === '2024' && y !== 2024) return false;
                     if (state.filters.era === '2025' && y !== 2025) return false;
+                    if (state.filters.era === '2026' && y !== 2026) return false;
                 }
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
