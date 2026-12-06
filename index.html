@@ -2694,11 +2694,10 @@ function getUniqueArtistsList() {
             renderVibePills();
 
             const filtered = getFilteredAndSortedRecords();
-            document.getElementById('result-count-text').innerText = `${filtered.length} kayıt listeleniyor`;
-
             const container = document.getElementById('records-container');
             
             if (filtered.length === 0) {
+                document.getElementById('result-count-text').innerText = `0 kayıt listeleniyor`;
                 container.innerHTML = `
                     <div class="glass-panel rounded-2xl p-12 text-center space-y-3">
                         <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-400">
@@ -2714,6 +2713,40 @@ function getUniqueArtistsList() {
                 lucide.createIcons();
                 return;
             }
+
+            const totalFiltered = filtered.length;
+            if (archiveVisibleCount > totalFiltered) {
+                archiveVisibleCount = Math.min(ARCHIVE_PAGE_SIZE, totalFiltered);
+            }
+            const visibleRecords = filtered.slice(0, archiveVisibleCount);
+            const hasMoreRecords = visibleRecords.length < totalFiltered;
+
+            document.getElementById('result-count-text').innerText = hasMoreRecords
+                ? `${visibleRecords.length} / ${totalFiltered} kayıt gösteriliyor`
+                : `${totalFiltered} kayıt listeleniyor`;
+
+            if (state.view === 'grid') {
+                renderGridView(container, visibleRecords);
+            } else if (state.view === 'list') {
+                renderListView(container, visibleRecords);
+            } else if (state.view === 'timeline') {
+                renderTimelineView(container, visibleRecords);
+            }
+
+            if (hasMoreRecords) {
+                container.insertAdjacentHTML('beforeend', `
+                    <div id="infinite-scroll-sentinel" class="py-6 flex items-center justify-center text-xs font-mono text-zinc-500">
+                        <span>Diğer kayıtlar yükleniyor...</span>
+                    </div>
+                `);
+                observeArchiveScroll();
+            } else if (archiveObserver) {
+                archiveObserver.disconnect();
+                archiveObserver = null;
+            }
+
+            lucide.createIcons();
+        }
 
             if (state.view === 'grid') {
                 renderGridView(container, filtered);
