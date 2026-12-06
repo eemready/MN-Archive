@@ -949,6 +949,7 @@
             renderApp();
             lucide.createIcons();
             initFirebaseSync();
+            syncBackgroundPlayerWithLatest(true);
 
             if (state.records.some(r => !r.cover)) {
                 fetchAllMissingCovers(true);
@@ -1043,6 +1044,10 @@
 
                     applySettingsToUI();
                     renderApp();
+                    const latestAfterSync = getLatestAddedRecord();
+                    if (latestAfterSync && latestAfterSync.id !== currentBgRecordId && !activeCoverTrackKey) {
+                        syncBackgroundPlayerWithLatest(true);
+                    }
                     isApplyingRemoteUpdate = false;
                 }, (err) => {
                     console.error('Firebase okuma hatası:', err);
@@ -1379,6 +1384,9 @@
             const modal = document.getElementById('artist-page-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (!activeCoverTrackKey && state.records.length > 0 && !currentBgRecordId) {
+                syncBackgroundPlayerWithLatest(true);
+            }
             lucide.createIcons();
         }
 
@@ -2331,9 +2339,16 @@
             btn.disabled = false;
             btn.innerText = 'Listeye Ekle';
 
+            if (alsoArchive && !existingArchive) {
+                currentBgRecordId = null;
+                activeCoverTrackKey = null;
+            }
             saveToStorage();
             closeCuratedAddModal();
             renderApp();
+            if (alsoArchive && !existingArchive) {
+                syncBackgroundPlayerWithLatest(true);
+            }
             showToast(`"${title}" → ${cfg.getTitle()} (#${list.length}) eklendi!`, 'success');
         }
 
@@ -3037,9 +3052,16 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 showToast(`"${recordData.title}" (${recordData.year}) arşive eklendi!`, 'success');
             }
 
+            if (!editId) {
+                currentBgRecordId = null;
+                activeCoverTrackKey = null;
+            }
             saveToStorage();
             closeAddModal();
             renderApp();
+            if (!editId) {
+                syncBackgroundPlayerWithLatest(true);
+            }
         }
 
         function deleteRecord(id) {
