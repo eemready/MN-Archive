@@ -1197,7 +1197,23 @@
             state.activeTab = tabKey;
             renderApp();
         }
-
+function getUniqueArtistsList() {
+    const artistMap = new Map();
+    state.records.forEach(r => {
+        const parts = splitArtists(r.artist);
+        parts.forEach(name => {
+            const key = normalizeCompareString(name);
+            if (!key) return;
+            if (!artistMap.has(key)) {
+                artistMap.set(key, { name, count: 0, cover: r.cover || '' });
+            }
+            const entry = artistMap.get(key);
+            entry.count += 1;
+            if (!entry.cover && r.cover) entry.cover = r.cover;
+        });
+    });
+    return [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+}
         function updateTabNavigationUI() {
             document.getElementById('tab-label-u1-top100').innerText = `${state.settings.user1Name} Top 100`;
             document.getElementById('tab-label-u1-recent15').innerText = `${state.settings.user1Name} Rotasyon (15)`;
