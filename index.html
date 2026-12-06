@@ -289,6 +289,7 @@
             <!-- Alt Satır: Tür Etiketleri + Toplu Yıl & Kapak & Örnek Temizleme -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/60">
                 <div id="genre-pills" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="vibe-pills" class="flex flex-wrap items-center gap-1.5"></div>
 
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="fetch-missing-years-btn" onclick="fetchYearsForRecords(false)" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-colors" title="MusicBrainz üzerinden şarkıların çıkış yıllarını çek">
@@ -435,7 +436,17 @@
                         </datalist>
                     </div>
 
-
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Vibe / Mod</label>
+                        <select id="input-vibe" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            <option value="Gece">Gece</option>
+                            <option value="Efkar">Efkar</option>
+                            <option value="Hype">Hype</option>
+                            <option value="Chill">Chill</option>
+                            <option value="Diss">Diss</option>
+                            <option value="Efsane">Efsane</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
@@ -876,6 +887,7 @@
                 era: 'all',
                 user: 'all',
                 genre: 'all',
+                vibe: 'all',
             },
             view: 'grid'
         };
@@ -2154,7 +2166,7 @@
                     artist,
                     year,
                     genre: 'Genel',
-                    vibe: '',
+                    vibe: document.getElementById('input-vibe') ? document.getElementById('input-vibe').value : 'Gece',
                     recommender: cfg.userKey,
                     rating1: 0,
                     rating2: 0,
@@ -2332,13 +2344,32 @@
             renderApp();
         }
 
+        function setVibeFilter(vibe) {
+            state.filters.vibe = vibe;
+            renderApp();
+        }
+
+        function renderVibePills() {
+            const container = document.getElementById('vibe-pills');
+            if (!container) return;
+            const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Efsane'];
+            const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
+            const vibes = ['all', ...new Set([...defaultVibes, ...extraVibes])];
+
+            container.innerHTML = `<span class="text-xs text-zinc-500 mr-1 font-medium">Mod:</span>` + vibes.map(v => {
+                const isActive = state.filters.vibe === v;
+                const label = v === 'all' ? 'Tümü' : v;
+                return `<button type="button" onclick="setVibeFilter('${String(v).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-xs transition-all ${isActive ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">${escapeHTML(label)}</button>`;
+            }).join('');
+        }
+
         function setView(viewMode) {
             state.view = viewMode;
             renderApp();
         }
 
         function resetFilters() {
-            state.filters = { era: 'all', user: 'all', genre: 'all' };
+            state.filters = { era: 'all', user: 'all', genre: 'all', vibe: 'all' };
             document.getElementById('search-input').value = '';
             document.getElementById('custom-year-input').value = '';
             document.getElementById('status-filter').value = 'all';
@@ -2370,6 +2401,7 @@
 
             updateFilterButtonsUI();
             renderGenrePills();
+            renderVibePills();
 
             const filtered = getFilteredAndSortedRecords();
             document.getElementById('result-count-text').innerText = `${filtered.length} kayıt listeleniyor`;
@@ -2520,6 +2552,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
                 if (state.filters.genre !== 'all' && r.genre !== state.filters.genre) return false;
+                if (state.filters.vibe !== 'all' && (r.vibe || '') !== state.filters.vibe) return false;
 
                 if (statusFilter === 'unheard' && (r.rating1 !== 0 || r.rating2 !== 0)) return false;
                 if (statusFilter === 'legends' && (r.rating1 !== 5 || r.rating2 !== 5)) return false;
@@ -2585,6 +2618,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                         <div class="min-w-0 flex-1">
                                             <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-purple-300 transition-colors leading-snug line-clamp-2">${escapeHTML(r.title)}</h3>
                                             <div class="text-sm text-zinc-400 font-medium mt-0.5 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</div>
+                                            ${r.vibe ? `<span class="inline-block mt-1.5 text-[11px] text-purple-300/90 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">${escapeHTML(r.vibe)}</span>` : ''}
                                             
                                         </div>
                                     </div>
@@ -2786,6 +2820,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
             yearInput.value = record.year;
             yearInput.dataset.autoFilled = 'false';
             document.getElementById('input-genre').value = record.genre || '';
+            document.getElementById('input-vibe').value = record.vibe || 'Gece';
             document.getElementById('input-recommender').value = record.recommender || 'user1';
             document.getElementById('input-note').value = record.note || '';
 
@@ -2843,7 +2878,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 artist,
                 year: yearVal,
                 genre: document.getElementById('input-genre').value.trim() || 'Genel',
-                vibe: '',
+                vibe: 'Gece',
                 recommender: document.getElementById('input-recommender').value,
                 rating1: Number(document.getElementById('input-rating1').value || 0),
                 rating2: Number(document.getElementById('input-rating2').value || 0),
