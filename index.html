@@ -586,61 +586,89 @@
         </div>
     </div>
 
-
     <!-- ========================================== -->
     <!-- MODAL 4: SANATÇI SAYFASI (DİNAMİK PROFİL)  -->
     <!-- ========================================== -->
-    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl p-6 shadow-2xl relative my-auto space-y-5 max-h-[88vh] flex flex-col">
-            <div class="flex items-start justify-between gap-3 pb-4 border-b border-zinc-800 shrink-0">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div id="artist-page-cover" class="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
-                        <i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>
+    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeArtistPageModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl relative my-auto overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+            
+            <!-- SOL SÜTUN: DİKEY SANATÇI KARTI (FOTOĞRAF YÜKLEME + İSİM + ARŞİV SAYISI) -->
+            <aside class="w-full md:w-72 lg:w-80 bg-zinc-950/95 border-b md:border-b-0 md:border-r border-zinc-800/90 p-5 flex flex-col justify-between shrink-0">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between md:hidden">
+                        <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Profili</span>
+                        <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
                     </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Sayfası</span>
-                            <span id="artist-page-count" class="text-[11px] font-mono text-zinc-400">0 parça</span>
+
+                    <!-- Dikey Fotoğraf Alanı -->
+                    <div class="relative group mx-auto w-44 sm:w-52 md:w-full aspect-[3/4] rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden shadow-xl">
+                        <div id="artist-page-cover" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-purple-950/40 via-zinc-900 to-zinc-950">
+                            <i data-lucide="mic-2" class="w-12 h-12 text-purple-400/80"></i>
+                            <span class="text-[11px] text-zinc-500 mt-2">Sanatçı Fotoğrafı Yok</span>
                         </div>
-                        <h2 id="artist-page-name" class="text-xl sm:text-2xl font-extrabold text-white truncate mt-1">Sanatçı</h2>
-                        <p id="artist-page-stats" class="text-xs text-zinc-400 mt-0.5 truncate">-</p>
+
+                        <!-- Hover / Yükleme Katmanı -->
+                        <div class="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-3">
+                            <button type="button" onclick="document.getElementById('artist-photo-file-input').click()" class="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg transition-colors">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Fotoğraf Yükle
+                            </button>
+                            <button type="button" onclick="promptArtistPhotoUrl()" class="w-full py-1.5 px-3 rounded-xl bg-zinc-800/95 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium flex items-center justify-center gap-1.5 border border-zinc-700 transition-colors">
+                                <i data-lucide="link" class="w-3 h-3"></i> URL Yapıştır
+                            </button>
+                            <button type="button" id="artist-photo-remove-btn" onclick="removeCurrentArtistPhoto()" class="hidden w-full py-1.5 px-3 rounded-xl bg-rose-950/90 hover:bg-rose-900 text-rose-200 text-[11px] font-medium flex items-center justify-center gap-1.5 border border-rose-800/70 transition-colors">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i> Fotoğrafı Kaldır
+                            </button>
+                        </div>
+                        <input id="artist-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleArtistPhotoFileUpload(event)">
+                    </div>
+
+                    <!-- Mobil / Her Zaman Görünür Hızlı Yükleme Butonu -->
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="document.getElementById('artist-photo-file-input').click()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="camera" class="w-3.5 h-3.5 text-purple-400"></i> Resim Seç
+                        </button>
+                        <button type="button" onclick="promptArtistPhotoUrl()" class="py-1.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 text-[11px]" title="Görsel URL ile ekle">
+                            URL
+                        </button>
+                    </div>
+
+                    <!-- Sanatçı Adı & Arşivdeki Şarkı Sayısı -->
+                    <div class="space-y-2 pt-1">
+                        <span class="hidden md:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Sayfası</span>
+                        <h2 id="artist-page-name" class="text-xl sm:text-2xl font-extrabold text-white leading-tight break-words">Sanatçı</h2>
+                        
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl p-2.5">
+                                <div class="text-[10px] uppercase tracking-wider text-zinc-500">Arşivde</div>
+                                <div id="artist-page-count" class="text-sm font-bold font-mono text-cyan-400 mt-0.5">0 parça</div>
+                            </div>
+                            <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-xl p-2.5">
+                                <div class="text-[10px] uppercase tracking-wider text-zinc-500">Dönem</div>
+                                <div id="artist-page-years" class="text-sm font-bold font-mono text-amber-400 mt-0.5">-</div>
+                            </div>
+                        </div>
+
+                        <p id="artist-page-stats" class="text-[11px] text-zinc-400 leading-relaxed"></p>
                     </div>
                 </div>
-                <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
+            </aside>
 
-            <div id="artist-page-tracks" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
-        </div>
-    </div>
-
-
-    <!-- ========================================== -->
-    <!-- MODAL 4: SANATÇI SAYFASI (DİNAMİK PROFİL)  -->
-    <!-- ========================================== -->
-    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl p-6 shadow-2xl relative my-auto space-y-5 max-h-[88vh] flex flex-col">
-            <div class="flex items-start justify-between gap-3 pb-4 border-b border-zinc-800 shrink-0">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div id="artist-page-cover" class="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
-                        <i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>
+            <!-- SAĞ SÜTUN: SANATÇININ ARŞİVDEKİ ŞARKILARI -->
+            <div class="flex-1 flex flex-col min-h-0 bg-zinc-900/60">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="disc-3" class="w-4 h-4 text-cyan-400"></i>
+                        <h3 class="text-sm font-bold text-zinc-200">Arşivdeki Şarkılar</h3>
                     </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Sayfası</span>
-                            <span id="artist-page-count" class="text-[11px] font-mono text-zinc-400">0 parça</span>
-                        </div>
-                        <h2 id="artist-page-name" class="text-xl sm:text-2xl font-extrabold text-white truncate mt-1">Sanatçı</h2>
-                        <p id="artist-page-stats" class="text-xs text-zinc-400 mt-0.5 truncate">-</p>
-                    </div>
+                    <button type="button" onclick="closeArtistPageModal()" class="hidden md:flex text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors" title="Kapat">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
                 </div>
-                <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
 
-            <div id="artist-page-tracks" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+                <div id="artist-page-tracks" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+            </div>
         </div>
     </div>
 
@@ -872,6 +900,7 @@
         let state = {
             activeTab: 'archive',
             records: [],
+            artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
                 u1_recent15: [],
@@ -989,6 +1018,7 @@
                     }
 
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
+                    state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
                     if (remoteData.settings) {
                         state.settings = { ...state.settings, ...remoteData.settings };
@@ -997,6 +1027,7 @@
                     localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                         records: state.records,
                         curatedLists: state.curatedLists,
+                        artistPhotos: state.artistPhotos,
                         settings: state.settings
                     }));
 
@@ -1019,6 +1050,7 @@
             const payload = JSON.parse(JSON.stringify({
                 records: state.records,
                 curatedLists: state.curatedLists,
+                artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
                 updatedAt: Date.now()
             }));
@@ -1054,6 +1086,9 @@
                             u2_recent15: Array.isArray(parsed.curatedLists.u2_recent15) ? parsed.curatedLists.u2_recent15 : []
                         };
                     }
+                    if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
+                        state.artistPhotos = parsed.artistPhotos;
+                    }
                     if (parsed.settings) {
                         if (parsed.settings.user1Name === 'Ben') parsed.settings.user1Name = 'Marwin';
                         if (parsed.settings.user2Name === 'Agam') parsed.settings.user2Name = 'Nessa';
@@ -1073,6 +1108,7 @@
             localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                 records: state.records,
                 curatedLists: state.curatedLists,
+                artistPhotos: state.artistPhotos || {},
                 settings: state.settings
             }));
             pushStateToFirebase();
@@ -1127,10 +1163,15 @@
             }
         }
 
-
         // ==========================================
         // ÇOKLU SANATÇI AYIRMA & SANATÇI SAYFASI
         // ==========================================
+        let currentOpenedArtistName = '';
+
+        function getArtistPhotoKey(artistName) {
+            return normalizeCompareString(artistName);
+        }
+
         function splitArtists(artistStr) {
             if (!artistStr) return [];
             const rawParts = String(artistStr)
@@ -1162,138 +1203,117 @@
 
             return parts.map((name, idx) => {
                 const sep = idx < parts.length - 1 ? `<span class="text-zinc-600 mx-1">&amp;</span>` : '';
-                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
+                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
             }).join('');
+        }
+
+        function compressImageToVerticalDataURL(file, maxWidth = 480, maxHeight = 640, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleArtistPhotoFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file || !currentOpenedArtistName) return;
+
+            try {
+                showToast('Sanatçı fotoğrafı yükleniyor...', 'info');
+                const dataUrl = await compressImageToVerticalDataURL(file);
+                const key = getArtistPhotoKey(currentOpenedArtistName);
+                if (!state.artistPhotos) state.artistPhotos = {};
+                state.artistPhotos[key] = dataUrl;
+                saveToStorage();
+                openArtistPage(currentOpenedArtistName);
+                showToast(`${currentOpenedArtistName} fotoğrafı kaydedildi!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Fotoğraf işlenirken hata oluştu.', 'error');
+            }
+        }
+
+        function promptArtistPhotoUrl() {
+            if (!currentOpenedArtistName) return;
+            const key = getArtistPhotoKey(currentOpenedArtistName);
+            const current = (state.artistPhotos && state.artistPhotos[key]) || '';
+            const url = window.prompt(`${currentOpenedArtistName} için görsel URL yapıştır:`, current.startsWith('http') ? current : '');
+            if (url === null) return;
+            const trimmed = url.trim();
+            if (!trimmed) return;
+            if (!state.artistPhotos) state.artistPhotos = {};
+            state.artistPhotos[key] = trimmed;
+            saveToStorage();
+            openArtistPage(currentOpenedArtistName);
+            showToast('Sanatçı görseli güncellendi!', 'success');
+        }
+
+        function removeCurrentArtistPhoto() {
+            if (!currentOpenedArtistName) return;
+            const key = getArtistPhotoKey(currentOpenedArtistName);
+            if (state.artistPhotos && state.artistPhotos[key]) {
+                delete state.artistPhotos[key];
+                saveToStorage();
+                openArtistPage(currentOpenedArtistName);
+                showToast('Sanatçı fotoğrafı kaldırıldı.', 'info');
+            }
         }
 
         function openArtistPage(artistName) {
             const cleanName = (artistName || '').trim();
             if (!cleanName) return;
+            currentOpenedArtistName = cleanName;
 
             const matches = state.records
                 .filter(r => recordMatchesArtist(r, cleanName))
                 .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || ((b.createdAt || 0) - (a.createdAt || 0)));
 
-            const coverBox = document.getElementById('artist-page-cover');
+            const key = getArtistPhotoKey(cleanName);
+            const customPhoto = state.artistPhotos && state.artistPhotos[key];
             const firstWithCover = matches.find(m => m.cover);
+            const displayImg = customPhoto || (firstWithCover ? firstWithCover.cover : '');
+
+            const coverBox = document.getElementById('artist-page-cover');
+            const removeBtn = document.getElementById('artist-photo-remove-btn');
+
             if (coverBox) {
-                coverBox.innerHTML = firstWithCover
-                    ? `<img src="${escapeHTML(firstWithCover.cover)}" alt="${escapeHTML(cleanName)}" class="w-full h-full object-cover">`
-                    : `<i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>`;
-            }
-
-            document.getElementById('artist-page-name').innerText = cleanName;
-            document.getElementById('artist-page-count').innerText = `${matches.length} parça`;
-
-            const years = matches.map(m => Number(m.year)).filter(Boolean);
-            const minYear = years.length ? Math.min(...years) : null;
-            const maxYear = years.length ? Math.max(...years) : null;
-            const yearSpan = minYear ? (minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`) : '-';
-            const badgesAll = [...new Set(matches.flatMap(m => { normalizeRecordBadges(m); return m.badges || []; }))];
-
-            document.getElementById('artist-page-stats').innerText =
-                `Dönem: ${yearSpan}${badgesAll.length ? ` • Rozetler: ${badgesAll.join(' ')}` : ''}`;
-
-            const tracksContainer = document.getElementById('artist-page-tracks');
-            if (matches.length === 0) {
-                tracksContainer.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">Bu sanatçıya ait kayıt bulunamadı.</p>`;
-            } else {
-                tracksContainer.innerHTML = matches.map(r => {
-                    const isU1 = r.recommender === 'user1';
-                    const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
-                    return `
-                        <div class="bg-zinc-950/85 border border-zinc-800/90 hover:border-zinc-700 rounded-xl p-3.5 flex items-center justify-between gap-3 transition-colors">
-                            <div class="flex items-center gap-3 min-w-0 flex-1">
-                                ${getCoverThumbnailHTML(r, 'w-12 h-12')}
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <h4 class="font-bold text-white text-sm truncate">${escapeHTML(r.title)}</h4>
-                                        ${r.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${r.year}</span>` : ''}
-                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}">${escapeHTML(recName)}</span>
-                                    </div>
-                                    <p class="text-xs text-zinc-400 truncate mt-0.5">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</p>
-                                    <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                                        ${getDualRatingHTML(r)}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                ${getExternalLinksHTML(r)}
-                                <button type="button" onclick="closeArtistPageModal(); openEditModal('${r.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800" title="Düzenle">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
+                if (displayImg) {
+                    coverBox.innerHTML = `<img src="${escapeHTML(displayImg)}" alt="${escapeHTML(cleanName)}" class="w-full h-full object-cover">`;
+                } else {
+                    coverBox.innerHTML = `
+                        <i data-lucide="mic-2" class="w-12 h-12 text-purple-400/80"></i>
+                        <span class="text-[11px] text-zinc-500 mt-2">Fotoğraf Yükle</span>
                     `;
-                }).join('');
+                }
             }
 
-            const modal = document.getElementById('artist-page-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeArtistPageModal() {
-            const modal = document.getElementById('artist-page-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-
-        // ==========================================
-        // ÇOKLU SANATÇI AYIRMA & SANATÇI SAYFASI
-        // ==========================================
-        function splitArtists(artistStr) {
-            if (!artistStr) return [];
-            const rawParts = String(artistStr)
-                .split(/\s*(?:&|,|\+|\/|\bfeat\.?\b|\bft\.?\b|\bx\b|\bvs\.?\b)\s*/i)
-                .map(s => s.replace(/^[(\[\s]+|[)\]\s]+$/g, '').trim())
-                .filter(Boolean);
-
-            const seen = new Set();
-            const unique = [];
-            for (const part of rawParts) {
-                const key = normalizeCompareString(part);
-                if (!key || seen.has(key)) continue;
-                seen.add(key);
-                unique.push(part);
-            }
-            return unique.length > 0 ? unique : [String(artistStr).trim()];
-        }
-
-        function recordMatchesArtist(record, targetArtistName) {
-            const targetKey = normalizeCompareString(targetArtistName);
-            if (!targetKey) return false;
-            const parts = splitArtists(record.artist);
-            return parts.some(p => normalizeCompareString(p) === targetKey);
-        }
-
-        function renderClickableArtistsHTML(artistStr, extraClass = 'text-zinc-400') {
-            const parts = splitArtists(artistStr);
-            if (parts.length === 0) return `<span class="${extraClass}">${escapeHTML(artistStr || '')}</span>`;
-
-            return parts.map((name, idx) => {
-                const sep = idx < parts.length - 1 ? `<span class="text-zinc-600 mx-1">&amp;</span>` : '';
-                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
-            }).join('');
-        }
-
-        function openArtistPage(artistName) {
-            const cleanName = (artistName || '').trim();
-            if (!cleanName) return;
-
-            const matches = state.records
-                .filter(r => recordMatchesArtist(r, cleanName))
-                .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || ((b.createdAt || 0) - (a.createdAt || 0)));
-
-            const coverBox = document.getElementById('artist-page-cover');
-            const firstWithCover = matches.find(m => m.cover);
-            if (coverBox) {
-                coverBox.innerHTML = firstWithCover
-                    ? `<img src="${escapeHTML(firstWithCover.cover)}" alt="${escapeHTML(cleanName)}" class="w-full h-full object-cover">`
-                    : `<i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>`;
+            if (removeBtn) {
+                if (customPhoto) {
+                    removeBtn.classList.remove('hidden');
+                } else {
+                    removeBtn.classList.add('hidden');
+                }
             }
 
             document.getElementById('artist-page-name').innerText = cleanName;
@@ -1303,12 +1323,18 @@
             const minYear = years.length ? Math.min(...years) : null;
             const maxYear = years.length ? Math.max(...years) : null;
             const yearSpan = minYear ? (minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`) : '-';
+            document.getElementById('artist-page-years').innerText = yearSpan;
 
-            document.getElementById('artist-page-stats').innerText = `Dönem: ${yearSpan}`;
+            const genres = [...new Set(matches.map(m => m.genre).filter(Boolean))];
+            const vibes = [...new Set(matches.map(m => m.vibe).filter(Boolean))];
+            const metaParts = [];
+            if (genres.length) metaParts.push(`Tür: ${genres.join(', ')}`);
+            if (vibes.length) metaParts.push(`Mod: ${vibes.join(', ')}`);
+            document.getElementById('artist-page-stats').innerText = metaParts.join(' • ');
 
             const tracksContainer = document.getElementById('artist-page-tracks');
             if (matches.length === 0) {
-                tracksContainer.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">Bu sanatçıya ait kayıt bulunamadı.</p>`;
+                tracksContainer.innerHTML = `<p class="text-xs text-zinc-500 text-center py-10">Bu sanatçıya ait kayıt bulunamadı.</p>`;
             } else {
                 tracksContainer.innerHTML = matches.map(r => {
                     const isU1 = r.recommender === 'user1';
