@@ -62,7 +62,7 @@
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-		#records-container article,
+        #records-container article,
         #records-container tr {
             content-visibility: auto;
             contain-intrinsic-size: 160px;
@@ -240,11 +240,11 @@
             <div class="flex flex-col md:flex-row gap-3">
                 <div class="relative flex-1">
                     <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="search-input" type="text" oninput="renderApp()" placeholder="Şarkı adı, sanatçı, yıl veya anı notu ara..." class="w-full bg-zinc-950/80 border border-zinc-800 focus:border-purple-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors">
+                    <input id="search-input" type="text" oninput="resetArchivePagination(); renderApp()" placeholder="Şarkı adı, sanatçı, yıl veya anı notu ara..." class="w-full bg-zinc-950/80 border border-zinc-800 focus:border-purple-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors">
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <select id="sort-select" onchange="renderApp()" class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-cyan-500">
+                    <select id="sort-select" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-cyan-500">
                         <option value="newest">Eklenme: En Yeni</option>
                         <option value="year-desc">Yıl: Yeniden Eskiye</option>
                         <option value="year-asc">Yıl: Eskiden Yeniye</option>
@@ -277,7 +277,7 @@
                     <button onclick="setEraFilter('2024')" data-era="2024" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2024</button>
                     <button onclick="setEraFilter('2025')" data-era="2025" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2025</button>
                     <button onclick="setEraFilter('2026')" data-era="2026" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2026</button>
-                    <input id="custom-year-input" type="number" oninput="renderApp()" placeholder="Örn: 2016" class="w-24 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-purple-500" title="Belirli bir yılı filtrele">
+                    <input id="custom-year-input" type="number" oninput="resetArchivePagination(); renderApp()" placeholder="Örn: 2016" class="w-24 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-purple-500" title="Belirli bir yılı filtrele">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -287,7 +287,7 @@
                         <button onclick="setUserFilter('user2')" data-user="user2" id="filter-btn-user2" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400 hover:text-zinc-200">Nessa</button>
                     </div>
 
-                    <select id="status-filter" onchange="renderApp()" class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-amber-500">
+                    <select id="status-filter" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-amber-500">
                         <option value="all">Durum: Tümü</option>
                         <option value="unheard">🎧 Dinlenecekler (Sırada)</option>
                         <option value="legends">👑 Efsaneler (5 Yıldız)</option>
@@ -342,7 +342,8 @@
     <main id="curated-main-section" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Dinamik olarak renderCuratedListView() doldurur -->
     </main>
-<!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
+
+    <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
     <div id="bg-player-bar" class="sticky bottom-0 z-30 glass-panel border-t border-zinc-800/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -368,6 +369,7 @@
         </div>
         <audio id="bg-audio-element" preload="auto" class="hidden"></audio>
     </div>
+
     <!-- FOOTER -->
     <footer class="border-t border-zinc-900 py-6 mt-12 text-center text-xs text-zinc-500">
         <p>MarwiNessa</p>
@@ -741,7 +743,7 @@
 
     <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
     <script>
-		const bgAudioEl = document.getElementById('bg-audio-element');
+        const bgAudioEl = document.getElementById('bg-audio-element');
         if (bgAudioEl) bgAudioEl.volume = 0.18;
         let currentBgRecordId = null;
         let lastKnownLatestId = null;
@@ -915,6 +917,7 @@
                 updatePlayerButtonUI(false);
             }
         }
+
         if (bgAudioEl) {
             bgAudioEl.addEventListener('ended', () => {
                 const hintEl = document.getElementById('player-status-hint');
@@ -932,6 +935,7 @@
                 updateAllCoverPlayButtonsUI();
             });
         }
+
         const LIST_CONFIGS = {
             u1_top100: {
                 key: 'u1_top100',
@@ -971,8 +975,8 @@
             }
         };
 
-       
-const ARCHIVE_PAGE_SIZE = 36;
+        // Sonsuz Kaydırma (Infinite Scroll) Ayarları
+        const ARCHIVE_PAGE_SIZE = 36;
         let archiveVisibleCount = ARCHIVE_PAGE_SIZE;
         let isLoadingMoreArchive = false;
         let archiveObserver = null;
@@ -1029,6 +1033,7 @@ const ARCHIVE_PAGE_SIZE = 36;
                 loadNextArchiveBatch(totalFiltered);
             }
         }, { passive: true });
+
         // Uygulama Durumu (State)
         let state = {
             activeTab: 'archive',
@@ -1119,7 +1124,6 @@ const ARCHIVE_PAGE_SIZE = 36;
                 }
                 dbRef = firebase.database().ref('mn_archive_v1');
 
-                // Bağlantı durumunu anlık takip et
                 firebase.database().ref('.info/connected').on('value', (snap) => {
                     if (snap.val() === true) {
                         updateCloudBadge('online', 'Aktif');
@@ -1128,11 +1132,9 @@ const ARCHIVE_PAGE_SIZE = 36;
                     }
                 });
 
-                // Buluttaki değişiklikleri anında tüm cihazlara yansıt
                 dbRef.on('value', (snapshot) => {
                     const remoteData = snapshot.val();
                     if (!remoteData) {
-                        // Veritabanı henüz boşsa mevcut yerel veriyi ilk kez yükle
                         isFirebaseReady = true;
                         pushStateToFirebase();
                         return;
@@ -1255,26 +1257,29 @@ const ARCHIVE_PAGE_SIZE = 36;
         // ANA SEKME YÖNETİMİ
         // ==========================================
         function setMainTab(tabKey) {
+            resetArchivePagination();
             state.activeTab = tabKey;
             renderApp();
         }
-function getUniqueArtistsList() {
-    const artistMap = new Map();
-    state.records.forEach(r => {
-        const parts = splitArtists(r.artist);
-        parts.forEach(name => {
-            const key = normalizeCompareString(name);
-            if (!key) return;
-            if (!artistMap.has(key)) {
-                artistMap.set(key, { name, count: 0, cover: r.cover || '' });
-            }
-            const entry = artistMap.get(key);
-            entry.count += 1;
-            if (!entry.cover && r.cover) entry.cover = r.cover;
-        });
-    });
-    return [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
-}
+
+        function getUniqueArtistsList() {
+            const artistMap = new Map();
+            state.records.forEach(r => {
+                const parts = splitArtists(r.artist);
+                parts.forEach(name => {
+                    const key = normalizeCompareString(name);
+                    if (!key) return;
+                    if (!artistMap.has(key)) {
+                        artistMap.set(key, { name, count: 0, cover: r.cover || '' });
+                    }
+                    const entry = artistMap.get(key);
+                    entry.count += 1;
+                    if (!entry.cover && r.cover) entry.cover = r.cover;
+                });
+            });
+            return [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+        }
+
         function updateTabNavigationUI() {
             document.getElementById('tab-label-u1-top100').innerText = `${state.settings.user1Name} Top 100`;
             document.getElementById('tab-label-u1-recent15').innerText = `${state.settings.user1Name} Rotasyon (15)`;
@@ -2184,7 +2189,6 @@ function getUniqueArtistsList() {
             if (urls.length > 0) item.cover = urls[0];
             if (year) item.year = year;
 
-            // Ortak arşivde de varsa eşitle
             const arch = findDuplicateRecord(item.title, item.artist);
             if (arch) {
                 if (!arch.cover && item.cover) arch.cover = item.cover;
@@ -2240,7 +2244,6 @@ function getUniqueArtistsList() {
                 : 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-500/20';
 
             container.innerHTML = `
-                <!-- Liste Üst Başlık Kartı -->
                 <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2.5">
@@ -2264,7 +2267,6 @@ function getUniqueArtistsList() {
                     </div>
                 </div>
 
-                <!-- Liste İçeriği -->
                 ${list.length === 0 ? `
                     <div class="glass-panel rounded-2xl p-12 text-center space-y-3">
                         <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center ${accentText}">
@@ -2287,15 +2289,12 @@ function getUniqueArtistsList() {
                             return `
                                 <div class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 transition-all">
                                     <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                                        <!-- Sıra Numarası -->
                                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border font-mono font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 ${rankStyle}">
                                             #${rank}
                                         </div>
 
-                                        <!-- Kapak -->
                                         ${getCoverThumbnailHTML(item, 'w-12 h-12 sm:w-14 sm:h-14')}
 
-                                        <!-- Bilgiler -->
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
                                                 <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(item.title)}</h4>
@@ -2306,7 +2305,6 @@ function getUniqueArtistsList() {
                                         </div>
                                     </div>
 
-                                    <!-- Sağ: Dinle + Sıralama + Silme -->
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <div class="hidden sm:flex">
                                             ${getExternalLinksHTML(item)}
@@ -2337,7 +2335,6 @@ function getUniqueArtistsList() {
             `;
         }
 
-        // Kişisel Listeye Ekleme Modalı
         function openCuratedAddModal() {
             const cfg = LIST_CONFIGS[state.activeTab];
             if (!cfg) return;
@@ -2619,17 +2616,20 @@ function getUniqueArtistsList() {
         }
 
         function setEraFilter(era) {
+            resetArchivePagination();
             state.filters.era = era;
             document.getElementById('custom-year-input').value = '';
             renderApp();
         }
 
         function setUserFilter(user) {
+            resetArchivePagination();
             state.filters.user = user;
             renderApp();
         }
 
         function setVibeFilter(vibe) {
+            resetArchivePagination();
             state.filters.vibe = vibe;
             renderApp();
         }
@@ -2649,11 +2649,13 @@ function getUniqueArtistsList() {
         }
 
         function setView(viewMode) {
+            resetArchivePagination();
             state.view = viewMode;
             renderApp();
         }
 
         function resetFilters() {
+            resetArchivePagination();
             state.filters = { era: 'all', user: 'all', vibe: 'all' };
             document.getElementById('search-input').value = '';
             document.getElementById('custom-year-input').value = '';
@@ -2748,17 +2750,6 @@ function getUniqueArtistsList() {
             lucide.createIcons();
         }
 
-            if (state.view === 'grid') {
-                renderGridView(container, filtered);
-            } else if (state.view === 'list') {
-                renderListView(container, filtered);
-            } else if (state.view === 'timeline') {
-                renderTimelineView(container, filtered);
-            }
-
-            lucide.createIcons();
-        }
-
         function updateStats() {
             const total = state.records.length;
             const u1Count = state.records.filter(r => r.recommender === 'user1').length;
@@ -2779,29 +2770,29 @@ function getUniqueArtistsList() {
             document.getElementById('fetch-missing-covers-btn').style.display = hasMissingCovers ? 'flex' : 'none';
 
             if (total > 0) {
-               const eraCounts = {};
-const vibeCounts = {};
-state.records.forEach(r => {
-    const y = Number(r.year);
-    if (y) {
-        let eraLabel;
-        if (y >= 2020 && y <= 2023) eraLabel = '2020–2023';
-        else if (y === 2024) eraLabel = '2024';
-        else if (y === 2025) eraLabel = '2025';
-        else if (y === 2026) eraLabel = '2026';
-        else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
-        else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
-        else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
-        else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
+                const eraCounts = {};
+                const vibeCounts = {};
+                state.records.forEach(r => {
+                    const y = Number(r.year);
+                    if (y) {
+                        let eraLabel;
+                        if (y >= 2020 && y <= 2023) eraLabel = '2020–2023';
+                        else if (y === 2024) eraLabel = '2024';
+                        else if (y === 2025) eraLabel = '2025';
+                        else if (y === 2026) eraLabel = '2026';
+                        else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
+                        else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
+                        else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
+                        else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
 
-        eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
-    }
-    if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
-});
-const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
-const topVibe = Object.entries(vibeCounts).sort((a, b) => b[1] - a[1])[0];
-document.getElementById('stat-top-era').innerText = topEra ? `${topEra[0]} (${topEra[1]})` : '-';
-document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
+                        eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
+                    }
+                    if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
+                });
+                const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
+                const topVibe = Object.entries(vibeCounts).sort((a, b) => b[1] - a[1])[0];
+                document.getElementById('stat-top-era').innerText = topEra ? `${topEra[0]} (${topEra[1]})` : '-';
+                document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
             } else {
                 document.getElementById('stat-top-era').innerText = '-';
                 document.getElementById('stat-top-vibe').innerText = '-';
@@ -2855,7 +2846,7 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                     const y = Number(r.year);
                     if (state.filters.era === '2000s' && (y < 2000 || y > 2009)) return false;
                     if (state.filters.era === '2010s' && (y < 2010 || y > 2014)) return false;
-		            if (state.filters.era === '2015s' && (y < 2015 || y > 2019)) return false;
+                    if (state.filters.era === '2015s' && (y < 2015 || y > 2019)) return false;
                     if (state.filters.era === '2020s' && (y < 2020 || y > 2023)) return false;
                     if (state.filters.era === '2024' && y !== 2024) return false;
                     if (state.filters.era === '2025' && y !== 2025) return false;
@@ -3060,7 +3051,6 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                                                 </div>
                                             </div>
                                             <div class="space-y-1.5 pt-2 border-t border-zinc-800/60">
-                                                
                                                 <div class="flex items-center justify-between gap-2">
                                                     ${getDualRatingHTML(r)}
                                                 </div>
@@ -3428,7 +3418,6 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                         }
                     });
 
-                    // Kişisel Top 50 & Şu Sıralar 15 listelerini birleştir
                     if (parsed.curatedLists) {
                         Object.keys(LIST_CONFIGS).forEach(listKey => {
                             const incomingList = parsed.curatedLists[listKey];
