@@ -852,7 +852,17 @@
             bgAudioEl.addEventListener('ended', () => {
                 const hintEl = document.getElementById('player-status-hint');
                 if (hintEl) hintEl.innerText = 'Tamamlandı';
+                activeCoverTrackKey = null;
                 updatePlayerButtonUI(false);
+                updateAllCoverPlayButtonsUI();
+            });
+            bgAudioEl.addEventListener('pause', () => {
+                updatePlayerButtonUI(false);
+                updateAllCoverPlayButtonsUI();
+            });
+            bgAudioEl.addEventListener('play', () => {
+                updatePlayerButtonUI(true);
+                updateAllCoverPlayButtonsUI();
             });
         }
         const LIST_CONFIGS = {
@@ -1815,6 +1825,92 @@
             }
         }
 
+        let activeCoverTrackKey = null;
+
+        function getTrackPlayKey(title, artist) {
+            return `${normalizeCompareString(title)}__${normalizeCompareString(artist)}`;
+        }
+
+        function updateAllCoverPlayButtonsUI() {
+            const audio = document.getElementById('bg-audio-element');
+            const isActuallyPlaying = !!(audio && audio.src && !audio.paused);
+
+            document.querySelectorAll('.cover-play-btn').forEach(btn => {
+                const key = btn.dataset.trackKey;
+                const isThisTrack = isActuallyPlaying && key && key === activeCoverTrackKey;
+                btn.classList.toggle('bg-cyan-500/90', isThisTrack);
+                btn.classList.toggle('text-zinc-950', isThisTrack);
+                btn.classList.toggle('opacity-100', isThisTrack);
+                btn.classList.toggle('bg-black/65', !isThisTrack);
+                btn.classList.toggle('text-white', !isThisTrack);
+                btn.classList.toggle('opacity-0', !isThisTrack);
+                btn.title = isThisTrack ? 'Duraklat' : 'Önizleme Çal';
+                btn.innerHTML = `<i data-lucide="${isThisTrack ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>`;
+            });
+            lucide.createIcons();
+        }
+
+        async function playTrackFromCover(event, encodedTitle, encodedArtist, encodedCover) {
+            if (event) event.stopPropagation();
+            const title = decodeURIComponent(encodedTitle || '');
+            const artist = decodeURIComponent(encodedArtist || '');
+            const cover = decodeURIComponent(encodedCover || '');
+            const trackKey = getTrackPlayKey(title, artist);
+
+            const audio = document.getElementById('bg-audio-element');
+            const titleEl = document.getElementById('player-track-title');
+            const artistEl = document.getElementById('player-track-artist');
+            const coverBox = document.getElementById('player-cover-box');
+            const hintEl = document.getElementById('player-status-hint');
+            if (!audio) return;
+
+            if (activeCoverTrackKey === trackKey && audio.src && !audio.paused) {
+                audio.pause();
+                if (hintEl) hintEl.innerText = 'Duraklatıldı';
+                updatePlayerButtonUI(false);
+                updateAllCoverPlayButtonsUI();
+                return;
+            }
+
+            if (titleEl) titleEl.innerText = title || 'Parça';
+            if (artistEl) artistEl.innerText = artist || '-';
+            if (coverBox) {
+                coverBox.innerHTML = cover
+                    ? `<img src="${escapeHTML(cover)}" alt="" class="w-full h-full object-cover">`
+                    : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
+                lucide.createIcons();
+            }
+
+            currentBgRecordId = null;
+            activeCoverTrackKey = trackKey;
+            if (hintEl) hintEl.innerText = `"${title}" aranıyor...`;
+            showToast(`"${title}" önizlemesi yükleniyor...`, 'info');
+
+            const previewUrl = await fetchDeezerPreviewOnly(title, artist);
+            if (activeCoverTrackKey !== trackKey) return;
+
+            if (!previewUrl) {
+                if (hintEl) hintEl.innerText = 'Deezer önizlemesi bulunamadı';
+                activeCoverTrackKey = null;
+                updateAllCoverPlayButtonsUI();
+                showToast(`"${title}" için önizleme bulunamadı.`, 'error');
+                return;
+            }
+
+            audio.src = previewUrl;
+            audio.volume = 0.25;
+            audio.play().then(() => {
+                if (hintEl) hintEl.innerText = `Çalıyor: ${title}`;
+                updatePlayerButtonUI(true);
+                updateAllCoverPlayButtonsUI();
+            }).catch(() => {
+                if (hintEl) hintEl.innerText = 'Oynatılamadı';
+                activeCoverTrackKey = null;
+                updatePlayerButtonUI(false);
+                updateAllCoverPlayButtonsUI();
+            });
+        }
+
         function getCoverThumbnailHTML(record, sizeClass = 'w-16 h-16') {
             const fallbackGradients = [
                 'from-purple-900/80 via-zinc-900 to-cyan-950',
@@ -1823,21 +1919,39 @@
                 'from-rose-900/70 via-zinc-900 to-zinc-950'
             ];
             const grad = fallbackGradients[Number(record.year || 0) % fallbackGradients.length];
+            const trackKey = getTrackPlayKey(record.title, record.artist);
+            const isPlayingThis = !!(bgAudioEl && bgAudioEl.src && !bgAudioEl.paused && activeCoverTrackKey === trackKey);
+
+            const encTitle = encodeURIComponent(record.title || '');
+            const encArtist = encodeURIComponent(record.artist || '');
+            const encCover = encodeURIComponent(record.cover || '');
+
+            const playBtnHTML = `
+                <button type="button"
+                    data-track-key="${escapeHTML(trackKey)}"
+                    onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '${encCover}')"
+                    class="cover-play-btn absolute inset-0 m-auto w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-lg transition-all duration-200 cursor-pointer hover:scale-110 ${isPlayingThis ? 'bg-cyan-500/90 text-zinc-950 opacity-100' : 'bg-black/65 text-white opacity-0 group-hover/cover:opacity-100'}"
+                    title="${isPlayingThis ? 'Duraklat' : 'Önizleme Çal'}">
+                    <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
+                </button>
+            `;
 
             if (record.cover) {
                 return `
                     <div class="${sizeClass} rounded-xl bg-zinc-900 border border-zinc-800/90 shrink-0 overflow-hidden relative shadow-md group/cover">
-                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                         <div class="hidden w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
                             <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
                         </div>
+                        ${playBtnHTML}
                     </div>
                 `;
             }
 
             return `
-                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 flex items-center justify-center shadow-md">
+                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 overflow-hidden relative flex items-center justify-center shadow-md group/cover">
                     <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
+                    ${playBtnHTML}
                 </div>
             `;
         }
