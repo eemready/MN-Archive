@@ -286,6 +286,12 @@
                 </div>
             </div>
 
+            <!-- Rozet (Emoji) Filtreleri -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-800/60">
+                <span class="text-xs text-zinc-500 mr-1 font-medium">Rozet:</span>
+                <div id="badge-filter-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
             <!-- Alt Satır: Tür Etiketleri + Toplu Yıl & Kapak & Örnek Temizleme -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/60">
                 <div id="genre-pills" class="flex flex-wrap items-center gap-1.5"></div>
@@ -325,7 +331,6 @@
         <!-- Dinamik olarak renderCuratedListView() doldurur -->
     </main>
 <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
-    <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER PLAYER) -->
     <div id="bg-player-bar" class="sticky bottom-0 z-30 glass-panel border-t border-zinc-800/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -334,27 +339,18 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span id="player-mode-badge" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
+                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
                         <span id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Henüz şarkı yok</span>
                     </div>
                     <p id="player-track-artist" class="text-[11px] text-zinc-400 truncate">-</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500 mr-1">Oto çalma aktif</span>
-
-                <button type="button" onclick="playPrevBgTrack()" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-all active:scale-95" title="Önceki Şarkı">
-                    <i data-lucide="skip-back" class="w-4 h-4"></i>
-                </button>
-
-                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95" title="Oynat / Duraklat">
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500">Oto çalma aktif</span>
+                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95">
                     <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
-                    <span id="player-toggle-label">Oynat</span>
-                </button>
-
-                <button type="button" onclick="playNextBgTrack()" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-all active:scale-95" title="Sonraki Şarkı">
-                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                    <span id="player-toggle-label">Çal</span>
                 </button>
             </div>
         </div>
@@ -445,16 +441,9 @@
                         </datalist>
                     </div>
 
-                    <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Vibe / Mod</label>
-                        <select id="input-vibe" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
-                            <option value="Gece">Gece</option>
-                            <option value="Efkar">Efkar</option>
-                            <option value="Hype">Hype</option>
-                            <option value="Chill">Chill</option>
-                            <option value="Diss">Diss</option>
-                            <option value="Efsane">Efsane</option>
-                        </select>
+                    <div class="col-span-2 sm:col-span-3">
+                        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Rozetler (Birden fazla seçebilirsin)</label>
+                        <div id="modal-emoji-badges" class="flex flex-wrap items-center gap-1.5"></div>
                     </div>
                 </div>
 
@@ -595,6 +584,35 @@
         </div>
     </div>
 
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: SANATÇI SAYFASI (DİNAMİK PROFİL)  -->
+    <!-- ========================================== -->
+    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl p-6 shadow-2xl relative my-auto space-y-5 max-h-[88vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-zinc-800 shrink-0">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div id="artist-page-cover" class="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                        <i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Sayfası</span>
+                            <span id="artist-page-count" class="text-[11px] font-mono text-zinc-400">0 parça</span>
+                        </div>
+                        <h2 id="artist-page-name" class="text-xl sm:text-2xl font-extrabold text-white truncate mt-1">Sanatçı</h2>
+                        <p id="artist-page-stats" class="text-xs text-zinc-400 mt-0.5 truncate">-</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="artist-page-tracks" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+        </div>
+    </div>
+
     <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
     <script>
 		const bgAudioEl = document.getElementById('bg-audio-element');
@@ -617,7 +635,7 @@
                         updatePlayerButtonUI(true);
                     }).catch(() => {});
                 } else if (!audio || !audio.src) {
-                    loadAndPlayBgRecord(getLatestAddedRecord(), true, 'Son Eklenen');
+                    syncBackgroundPlayerWithLatest(true);
                 }
             };
 
@@ -626,14 +644,9 @@
             document.addEventListener('touchstart', tryStart, { once: true });
         }
 
-        function getOrderedBgRecords() {
-            if (!Array.isArray(state.records) || state.records.length === 0) return [];
-            return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-        }
-
         function getLatestAddedRecord() {
-            const ordered = getOrderedBgRecords();
-            return ordered.length > 0 ? ordered[0] : null;
+            if (!Array.isArray(state.records) || state.records.length === 0) return null;
+            return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
         }
 
         function fetchDeezerPreviewOnly(title, artist) {
@@ -673,45 +686,43 @@
         function updatePlayerButtonUI(isPlaying) {
             const label = document.getElementById('player-toggle-label');
             const icon = document.getElementById('player-toggle-icon');
-            if (label) label.innerText = isPlaying ? 'Duraklat' : 'Oynat';
+            if (label) label.innerText = isPlaying ? 'Duraklat' : 'Çal';
             if (icon) {
                 icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
                 lucide.createIcons();
             }
         }
 
-        async function loadAndPlayBgRecord(targetRecord, shouldAutoPlay = true, badgeText = 'Arşiv') {
+        async function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
             const audio = document.getElementById('bg-audio-element');
             const titleEl = document.getElementById('player-track-title');
             const artistEl = document.getElementById('player-track-artist');
             const coverBox = document.getElementById('player-cover-box');
             const hintEl = document.getElementById('player-status-hint');
-            const badgeEl = document.getElementById('player-mode-badge');
             if (!audio || !titleEl || !artistEl) return;
 
-            if (!targetRecord) {
+            const latest = getLatestAddedRecord();
+            if (!latest) {
                 currentBgRecordId = null;
                 audio.pause();
                 audio.removeAttribute('src');
                 titleEl.innerText = 'Henüz şarkı yok';
                 artistEl.innerText = '-';
-                if (badgeEl) badgeEl.innerText = 'Son Eklenen';
                 if (hintEl) hintEl.innerText = 'Arşiv boş';
                 updatePlayerButtonUI(false);
                 return;
             }
 
-            if (badgeEl) badgeEl.innerText = badgeText;
-            titleEl.innerText = targetRecord.title;
-            artistEl.innerText = `${targetRecord.artist} (${targetRecord.year || ''})`;
+            titleEl.innerText = latest.title;
+            artistEl.innerText = `${latest.artist} (${latest.year || ''})`;
             if (coverBox) {
-                coverBox.innerHTML = targetRecord.cover
-                    ? `<img src="${escapeHTML(targetRecord.cover)}" alt="" class="w-full h-full object-cover">`
+                coverBox.innerHTML = latest.cover
+                    ? `<img src="${escapeHTML(latest.cover)}" alt="" class="w-full h-full object-cover">`
                     : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
                 lucide.createIcons();
             }
 
-            if (currentBgRecordId === targetRecord.id && audio.src) {
+            if (currentBgRecordId === latest.id && audio.src) {
                 if (shouldAutoPlay && audio.paused) {
                     audio.play().then(() => {
                         if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
@@ -725,11 +736,11 @@
                 return;
             }
 
-            currentBgRecordId = targetRecord.id;
+            currentBgRecordId = latest.id;
             if (hintEl) hintEl.innerText = 'Deezer önizlemesi aranıyor...';
 
-            const previewUrl = await fetchDeezerPreviewOnly(targetRecord.title, targetRecord.artist);
-            if (currentBgRecordId !== targetRecord.id) return;
+            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist);
+            if (currentBgRecordId !== latest.id) return;
 
             if (!previewUrl) {
                 audio.pause();
@@ -755,39 +766,13 @@
             }
         }
 
-        function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
-            return loadAndPlayBgRecord(getLatestAddedRecord(), shouldAutoPlay, 'Son Eklenen');
-        }
-
-        function stepBgTrack(delta) {
-            const ordered = getOrderedBgRecords();
-            if (ordered.length === 0) return;
-
-            const curIdx = ordered.findIndex(r => r.id === currentBgRecordId);
-            const baseIdx = curIdx === -1 ? 0 : curIdx;
-            const nextIdx = (baseIdx + delta + ordered.length) % ordered.length;
-            const nextRecord = ordered[nextIdx];
-            const badge = nextIdx === 0 ? 'Son Eklenen' : `#${nextIdx + 1}/${ordered.length}`;
-
-            currentBgRecordId = null;
-            loadAndPlayBgRecord(nextRecord, true, badge);
-        }
-
-        function playPrevBgTrack() {
-            stepBgTrack(-1);
-        }
-
-        function playNextBgTrack() {
-            stepBgTrack(1);
-        }
-
         function toggleBackgroundAudio() {
             const audio = document.getElementById('bg-audio-element');
             const hintEl = document.getElementById('player-status-hint');
             if (!audio) return;
 
             if (!audio.src) {
-                loadAndPlayBgRecord(getLatestAddedRecord(), true, 'Son Eklenen');
+                syncBackgroundPlayerWithLatest(true);
                 return;
             }
 
@@ -804,64 +789,10 @@
                 updatePlayerButtonUI(false);
             }
         }
-		function syncCoverPlayButtonsUI() {
-            const playingId = (bgAudioEl && !bgAudioEl.paused) ? currentBgRecordId : null;
-            document.querySelectorAll('.bg-cover-play-btn').forEach(btn => {
-                const isThis = btn.dataset.bgPlayId === playingId;
-                btn.title = isThis ? 'Duraklat' : 'Bu şarkıyı çal';
-                if (isThis) {
-                    btn.classList.remove('sm:opacity-0');
-                    btn.classList.add('opacity-100', 'bg-black/55');
-                } else {
-                    btn.classList.remove('opacity-100', 'bg-black/55');
-                    btn.classList.add('opacity-85', 'sm:opacity-0');
-                }
-                const icon = btn.querySelector('i, svg');
-                if (icon) {
-                    icon.setAttribute('data-lucide', isThis ? 'pause' : 'play');
-                }
-            });
-            lucide.createIcons();
-        }
-
-        async function playRecordFromCover(recordId) {
-            const target = state.records.find(r => r.id === recordId) ||
-                Object.values(state.curatedLists || {}).flat().find(item => item.recordId === recordId || item.id === recordId);
-            if (!target) return;
-
-            const normalizedTarget = state.records.find(r => r.id === target.id) || {
-                id: target.recordId || target.id,
-                title: target.title,
-                artist: target.artist,
-                year: target.year || '',
-                cover: target.cover || ''
-            };
-
-            const latest = getLatestAddedRecord();
-            const badge = (latest && latest.id === normalizedTarget.id) ? 'Son Eklenen' : 'Seçilen';
-
-            if (currentBgRecordId === normalizedTarget.id && bgAudioEl && bgAudioEl.src) {
-                toggleBackgroundAudio();
-                syncCoverPlayButtonsUI();
-                return;
-            }
-
-            currentBgRecordId = null;
-            await loadAndPlayBgRecord(normalizedTarget, true, badge);
-            syncCoverPlayButtonsUI();
-        }
-
-        document.addEventListener('click', (e) => {
-            const playBtn = e.target.closest('.bg-cover-play-btn');
-            if (!playBtn) return;
-            e.preventDefault();
-            e.stopPropagation();
-            playRecordFromCover(playBtn.dataset.bgPlayId);
-        });
-		if (bgAudioEl) {
+        if (bgAudioEl) {
             bgAudioEl.addEventListener('ended', () => {
                 const hintEl = document.getElementById('player-status-hint');
-                if (hintEl) hintEl.innerText = 'Duraklatıldı';
+                if (hintEl) hintEl.innerText = 'Tamamlandı';
                 updatePlayerButtonUI(false);
             });
         }
@@ -906,6 +837,112 @@
 
        
 
+        const EMOJI_BADGES = [
+            { emoji: '🔥', label: 'Hit' },
+            { emoji: '🚬', label: 'Sigara' },
+            { emoji: '🌙', label: 'Gece' },
+            { emoji: '⚡', label: 'Hype' },
+            { emoji: '💔', label: 'Efkar' },
+            { emoji: '💎', label: 'Cevher' },
+            { emoji: '👑', label: 'Efsane' },
+            { emoji: '🎧', label: 'Chill' },
+            { emoji: '🚗', label: 'Yol' }
+        ];
+
+        const LEGACY_VIBE_MAP = {
+            'Gece': '🌙',
+            'Gece Yolculuğu': '🌙',
+            'Efkar': '💔',
+            'Hype': '⚡',
+            'Chill': '🎧',
+            'Diss': '🔥',
+            'Hit': '🔥',
+            'Efsane': '👑',
+            'Sigara': '🚬'
+        };
+
+        let modalSelectedBadges = [];
+
+        function normalizeRecordBadges(rec) {
+            if (Array.isArray(rec.badges)) {
+                rec.badges = [...new Set(rec.badges.filter(Boolean))];
+                return rec;
+            }
+            const derived = [];
+            if (rec.vibe) {
+                const parts = String(rec.vibe).split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+                parts.forEach(p => {
+                    if (LEGACY_VIBE_MAP[p]) derived.push(LEGACY_VIBE_MAP[p]);
+                    else if (EMOJI_BADGES.some(b => b.emoji === p)) derived.push(p);
+                });
+                if (derived.length === 0 && LEGACY_VIBE_MAP[rec.vibe]) {
+                    derived.push(LEGACY_VIBE_MAP[rec.vibe]);
+                }
+            }
+            rec.badges = [...new Set(derived)];
+            return rec;
+        }
+
+        function setBadgeFilter(emoji) {
+            state.filters.badge = emoji;
+            renderApp();
+        }
+
+        function renderBadgeFilterPills() {
+            const container = document.getElementById('badge-filter-pills');
+            if (!container) return;
+            const allActive = state.filters.badge === 'all';
+            const allBtn = `<button onclick="setBadgeFilter('all')" class="px-2.5 py-1 rounded-full text-xs transition-all ${allActive ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">Tümü</button>`;
+            const emojiBtns = EMOJI_BADGES.map(b => {
+                const active = state.filters.badge === b.emoji;
+                return `<button onclick="setBadgeFilter('${b.emoji}')" title="${b.label}" class="px-2.5 py-1 rounded-full text-sm leading-none transition-all ${active ? 'bg-purple-500/25 border border-purple-400/60 scale-105 shadow-sm' : 'bg-zinc-900 border border-zinc-800 hover:border-zinc-700 opacity-80 hover:opacity-100'}">${b.emoji}</button>`;
+            }).join('');
+            container.innerHTML = allBtn + emojiBtns;
+        }
+
+        function toggleRecordEmojiBadge(recordId, emoji) {
+            const record = state.records.find(r => r.id === recordId);
+            if (!record) return;
+            normalizeRecordBadges(record);
+            const idx = record.badges.indexOf(emoji);
+            if (idx === -1) {
+                record.badges.push(emoji);
+            } else {
+                record.badges.splice(idx, 1);
+            }
+            record.vibe = record.badges.join(' ');
+            saveToStorage();
+            renderApp();
+        }
+
+        function getCardEmojiBarHTML(record) {
+            normalizeRecordBadges(record);
+            return `
+                <div class="flex flex-wrap items-center gap-1 mt-2">
+                    ${EMOJI_BADGES.map(b => {
+                        const active = record.badges.includes(b.emoji);
+                        return `<button type="button" onclick="event.stopPropagation(); toggleRecordEmojiBadge('${record.id}', '${b.emoji}')" title="${b.label}" class="px-1.5 py-0.5 rounded-md text-xs leading-none border transition-all ${active ? 'bg-purple-500/20 border-purple-500/50 scale-105 shadow-sm' : 'bg-zinc-950/60 border-zinc-800/70 opacity-40 hover:opacity-100'}">${b.emoji}</button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function toggleModalEmojiBadge(emoji) {
+            const idx = modalSelectedBadges.indexOf(emoji);
+            if (idx === -1) modalSelectedBadges.push(emoji);
+            else modalSelectedBadges.splice(idx, 1);
+            renderModalEmojiBadges();
+        }
+
+        function renderModalEmojiBadges() {
+            const box = document.getElementById('modal-emoji-badges');
+            if (!box) return;
+            box.innerHTML = EMOJI_BADGES.map(b => {
+                const active = modalSelectedBadges.includes(b.emoji);
+                return `<button type="button" onclick="toggleModalEmojiBadge('${b.emoji}')" title="${b.label}" class="px-2.5 py-1.5 rounded-xl text-base leading-none border transition-all ${active ? 'bg-purple-500/25 border-purple-400 scale-105 shadow-sm' : 'bg-zinc-950 border-zinc-800 opacity-60 hover:opacity-100'}">${b.emoji}</button>`;
+            }).join('');
+        }
+
         // Uygulama Durumu (State)
         let state = {
             activeTab: 'archive',
@@ -924,7 +961,8 @@
             filters: {
                 era: 'all',
                 user: 'all',
-                genre: 'all'
+                genre: 'all',
+                badge: 'all'
             },
             view: 'grid'
         };
@@ -945,14 +983,6 @@
             loadFromStorage();
             applySettingsToUI();
             renderApp();
-			if (bgAudioEl) {
-            bgAudioEl.addEventListener('play', () => { updatePlayerButtonUI(true); });
-            bgAudioEl.addEventListener('pause', () => { updatePlayerButtonUI(false); });
-        }
-			const initLat = getLatestAddedRecord();
-            if (initLat) lastKnownLatestId = initLat.id;
-            armBgAutoPlayOnFirstGesture();
-            syncBackgroundPlayerWithLatest(true);
             lucide.createIcons();
             initFirebaseSync();
 
@@ -991,7 +1021,7 @@
 
         function initFirebaseSync() {
             const cleanUrl = (FIREBASE_DB_URL || '').trim().replace(/\/$/, '');
-            if (!cleanUrl || cleanUrl === 'https://mn-archive-6f16c-default-rtdb.europe-west1.firebasedatabase.app/' || !cleanUrl.startsWith('http')) {
+            if (!cleanUrl || cleanUrl === 'BURAYA_FIREBASE_REALTIME_DB_URL_YAZ' || !cleanUrl.startsWith('http')) {
                 updateCloudBadge('error', 'URL Girilmedi');
                 return;
             }
@@ -1047,11 +1077,6 @@
 
                     applySettingsToUI();
                     renderApp();
-					const curLat = getLatestAddedRecord();
-                    if (curLat && curLat.id !== lastKnownLatestId) {
-                        lastKnownLatestId = curLat.id;
-                        syncBackgroundPlayerWithLatest(true);
-                    }
                     isApplyingRemoteUpdate = false;
                 }, (err) => {
                     console.error('Firebase okuma hatası:', err);
@@ -1087,10 +1112,11 @@
                 rec.rating1 = Number(rec.rating1 || 0);
                 rec.rating2 = Number(rec.rating2 || 0);
             }
+            normalizeRecordBadges(rec);
             return rec;
         }
 
-       function loadFromStorage() {
+        function loadFromStorage() {
             const savedData = localStorage.getItem('bizim_arsiv_data_v1');
             if (savedData) {
                 try {
@@ -1175,6 +1201,120 @@
                 archiveMain.classList.add('hidden');
                 curatedMain.classList.remove('hidden');
             }
+        }
+
+
+        // ==========================================
+        // ÇOKLU SANATÇI AYIRMA & SANATÇI SAYFASI
+        // ==========================================
+        function splitArtists(artistStr) {
+            if (!artistStr) return [];
+            const rawParts = String(artistStr)
+                .split(/\s*(?:&|,|\+|\/|\bfeat\.?\b|\bft\.?\b|\bx\b|\bvs\.?\b)\s*/i)
+                .map(s => s.replace(/^[(\[\s]+|[)\]\s]+$/g, '').trim())
+                .filter(Boolean);
+
+            const seen = new Set();
+            const unique = [];
+            for (const part of rawParts) {
+                const key = normalizeCompareString(part);
+                if (!key || seen.has(key)) continue;
+                seen.add(key);
+                unique.push(part);
+            }
+            return unique.length > 0 ? unique : [String(artistStr).trim()];
+        }
+
+        function recordMatchesArtist(record, targetArtistName) {
+            const targetKey = normalizeCompareString(targetArtistName);
+            if (!targetKey) return false;
+            const parts = splitArtists(record.artist);
+            return parts.some(p => normalizeCompareString(p) === targetKey);
+        }
+
+        function renderClickableArtistsHTML(artistStr, extraClass = 'text-zinc-400') {
+            const parts = splitArtists(artistStr);
+            if (parts.length === 0) return `<span class="${extraClass}">${escapeHTML(artistStr || '')}</span>`;
+
+            return parts.map((name, idx) => {
+                const sep = idx < parts.length - 1 ? `<span class="text-zinc-600 mx-1">&amp;</span>` : '';
+                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
+            }).join('');
+        }
+
+        function openArtistPage(artistName) {
+            const cleanName = (artistName || '').trim();
+            if (!cleanName) return;
+
+            const matches = state.records
+                .filter(r => recordMatchesArtist(r, cleanName))
+                .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+            const coverBox = document.getElementById('artist-page-cover');
+            const firstWithCover = matches.find(m => m.cover);
+            if (coverBox) {
+                coverBox.innerHTML = firstWithCover
+                    ? `<img src="${escapeHTML(firstWithCover.cover)}" alt="${escapeHTML(cleanName)}" class="w-full h-full object-cover">`
+                    : `<i data-lucide="mic-2" class="w-7 h-7 text-purple-400"></i>`;
+            }
+
+            document.getElementById('artist-page-name').innerText = cleanName;
+            document.getElementById('artist-page-count').innerText = `${matches.length} parça`;
+
+            const years = matches.map(m => Number(m.year)).filter(Boolean);
+            const minYear = years.length ? Math.min(...years) : null;
+            const maxYear = years.length ? Math.max(...years) : null;
+            const yearSpan = minYear ? (minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`) : '-';
+            const badgesAll = [...new Set(matches.flatMap(m => { normalizeRecordBadges(m); return m.badges || []; }))];
+
+            document.getElementById('artist-page-stats').innerText =
+                `Dönem: ${yearSpan}${badgesAll.length ? ` • Rozetler: ${badgesAll.join(' ')}` : ''}`;
+
+            const tracksContainer = document.getElementById('artist-page-tracks');
+            if (matches.length === 0) {
+                tracksContainer.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">Bu sanatçıya ait kayıt bulunamadı.</p>`;
+            } else {
+                tracksContainer.innerHTML = matches.map(r => {
+                    const isU1 = r.recommender === 'user1';
+                    const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
+                    return `
+                        <div class="bg-zinc-950/85 border border-zinc-800/90 hover:border-zinc-700 rounded-xl p-3.5 flex items-center justify-between gap-3 transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                ${getCoverThumbnailHTML(r, 'w-12 h-12')}
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-white text-sm truncate">${escapeHTML(r.title)}</h4>
+                                        ${r.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${r.year}</span>` : ''}
+                                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}">${escapeHTML(recName)}</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-400 truncate mt-0.5">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</p>
+                                    <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                                        ${getDualRatingHTML(r)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${getExternalLinksHTML(r)}
+                                <button type="button" onclick="closeArtistPageModal(); openEditModal('${r.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800" title="Düzenle">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const modal = document.getElementById('artist-page-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeArtistPageModal() {
+            const modal = document.getElementById('artist-page-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         // ==========================================
@@ -1621,33 +1761,21 @@
                 'from-rose-900/70 via-zinc-900 to-zinc-950'
             ];
             const grad = fallbackGradients[Number(record.year || 0) % fallbackGradients.length];
-            const isPlayingThis = currentBgRecordId === record.id && bgAudioEl && !bgAudioEl.paused;
-            const recId = escapeHTML(record.id || '');
-
-            const overlayBtn = `
-                <button type="button" data-bg-play-id="${recId}" class="bg-cover-play-btn absolute inset-0 z-10 flex items-center justify-center bg-black/45 hover:bg-black/60 ${isPlayingThis ? 'opacity-100 bg-black/55' : 'opacity-85 sm:opacity-0 sm:group-hover/cover:opacity-100'} transition-opacity cursor-pointer focus:outline-none" title="${isPlayingThis ? 'Duraklat' : 'Bu şarkıyı çal'}">
-                    <span class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-110">
-                        <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-4 h-4 fill-current"></i>
-                    </span>
-                </button>
-            `;
 
             if (record.cover) {
                 return `
                     <div class="${sizeClass} rounded-xl bg-zinc-900 border border-zinc-800/90 shrink-0 overflow-hidden relative shadow-md group/cover">
-                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <img src="${escapeHTML(record.cover)}" alt="${escapeHTML(record.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                         <div class="hidden w-full h-full bg-gradient-to-br ${grad} flex items-center justify-center">
                             <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
                         </div>
-                        ${overlayBtn}
                     </div>
                 `;
             }
 
             return `
-                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 overflow-hidden relative flex items-center justify-center shadow-md group/cover">
-                    <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/60"></i>
-                    ${overlayBtn}
+                <div class="${sizeClass} rounded-xl bg-gradient-to-br ${grad} border border-zinc-800/90 shrink-0 flex items-center justify-center shadow-md">
+                    <i data-lucide="disc-3" class="w-6 h-6 text-zinc-400/80"></i>
                 </div>
             `;
         }
@@ -1854,7 +1982,7 @@
                                                 <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(item.title)}</h4>
                                                 ${item.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${item.year}</span>` : ''}
                                             </div>
-                                            <p class="text-xs sm:text-sm text-zinc-400 truncate">${escapeHTML(item.artist)}</p>
+                                            <div class="text-xs sm:text-sm text-zinc-400 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
                                             ${item.note ? `<p class="text-[11px] text-zinc-500 mt-0.5 italic truncate">"${escapeHTML(item.note)}"</p>` : ''}
                                         </div>
                                     </div>
@@ -2002,7 +2130,8 @@
                     artist,
                     year,
                     genre: 'Genel',
-                    vibe: 'Gece Yolculuğu',
+                    badges: [],
+                    vibe: '',
                     recommender: cfg.userKey,
                     rating1: 0,
                     rating2: 0,
@@ -2186,7 +2315,7 @@
         }
 
         function resetFilters() {
-            state.filters = { era: 'all', user: 'all', genre: 'all' };
+            state.filters = { era: 'all', user: 'all', genre: 'all', badge: 'all' };
             document.getElementById('search-input').value = '';
             document.getElementById('custom-year-input').value = '';
             document.getElementById('status-filter').value = 'all';
@@ -2217,6 +2346,7 @@
             }
 
             updateFilterButtonsUI();
+            renderBadgeFilterPills();
             renderGenrePills();
 
             const filtered = getFilteredAndSortedRecords();
@@ -2349,7 +2479,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 normalizeRecordRatings(r);
 
                 if (search) {
-                    const haystack = `${r.title} ${r.artist} ${r.year} ${r.genre} ${r.vibe} ${r.note}`.toLowerCase();
+                    const haystack = `${r.title} ${r.artist} ${r.year} ${r.genre} ${(r.badges || []).join(' ')} ${r.vibe || ''} ${r.note || ''}`.toLowerCase();
                     if (!haystack.includes(search)) return false;
                 }
 
@@ -2368,6 +2498,8 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
                 if (state.filters.genre !== 'all' && r.genre !== state.filters.genre) return false;
+                normalizeRecordBadges(r);
+                if (state.filters.badge !== 'all' && !r.badges.includes(state.filters.badge)) return false;
 
                 if (statusFilter === 'unheard' && (r.rating1 !== 0 || r.rating2 !== 0)) return false;
                 if (statusFilter === 'legends' && (r.rating1 !== 5 || r.rating2 !== 5)) return false;
@@ -2432,8 +2564,8 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                         ${getCoverThumbnailHTML(r, 'w-16 h-16 sm:w-[72px] sm:h-[72px]')}
                                         <div class="min-w-0 flex-1">
                                             <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-purple-300 transition-colors leading-snug line-clamp-2">${escapeHTML(r.title)}</h3>
-                                            <p class="text-sm text-zinc-400 font-medium mt-0.5 truncate">${escapeHTML(r.artist)}</p>
-                                            ${r.vibe ? `<span class="inline-block mt-1.5 text-[11px] text-zinc-400 bg-zinc-950/80 px-2 py-0.5 rounded-md border border-zinc-800/80">${escapeHTML(r.vibe)}</span>` : ''}
+                                            <div class="text-sm text-zinc-400 font-medium mt-0.5 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</div>
+                                            ${getCardEmojiBarHTML(r)}
                                         </div>
                                     </div>
 
@@ -2501,14 +2633,14 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                                     ${getCoverThumbnailHTML(r, 'w-10 h-10')}
                                                     <div class="min-w-0">
                                                         <div class="font-semibold text-white truncate">${escapeHTML(r.title)}</div>
-                                                        <div class="text-xs text-zinc-400 truncate">${escapeHTML(r.artist)}</div>
+                                                        <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</div>
                                                         ${r.note ? `<div class="text-[11px] text-zinc-500 mt-0.5 line-clamp-1">${escapeHTML(r.note)}</div>` : ''}
                                                     </div>
                                                 </div>
                                             </td>
                                             <td class="py-3 px-4 hidden md:table-cell">
                                                 <span class="text-xs text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded">${escapeHTML(r.genre || '-')}</span>
-                                                <div class="text-[11px] text-zinc-500 mt-1">${escapeHTML(r.vibe || '')}</div>
+                                                ${getCardEmojiBarHTML(r)}
                                             </td>
                                             <td class="py-3 px-4 text-xs font-semibold ${recColor} whitespace-nowrap">${escapeHTML(recName)}</td>
                                             <td class="py-3 px-4 whitespace-nowrap">${getDualRatingHTML(r)}</td>
@@ -2564,7 +2696,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                                             <span class="text-xs font-bold ${isU1 ? 'text-purple-400' : 'text-cyan-400'}">${escapeHTML(recName)}:</span>
                                                             <h4 class="font-bold text-white text-sm truncate">${escapeHTML(r.title)}</h4>
                                                         </div>
-                                                        <p class="text-xs text-zinc-400 truncate">${escapeHTML(r.artist)} • <span class="text-zinc-500">${escapeHTML(r.genre)}</span></p>
+                                                        <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')} • <span class="text-zinc-500">${escapeHTML(r.genre)}</span></div>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-center gap-1 shrink-0">
@@ -2572,8 +2704,11 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                                     <button onclick="openEditModal('${r.id}')" class="p-1 text-zinc-400 hover:text-cyan-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/60">
-                                                ${getDualRatingHTML(r)}
+                                            <div class="space-y-1.5 pt-2 border-t border-zinc-800/60">
+                                                ${getCardEmojiBarHTML(r)}
+                                                <div class="flex items-center justify-between gap-2">
+                                                    ${getDualRatingHTML(r)}
+                                                </div>
                                             </div>
                                         </div>
                                     `;
@@ -2598,6 +2733,8 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
             yearInput.value = new Date().getFullYear();
             yearInput.dataset.autoFilled = 'true';
 
+            modalSelectedBadges = [];
+            renderModalEmojiBadges();
             document.getElementById('input-rating1').value = '0';
             document.getElementById('input-rating2').value = '0';
             renderModalStarBars();
@@ -2631,7 +2768,9 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
             yearInput.value = record.year;
             yearInput.dataset.autoFilled = 'false';
             document.getElementById('input-genre').value = record.genre || '';
-            document.getElementById('input-vibe').value = record.vibe || 'Gece Yolculuğu';
+            normalizeRecordBadges(record);
+            modalSelectedBadges = [...record.badges];
+            renderModalEmojiBadges();
             document.getElementById('input-recommender').value = record.recommender || 'user1';
             document.getElementById('input-note').value = record.note || '';
 
@@ -2689,7 +2828,8 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 artist,
                 year: yearVal,
                 genre: document.getElementById('input-genre').value.trim() || 'Genel',
-                vibe: document.getElementById('input-vibe').value,
+                badges: [...modalSelectedBadges],
+                vibe: modalSelectedBadges.join(' '),
                 recommender: document.getElementById('input-recommender').value,
                 rating1: Number(document.getElementById('input-rating1').value || 0),
                 rating2: Number(document.getElementById('input-rating2').value || 0),
@@ -2707,10 +2847,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 state.records.unshift(recordData);
                 showToast(`"${recordData.title}" (${recordData.year}) arşive eklendi!`, 'success');
             }
-if (!editId) {
-                lastKnownLatestId = recordData.id;
-                syncBackgroundPlayerWithLatest(true);
-            }
+
             saveToStorage();
             closeAddModal();
             renderApp();
