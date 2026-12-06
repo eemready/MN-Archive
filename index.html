@@ -215,8 +215,8 @@
 
             <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
                 <div>
-                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">Ortak Favori Tür</p>
-                    <p id="stat-top-genre" class="text-sm sm:text-base font-bold text-emerald-400 truncate max-w-[110px] mt-0.5">-</p>
+                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">En Popüler Mod</p>
+                    <p id="stat-top-vibe" class="text-sm sm:text-base font-bold text-emerald-400 truncate max-w-[110px] mt-0.5">-</p>
                 </div>
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
                     <i data-lucide="flame" class="w-5 h-5"></i>
@@ -288,7 +288,6 @@
 
             <!-- Alt Satır: Tür Etiketleri + Toplu Yıl & Kapak & Örnek Temizleme -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/60">
-                <div id="genre-pills" class="flex flex-wrap items-center gap-1.5"></div>
                 <div id="vibe-pills" class="flex flex-wrap items-center gap-1.5"></div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -413,7 +412,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-xs font-medium text-zinc-400">Çıkış Yılı *</label>
@@ -423,20 +422,6 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Tür / Alt Tür</label>
-                        <input id="input-genre" list="genre-suggestions" type="text" placeholder="Türkçe Rap" value="Türkçe Rap" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
-                        <datalist id="genre-suggestions">
-                            <option value="Türkçe Rap">
-                            <option value="Arabesk-Trap">
-                            <option value="Rock / Alternatif">
-                            <option value="Nostalji / Klasik">
-                            <option value="Elektronik / Synth">
-                            <option value="Yabancı Hip-Hop">
-                            <option value="Anadolu Rock">
-                        </datalist>
-                    </div>
-
-                    <div class="col-span-2 sm:col-span-1">
                         <label class="block text-xs font-medium text-zinc-400 mb-1">Vibe / Mod</label>
                         <select id="input-vibe" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                             <option value="Gece">Gece</option>
@@ -925,7 +910,6 @@
             filters: {
                 era: 'all',
                 user: 'all',
-                genre: 'all',
                 vibe: 'all',
             },
             view: 'grid'
@@ -1340,10 +1324,8 @@
             const yearSpan = minYear ? (minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`) : '-';
             document.getElementById('artist-page-years').innerText = yearSpan;
 
-            const genres = [...new Set(matches.map(m => m.genre).filter(Boolean))];
             const vibes = [...new Set(matches.map(m => m.vibe).filter(Boolean))];
             const metaParts = [];
-            if (genres.length) metaParts.push(`Tür: ${genres.join(', ')}`);
             if (vibes.length) metaParts.push(`Mod: ${vibes.join(', ')}`);
             document.getElementById('artist-page-stats').innerText = metaParts.join(' • ');
 
@@ -2004,7 +1986,7 @@
                 title: record.title,
                 artist: record.artist,
                 year: record.year,
-                genre: record.genre || 'Genel',
+                genre: 'Türkçe Rap',
                 cover: record.cover || '',
                 note: ''
             });
@@ -2313,7 +2295,7 @@
                     title,
                     artist,
                     year,
-                    genre: 'Genel',
+                    genre: 'Türkçe Rap',
                     vibe: document.getElementById('input-vibe') ? document.getElementById('input-vibe').value : 'Gece',
                     recommender: cfg.userKey,
                     rating1: 0,
@@ -2331,7 +2313,7 @@
                 title,
                 artist,
                 year,
-                genre: existingArchive?.genre || 'Genel',
+                genre: 'Türkçe Rap',
                 cover,
                 note
             });
@@ -2494,11 +2476,6 @@
             renderApp();
         }
 
-        function setGenreFilter(genre) {
-            state.filters.genre = genre;
-            renderApp();
-        }
-
         function setVibeFilter(vibe) {
             state.filters.vibe = vibe;
             renderApp();
@@ -2524,7 +2501,7 @@
         }
 
         function resetFilters() {
-            state.filters = { era: 'all', user: 'all', genre: 'all', vibe: 'all' };
+            state.filters = { era: 'all', user: 'all', vibe: 'all' };
             document.getElementById('search-input').value = '';
             document.getElementById('custom-year-input').value = '';
             document.getElementById('status-filter').value = 'all';
@@ -2555,7 +2532,6 @@
             }
 
             updateFilterButtonsUI();
-            renderGenrePills();
             renderVibePills();
 
             const filtered = getFilteredAndSortedRecords();
@@ -2612,7 +2588,7 @@
 
             if (total > 0) {
                const eraCounts = {};
-const genreCounts = {};
+const vibeCounts = {};
 state.records.forEach(r => {
     const y = Number(r.year);
     if (y) {
@@ -2628,15 +2604,15 @@ state.records.forEach(r => {
 
         eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
     }
-    if (r.genre) genreCounts[r.genre] = (genreCounts[r.genre] || 0) + 1;
+    if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
 });
 const topEra = Object.entries(eraCounts).sort((a, b) => b[1] - a[1])[0];
-const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+const topVibe = Object.entries(vibeCounts).sort((a, b) => b[1] - a[1])[0];
 document.getElementById('stat-top-era').innerText = topEra ? `${topEra[0]} (${topEra[1]})` : '-';
-document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '-';
+document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
             } else {
                 document.getElementById('stat-top-era').innerText = '-';
-                document.getElementById('stat-top-genre').innerText = '-';
+                document.getElementById('stat-top-vibe').innerText = '-';
             }
         }
 
@@ -2667,17 +2643,6 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
             });
         }
 
-        function renderGenrePills() {
-            const container = document.getElementById('genre-pills');
-            const genres = ['all', ...new Set(state.records.map(r => r.genre).filter(Boolean))];
-            
-            container.innerHTML = `<span class="text-xs text-zinc-500 mr-1 font-medium">Tür:</span>` + genres.map(g => {
-                const isActive = state.filters.genre === g;
-                const label = g === 'all' ? 'Tümü' : g;
-                return `<button onclick="setGenreFilter('${g.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs transition-all ${isActive ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">${label}</button>`;
-            }).join('');
-        }
-
         function getFilteredAndSortedRecords() {
             const search = document.getElementById('search-input').value.toLowerCase().trim();
             const customYear = document.getElementById('custom-year-input').value.trim();
@@ -2688,7 +2653,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 normalizeRecordRatings(r);
 
                 if (search) {
-                    const haystack = `${r.title} ${r.artist} ${r.year} ${r.genre} ${r.vibe || ''} ${r.note || ''}`.toLowerCase();
+                    const haystack = `${r.title} ${r.artist} ${r.year} ${r.vibe || ''} ${r.note || ''}`.toLowerCase();
                     if (!haystack.includes(search)) return false;
                 }
 
@@ -2706,7 +2671,6 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 }
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
-                if (state.filters.genre !== 'all' && r.genre !== state.filters.genre) return false;
                 if (state.filters.vibe !== 'all' && (r.vibe || '') !== state.filters.vibe) return false;
 
                 if (statusFilter === 'unheard' && (r.rating1 !== 0 || r.rating2 !== 0)) return false;
@@ -2761,7 +2725,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                     <div class="flex items-center justify-between gap-2 mb-3.5">
                                         <div class="flex items-center gap-1.5">
                                             <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700/80">${r.year}</span>
-                                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-300 border border-zinc-800">${escapeHTML(r.genre || 'Genel')}</span>
+                                            
                                         </div>
                                         <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${recBadgeClass}">
                                             ${escapeHTML(recName)}
@@ -2822,7 +2786,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                 <tr class="border-b border-zinc-800 bg-zinc-950/60 text-[11px] uppercase tracking-wider text-zinc-400">
                                     <th class="py-3 px-4">Yıl</th>
                                     <th class="py-3 px-4">Parça / Sanatçı</th>
-                                    <th class="py-3 px-4 hidden md:table-cell">Tür & Mod</th>
+                                    <th class="py-3 px-4 hidden md:table-cell">Mod</th>
                                     <th class="py-3 px-4">Öneren</th>
                                     <th class="py-3 px-4">Değerlendirme</th>
                                     <th class="py-3 px-4 text-right">İşlemler</th>
@@ -2848,8 +2812,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                                 </div>
                                             </td>
                                             <td class="py-3 px-4 hidden md:table-cell">
-                                                <span class="text-xs text-zinc-300 bg-zinc-800 px-2 py-0.5 rounded">${escapeHTML(r.genre || '-')}</span>
-                                                
+                                                <span class="text-xs text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded">${escapeHTML(r.vibe || '-')}</span>
                                             </td>
                                             <td class="py-3 px-4 text-xs font-semibold ${recColor} whitespace-nowrap">${escapeHTML(recName)}</td>
                                             <td class="py-3 px-4 whitespace-nowrap">${getDualRatingHTML(r)}</td>
@@ -2905,7 +2868,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                                                             <span class="text-xs font-bold ${isU1 ? 'text-purple-400' : 'text-cyan-400'}">${escapeHTML(recName)}:</span>
                                                             <h4 class="font-bold text-white text-sm truncate">${escapeHTML(r.title)}</h4>
                                                         </div>
-                                                        <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')} • <span class="text-zinc-500">${escapeHTML(r.genre)}</span></div>
+                                                        <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}${r.vibe ? ` • <span class="text-purple-400/90">${escapeHTML(r.vibe)}</span>` : ''}</div>
                                                     </div>
                                                 </div>
                                                 <div class="flex items-center gap-1 shrink-0">
@@ -2974,7 +2937,6 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
             const yearInput = document.getElementById('input-year');
             yearInput.value = record.year;
             yearInput.dataset.autoFilled = 'false';
-            document.getElementById('input-genre').value = record.genre || '';
             document.getElementById('input-vibe').value = record.vibe || 'Gece';
             document.getElementById('input-recommender').value = record.recommender || 'user1';
             document.getElementById('input-note').value = record.note || '';
@@ -3032,7 +2994,7 @@ document.getElementById('stat-top-genre').innerText = topGenre ? topGenre[0] : '
                 title,
                 artist,
                 year: yearVal,
-                genre: document.getElementById('input-genre').value.trim() || 'Genel',
+                genre: 'Türkçe Rap',
                 vibe: 'Gece',
                 recommender: document.getElementById('input-recommender').value,
                 rating1: Number(document.getElementById('input-rating1').value || 0),
