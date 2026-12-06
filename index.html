@@ -1206,7 +1206,7 @@
 
             document.getElementById('tab-badge-archive').innerText = state.records.length;
             const artistsBadge = document.getElementById('tab-badge-artists');
-            if (artistsBadge) artistsBadge.innerText = state.records.length;
+            if (artistsBadge) artistsBadge.innerText = getUniqueArtistsList().length;
             document.getElementById('tab-badge-u1_top100').innerText = `${state.curatedLists.u1_top100.length}/100`;
             document.getElementById('tab-badge-u1_recent15').innerText = `${state.curatedLists.u1_recent15.length}/15`;
             document.getElementById('tab-badge-u2_top100').innerText = `${state.curatedLists.u2_top100.length}/100`;
