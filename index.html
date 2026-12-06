@@ -143,6 +143,12 @@
                     <span id="tab-badge-archive" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-950/70 text-zinc-300">0</span>
                 </button>
 
+                <button onclick="setMainTab('artists')" data-tab="artists" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
+                    <i data-lucide="mic-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span>Sanatçılar</span>
+                    <span id="tab-badge-artists" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-950/70 text-zinc-300">0</span>
+                </button>
+
                 <div class="h-4 w-[1px] bg-zinc-800 mx-1 shrink-0"></div>
 
                 <!-- Marwin Sekmeleri (Mor) -->
@@ -319,7 +325,14 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- BÖLÜM 2: KİŞİSEL TOP 50 & ŞU SIRALAR 15    -->
+    <!-- BÖLÜM 2: SANATÇILAR PANELİ                 -->
+    <!-- ========================================== -->
+    <main id="artists-main-section" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Dinamik olarak renderArtistsPanelView() doldurur -->
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BÖLÜM 3: KİŞİSEL TOP 50 & ŞU SIRALAR 15    -->
     <!-- ========================================== -->
     <main id="curated-main-section" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Dinamik olarak renderCuratedListView() doldurur -->
@@ -589,6 +602,48 @@
                         Üzerine Yaz (Sıfırla &amp; Yükle)
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3.5: PARÇA NOT & DETAY PANELİ         -->
+    <!-- ========================================== -->
+    <div id="track-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeTrackNoteModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative my-auto space-y-4">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="note-modal-cover" class="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0"></div>
+                    <div class="min-w-0">
+                        <h3 id="note-modal-title" class="text-base font-bold text-white truncate">Parça</h3>
+                        <p id="note-modal-artist" class="text-xs text-zinc-400 truncate">Sanatçı</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTrackNoteModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="note-modal-year" class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700/80">-</span>
+                <span id="note-modal-vibe" class="px-2.5 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">-</span>
+                <span id="note-modal-recommender" class="px-2.5 py-0.5 rounded-full border">-</span>
+            </div>
+
+            <div id="note-modal-ratings"></div>
+
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                    <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-400"></i> Not / Hikaye
+                </div>
+                <div id="note-modal-body" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed min-h-[76px]"></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
+                <div id="note-modal-links"></div>
+                <button type="button" id="note-modal-edit-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-cyan-300 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
+                </button>
             </div>
         </div>
     </div>
@@ -1150,6 +1205,8 @@
             document.getElementById('tab-label-u2-recent15').innerText = `${state.settings.user2Name} Rotasyon (15)`;
 
             document.getElementById('tab-badge-archive').innerText = state.records.length;
+            const artistsBadge = document.getElementById('tab-badge-artists');
+            if (artistsBadge) artistsBadge.innerText = state.records.length;
             document.getElementById('tab-badge-u1_top100').innerText = `${state.curatedLists.u1_top100.length}/100`;
             document.getElementById('tab-badge-u1_recent15').innerText = `${state.curatedLists.u1_recent15.length}/15`;
             document.getElementById('tab-badge-u2_top100').innerText = `${state.curatedLists.u2_top100.length}/100`;
@@ -1158,7 +1215,7 @@
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
                 const isActive = t === state.activeTab;
-                if (t === 'archive') {
+                if (t === 'archive' || t === 'artists') {
                     btn.className = isActive
                         ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-zinc-800 text-white border border-zinc-700 shadow-sm'
                         : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent';
@@ -1174,14 +1231,11 @@
             });
 
             const archiveMain = document.getElementById('archive-main-section');
+            const artistsMain = document.getElementById('artists-main-section');
             const curatedMain = document.getElementById('curated-main-section');
-            if (state.activeTab === 'archive') {
-                archiveMain.classList.remove('hidden');
-                curatedMain.classList.add('hidden');
-            } else {
-                archiveMain.classList.add('hidden');
-                curatedMain.classList.remove('hidden');
-            }
+            archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
+            if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
+            curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists');
         }
 
         // ==========================================
@@ -2547,6 +2601,12 @@
             updateTabNavigationUI();
             updateStats();
 
+            if (state.activeTab === 'artists') {
+                renderArtistsPanelView();
+                lucide.createIcons();
+                return;
+            }
+
             if (state.activeTab !== 'archive') {
                 renderCuratedListView();
                 lucide.createIcons();
@@ -2742,12 +2802,11 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                             : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
 
                         return `
-                            <article class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 border border-zinc-800/90 hover:border-zinc-700 group">
+                            <article onclick="openTrackNoteModal('${r.id}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 border border-zinc-800/90 hover:border-zinc-700 group cursor-pointer" title="Notu ve detayları açmak için tıkla">
                                 <div>
-                                    <div class="flex items-center justify-between gap-2 mb-3.5">
+                                    <div class="flex items-center justify-between gap-2 mb-3">
                                         <div class="flex items-center gap-1.5">
                                             <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700/80">${r.year}</span>
-                                            
                                         </div>
                                         <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${recBadgeClass}">
                                             ${escapeHTML(recName)}
@@ -2755,29 +2814,22 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                                     </div>
 
                                     <div class="flex items-start gap-3.5">
-                                        ${getCoverThumbnailHTML(r, 'w-16 h-16 sm:w-[72px] sm:h-[72px]')}
+                                        ${getCoverThumbnailHTML(r, 'w-14 h-14 sm:w-16 sm:h-16')}
                                         <div class="min-w-0 flex-1">
                                             <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-purple-300 transition-colors leading-snug line-clamp-2">${escapeHTML(r.title)}</h3>
                                             <div class="text-sm text-zinc-400 font-medium mt-0.5 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</div>
                                             ${r.vibe ? `<span class="inline-block mt-1.5 text-[11px] text-purple-300/90 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">${escapeHTML(r.vibe)}</span>` : ''}
-                                            
                                         </div>
                                     </div>
 
-                                    <div class="mt-3.5">
+                                    <div class="mt-3">
                                         ${getDualRatingHTML(r)}
                                     </div>
 
                                     ${getCuratedQuickBadgesHTML(r)}
-
-                                    ${r.note ? `
-                                        <p class="mt-3 text-xs text-zinc-400 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800/60 leading-relaxed italic">
-                                            "${escapeHTML(r.note)}"
-                                        </p>
-                                    ` : ''}
                                 </div>
 
-                                <div class="flex items-center justify-between pt-4 mt-4 border-t border-zinc-800/70">
+                                <div onclick="event.stopPropagation()" class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-zinc-800/70 cursor-default">
                                     ${getExternalLinksHTML(r)}
 
                                     <div class="flex items-center gap-1">
@@ -2821,7 +2873,7 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                                     const recColor = isU1 ? 'text-purple-400' : 'text-cyan-400';
 
                                     return `
-                                        <tr class="hover:bg-zinc-900/70 transition-colors">
+                                        <tr onclick="openTrackNoteModal('${r.id}')" class="hover:bg-zinc-900/70 transition-colors cursor-pointer" title="Notu açmak için tıkla">
                                             <td class="py-3 px-4 font-mono text-xs font-bold text-amber-400 whitespace-nowrap">${r.year}</td>
                                             <td class="py-3 px-4">
                                                 <div class="flex items-center gap-3">
@@ -2829,7 +2881,6 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                                                     <div class="min-w-0">
                                                         <div class="font-semibold text-white truncate">${escapeHTML(r.title)}</div>
                                                         <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}</div>
-                                                        ${r.note ? `<div class="text-[11px] text-zinc-500 mt-0.5 line-clamp-1">${escapeHTML(r.note)}</div>` : ''}
                                                     </div>
                                                 </div>
                                             </td>
@@ -2881,7 +2932,7 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
                                     const isU1 = r.recommender === 'user1';
                                     const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
                                     return `
-                                        <div class="glass-panel rounded-xl p-4 flex flex-col justify-between gap-3 border border-zinc-800/80 hover:border-zinc-700">
+                                        <div onclick="openTrackNoteModal('${r.id}')" class="glass-panel rounded-xl p-4 flex flex-col justify-between gap-3 border border-zinc-800/80 hover:border-zinc-700 cursor-pointer" title="Notu açmak için tıkla">
                                             <div class="flex items-center justify-between gap-3">
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     ${getCoverThumbnailHTML(r, 'w-12 h-12')}
@@ -3297,6 +3348,125 @@ document.getElementById('stat-top-vibe').innerText = topVibe ? topVibe[0] : '-';
             } catch (err) {
                 showToast('Kod hatalı veya eksik kopyalanmış görünüyor.', 'error');
             }
+        }
+
+        function openTrackNoteModal(recordId) {
+            const r = state.records.find(item => item.id === recordId);
+            if (!r) return;
+            normalizeRecordRatings(r);
+
+            const isU1 = r.recommender === 'user1';
+            const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
+
+            const coverBox = document.getElementById('note-modal-cover');
+            if (coverBox) {
+                coverBox.innerHTML = r.cover
+                    ? `<img src="${escapeHTML(r.cover)}" alt="" class="w-full h-full object-cover">`
+                    : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
+            }
+
+            document.getElementById('note-modal-title').innerText = r.title || '-';
+            document.getElementById('note-modal-artist').innerHTML = renderClickableArtistsHTML(r.artist, 'text-zinc-400');
+            document.getElementById('note-modal-year').innerText = r.year || '-';
+            document.getElementById('note-modal-vibe').innerText = r.vibe || 'Gece';
+
+            const recBadge = document.getElementById('note-modal-recommender');
+            recBadge.innerText = recName;
+            recBadge.className = `px-2.5 py-0.5 rounded-full border ${isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}`;
+
+            document.getElementById('note-modal-ratings').innerHTML = getDualRatingHTML(r);
+
+            const bodyEl = document.getElementById('note-modal-body');
+            if (r.note && r.note.trim()) {
+                bodyEl.innerHTML = `<p class="italic text-zinc-200">"${escapeHTML(r.note.trim())}"</p>`;
+            } else {
+                bodyEl.innerHTML = `<p class="text-zinc-500 italic">Bu parça için henüz not eklenmemiş.</p>`;
+            }
+
+            document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(r);
+            const editBtn = document.getElementById('note-modal-edit-btn');
+            editBtn.onclick = () => {
+                closeTrackNoteModal();
+                openEditModal(r.id);
+            };
+
+            const modal = document.getElementById('track-note-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeTrackNoteModal() {
+            const modal = document.getElementById('track-note-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderArtistsPanelView() {
+            const container = document.getElementById('artists-main-section');
+            if (!container) return;
+
+            const artistMap = new Map();
+            state.records.forEach(r => {
+                const parts = splitArtists(r.artist);
+                parts.forEach(name => {
+                    const key = normalizeCompareString(name);
+                    if (!key) return;
+                    if (!artistMap.has(key)) {
+                        artistMap.set(key, { name, count: 0, cover: r.cover || '' });
+                    }
+                    const entry = artistMap.get(key);
+                    entry.count += 1;
+                    if (!entry.cover && r.cover) entry.cover = r.cover;
+                });
+            });
+
+            const artists = [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
+                                ${state.records.length} Arşiv Kaydı
+                            </span>
+                            <span class="text-xs text-zinc-500 font-mono">${artists.length} Benzersiz Sanatçı</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                            <i data-lucide="mic-2" class="w-6 h-6 text-cyan-400"></i>
+                            <span>Sanatçılar</span>
+                        </h2>
+                    </div>
+                </div>
+
+                ${artists.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-10 text-center text-xs text-zinc-400">
+                        Henüz kayıtlı sanatçı bulunmuyor.
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                        ${artists.map(a => {
+                            const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
+                            const imgSrc = customPhoto || a.cover || '';
+                            return `
+                                <button type="button" onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-4 text-left border border-zinc-800/90 hover:border-cyan-500/40 transition-all flex flex-col items-center text-center gap-2.5 group cursor-pointer">
+                                    <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                                        ${imgSrc
+                                            ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+                                            : `<i data-lucide="mic-2" class="w-7 h-7 text-cyan-400/80"></i>`
+                                        }
+                                    </div>
+                                    <div class="min-w-0 w-full">
+                                        <div class="font-bold text-sm text-white group-hover:text-cyan-300 truncate">${escapeHTML(a.name)}</div>
+                                        <div class="text-[11px] font-mono text-zinc-400 mt-0.5">${a.count} parça</div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
         }
 
         function escapeHTML(str) {
