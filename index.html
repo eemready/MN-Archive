@@ -62,6 +62,11 @@
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
+		#records-container article,
+        #records-container tr {
+            content-visibility: auto;
+            contain-intrinsic-size: 160px;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-purple-500/30 selection:text-purple-200">
@@ -967,7 +972,63 @@
         };
 
        
+const ARCHIVE_PAGE_SIZE = 36;
+        let archiveVisibleCount = ARCHIVE_PAGE_SIZE;
+        let isLoadingMoreArchive = false;
+        let archiveObserver = null;
 
+        function resetArchivePagination() {
+            archiveVisibleCount = ARCHIVE_PAGE_SIZE;
+            isLoadingMoreArchive = false;
+        }
+
+        function loadNextArchiveBatch(totalFilteredCount) {
+            if (isLoadingMoreArchive) return;
+            if (archiveVisibleCount >= totalFilteredCount) return;
+
+            isLoadingMoreArchive = true;
+            archiveVisibleCount = Math.min(archiveVisibleCount + ARCHIVE_PAGE_SIZE, totalFilteredCount);
+
+            requestAnimationFrame(() => {
+                isLoadingMoreArchive = false;
+                renderApp();
+            });
+        }
+
+        function observeArchiveScroll() {
+            if (archiveObserver) {
+                archiveObserver.disconnect();
+                archiveObserver = null;
+            }
+
+            const sentinel = document.getElementById('infinite-scroll-sentinel');
+            if (!sentinel) return;
+
+            if ('IntersectionObserver' in window) {
+                archiveObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(entry => entry.isIntersecting)) {
+                        const totalFiltered = getFilteredAndSortedRecords().length;
+                        loadNextArchiveBatch(totalFiltered);
+                    }
+                }, {
+                    root: null,
+                    rootMargin: '320px 0px',
+                    threshold: 0.01
+                });
+                archiveObserver.observe(sentinel);
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            if (state.activeTab !== 'archive') return;
+            const totalFiltered = getFilteredAndSortedRecords().length;
+            if (archiveVisibleCount >= totalFiltered) return;
+
+            const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 400);
+            if (nearBottom) {
+                loadNextArchiveBatch(totalFiltered);
+            }
+        }, { passive: true });
         // Uygulama Durumu (State)
         let state = {
             activeTab: 'archive',
