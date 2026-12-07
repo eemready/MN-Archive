@@ -1079,6 +1079,7 @@
         let state = {
             activeTab: 'archive',
             records: [],
+			albumsEp: [],
             artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
@@ -3238,7 +3239,227 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+let editingAlbumEpId = null;
 
+        function setAlbumEpFormat(fmt) {
+            const val = fmt === 'EP' ? 'EP' : 'Albüm';
+            const input = document.getElementById('input-release-format');
+            if (input) input.value = val;
+
+            const btnAlbum = document.getElementById('format-btn-album');
+            const btnEp = document.getElementById('format-btn-ep');
+            if (!btnAlbum || !btnEp) return;
+
+            if (val === 'Albüm') {
+                btnAlbum.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 transition-all flex items-center justify-center gap-1.5';
+                btnEp.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+            } else {
+                btnEp.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 transition-all flex items-center justify-center gap-1.5';
+                btnAlbum.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+            }
+            lucide.createIcons();
+        }
+
+        function parseAlbumEpTrackLines(rawText) {
+            if (!rawText) return [];
+            return rawText
+                .split(/\r?\n/)
+                .map(line => line.trim().replace(/^\d+\s*[.)\-:]\s*/, '').trim())
+                .filter(Boolean);
+        }
+
+        function updateAlbumEpTrackCount() {
+            const raw = document.getElementById('input-album-ep-tracks')?.value || '';
+            const count = parseAlbumEpTrackLines(raw).length;
+            const badge = document.getElementById('album-ep-track-count');
+            if (badge) badge.innerText = `${count} parça`;
+        }
+
+        function openAlbumEpModal(editId = null) {
+            editingAlbumEpId = editId || null;
+            document.getElementById('edit-id').value = editId || '';
+            document.getElementById('input-mode').value = 'album_ep';
+            document.getElementById('album-ep-format-row').classList.remove('hidden');
+            document.getElementById('album-ep-tracks-container').classList.remove('hidden');
+            document.getElementById('label-input-title').innerText = 'Albüm / EP Adı *';
+            document.getElementById('input-title').placeholder = 'Örn: Med Cezir veya EP Adı';
+
+            const pushCheck = document.getElementById('input-push-tracks-to-archive');
+            if (pushCheck) pushCheck.checked = false;
+
+            if (editId) {
+                const item = (state.albumsEp || []).find(x => x.id === editId);
+                if (!item) return;
+                normalizeRecordRatings(item);
+                document.getElementById('modal-title').innerHTML = `<i data-lucide="disc-album" class="w-5 h-5 text-amber-400"></i> Albüm / EP Düzenle`;
+                document.getElementById('modal-submit-btn').innerText = 'Güncelle';
+                setAlbumEpFormat(item.format || 'Albüm');
+                document.getElementById('input-title').value = item.title;
+                document.getElementById('input-artist').value = item.artist;
+                const yearInput = document.getElementById('input-year');
+                yearInput.value = item.year || new Date().getFullYear();
+                yearInput.dataset.autoFilled = 'false';
+                document.getElementById('input-vibe').value = item.vibe || 'Gece';
+                document.getElementById('input-recommender').value = item.recommender || 'user1';
+                document.getElementById('input-note').value = item.note || '';
+                document.getElementById('input-album-ep-tracks').value = Array.isArray(item.tracks) ? item.tracks.join('\n') : '';
+                updateAlbumEpTrackCount();
+                document.getElementById('input-rating1').value = item.rating1 || 0;
+                document.getElementById('input-rating2').value = item.rating2 || 0;
+                renderModalStarBars();
+                document.getElementById('input-cover-url').value = item.cover || '';
+                document.getElementById('input-manual-cover').value = item.cover || '';
+                renderModalCoverPreview(item.cover || '');
+            } else {
+                document.getElementById('modal-title').innerHTML = `<i data-lucide="disc-album" class="w-5 h-5 text-amber-400"></i> Yeni Albüm / EP Ekle`;
+                document.getElementById('modal-submit-btn').innerText = 'Albüm/EP\'ye Kaydet';
+                document.getElementById('record-form').reset();
+                document.getElementById('input-mode').value = 'album_ep';
+                setAlbumEpFormat('Albüm');
+                const yearInput = document.getElementById('input-year');
+                yearInput.value = new Date().getFullYear();
+                yearInput.dataset.autoFilled = 'true';
+                document.getElementById('input-rating1').value = '0';
+                document.getElementById('input-rating2').value = '0';
+                renderModalStarBars();
+                document.getElementById('input-cover-url').value = '';
+                document.getElementById('input-manual-cover').value = '';
+                document.getElementById('input-album-ep-tracks').value = '';
+                updateAlbumEpTrackCount();
+                renderModalCoverPreview('');
+            }
+
+            const modal = document.getElementById('record-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function deleteAlbumEp(id) {
+            state.albumsEp = (state.albumsEp || []).filter(x => x.id !== id);
+            saveToStorage();
+            renderApp();
+            showToast('Albüm/EP silindi.', 'info');
+        }
+
+        function openAlbumEpDetailModal(id) {
+            const item = (state.albumsEp || []).find(x => x.id === id);
+            if (!item) return;
+            normalizeRecordRatings(item);
+            const isU1 = item.recommender === 'user1';
+            const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
+            const coverBox = document.getElementById('note-modal-cover');
+            if (coverBox) {
+                coverBox.innerHTML = item.cover
+                    ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover">`
+                    : `<i data-lucide="disc-album" class="w-5 h-5 text-amber-400"></i>`;
+            }
+            document.getElementById('note-modal-title').innerText = item.title || '-';
+            document.getElementById('note-modal-artist').innerHTML = renderClickableArtistsHTML(item.artist, 'text-zinc-400');
+            document.getElementById('note-modal-year').innerText = item.year ? `${item.year} • ${item.format || 'Albüm'}` : (item.format || 'Albüm');
+            document.getElementById('note-modal-vibe').innerText = item.vibe || 'Gece';
+            const recBadge = document.getElementById('note-modal-recommender');
+            recBadge.innerText = recName;
+            recBadge.className = `px-2.5 py-0.5 rounded-full border ${isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}`;
+            document.getElementById('note-modal-ratings').innerHTML = getDualRatingHTML(item);
+
+            const tracksSection = document.getElementById('note-modal-tracks-section');
+            const tracksList = document.getElementById('note-modal-tracks-list');
+            const tracks = Array.isArray(item.tracks) ? item.tracks : [];
+            if (tracks.length > 0 && tracksSection && tracksList) {
+                tracksSection.classList.remove('hidden');
+                tracksList.innerHTML = tracks.map((t, i) => `<div class="truncate"><span class="text-amber-400/80">${String(i + 1).padStart(2, '0')}.</span> ${escapeHTML(t)}</div>`).join('');
+            } else if (tracksSection) {
+                tracksSection.classList.add('hidden');
+            }
+
+            const bodyEl = document.getElementById('note-modal-body');
+            bodyEl.innerHTML = item.note && item.note.trim()
+                ? `<p class="italic text-zinc-200">"${escapeHTML(item.note.trim())}"</p>`
+                : `<p class="text-zinc-500 italic">Bu ${escapeHTML(item.format || 'Albüm/EP')} için henüz not eklenmemiş.</p>`;
+
+            document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(item);
+            document.getElementById('note-modal-edit-btn').onclick = () => {
+                closeTrackNoteModal();
+                openAlbumEpModal(item.id);
+            };
+
+            const modal = document.getElementById('track-note-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function renderAlbumsEpView() {
+            const container = document.getElementById('albums-ep-main-section');
+            if (!container) return;
+            const items = [...(state.albumsEp || [])].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">${items.length} Kayıt</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                            <i data-lucide="disc-album" class="w-6 h-6 text-amber-400"></i>
+                            <span>Albüm / EP</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">Ortak Arşiv'de yalnızca parçalar bulunur; albüm ve EP kayıtları burada tutulur.</p>
+                    </div>
+                    <button type="button" onclick="openAlbumEpModal()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition-all active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Albüm / EP Ekle</span>
+                    </button>
+                </div>
+
+                ${items.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-3 border border-zinc-800/80">
+                        <h3 class="text-base font-semibold text-zinc-200">Henüz Albüm veya EP yok</h3>
+                        <p class="text-xs text-zinc-400">Buraya özel albüm veya EP eklemek için butona tıkla.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${items.map(item => {
+                            const isU1 = item.recommender === 'user1';
+                            const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
+                            const recBadgeClass = isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+                            const fmt = item.format || 'Albüm';
+                            const trackCount = Array.isArray(item.tracks) ? item.tracks.length : 0;
+
+                            return `
+                                <article onclick="openAlbumEpDetailModal('${item.id}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all border border-zinc-800/90 hover:border-amber-500/40 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border bg-amber-500/15 text-amber-300 border-amber-500/30">${escapeHTML(fmt)}</span>
+                                                ${item.year ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-zinc-800 text-amber-400">${item.year}</span>` : ''}
+                                            </div>
+                                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${recBadgeClass}">${escapeHTML(recName)}</span>
+                                        </div>
+                                        <div class="flex items-start gap-3.5">
+                                            ${getCoverThumbnailHTML(item, 'w-16 h-16')}
+                                            <div class="min-w-0 flex-1">
+                                                <h3 class="text-base sm:text-lg font-bold text-white line-clamp-2">${escapeHTML(item.title)}</h3>
+                                                <div class="text-sm text-zinc-400 mt-0.5 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
+                                                ${trackCount > 0 ? `<span class="inline-block mt-1.5 text-[11px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded-md border border-zinc-800">${trackCount} parça</span>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div onclick="event.stopPropagation()" class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-zinc-800/70">
+                                        ${getExternalLinksHTML(item)}
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="openAlbumEpModal('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800" title="Düzenle"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                            <button type="button" onclick="deleteAlbumEp('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                        </div>
+                                    </div>
+                                </article>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
         async function handleFormSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
@@ -3253,6 +3474,85 @@
             const rating1Val = Number(document.getElementById('input-rating1').value || 0);
             const rating2Val = Number(document.getElementById('input-rating2').value || 0);
             const userNote = document.getElementById('input-note').value.trim();
+			if (mode === 'album_ep') {
+                const formatVal = document.getElementById('input-release-format')?.value || 'Albüm';
+                const tracksList = parseAlbumEpTrackLines(document.getElementById('input-album-ep-tracks')?.value || '');
+                const pushToArchive = !!document.getElementById('input-push-tracks-to-archive')?.checked;
+
+                if ((!coverUrl || yearInput.dataset.autoFilled === 'true') && titleOrAlbum && artist) {
+                    const meta = await fetchTrackMetadata(titleOrAlbum, artist, 1);
+                    if (!coverUrl && meta.urls.length > 0) coverUrl = meta.urls[0];
+                    if (yearInput.dataset.autoFilled === 'true' && meta.year) yearVal = meta.year;
+                }
+
+                if (!Array.isArray(state.albumsEp)) state.albumsEp = [];
+
+                if (editingAlbumEpId) {
+                    const idx = state.albumsEp.findIndex(x => x.id === editingAlbumEpId);
+                    if (idx !== -1) {
+                        state.albumsEp[idx] = {
+                            ...state.albumsEp[idx],
+                            format: formatVal,
+                            title: titleOrAlbum,
+                            artist,
+                            year: yearVal,
+                            vibe: vibeVal,
+                            recommender: recommenderVal,
+                            rating1: rating1Val,
+                            rating2: rating2Val,
+                            note: userNote,
+                            cover: coverUrl,
+                            tracks: tracksList
+                        };
+                    }
+                    showToast(`${formatVal} güncellendi!`, 'success');
+                } else {
+                    state.albumsEp.unshift({
+                        id: 'alb-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                        format: formatVal,
+                        title: titleOrAlbum,
+                        artist,
+                        year: yearVal,
+                        vibe: vibeVal,
+                        recommender: recommenderVal,
+                        rating1: rating1Val,
+                        rating2: rating2Val,
+                        note: userNote,
+                        cover: coverUrl,
+                        tracks: tracksList,
+                        createdAt: Date.now()
+                    });
+                    showToast(`"${titleOrAlbum}" (${formatVal}) Albüm/EP bölümüne eklendi!`, 'success');
+                }
+
+                if (pushToArchive && tracksList.length > 0) {
+                    const baseTs = Date.now();
+                    [...tracksList].reverse().forEach((trackTitle, i) => {
+                        if (!findDuplicateRecord(trackTitle, artist, null)) {
+                            state.records.unshift({
+                                id: 'rec-' + (baseTs + i) + '-' + Math.random().toString(36).substr(2, 5),
+                                title: trackTitle,
+                                artist,
+                                year: yearVal,
+                                genre: 'Türkçe Rap',
+                                vibe: vibeVal,
+                                recommender: recommenderVal,
+                                rating1: rating1Val,
+                                rating2: rating2Val,
+                                note: `[${formatVal}: ${titleOrAlbum}] ${userNote}`.trim(),
+                                cover: coverUrl,
+                                isSample: false,
+                                createdAt: baseTs + i
+                            });
+                        }
+                    });
+                }
+
+                saveToStorage();
+                closeAddModal();
+                renderApp();
+                return;
+            }
 
             if (mode === 'album') {
                 const tracks = parseAlbumTrackLines(document.getElementById('input-album-tracks').value);
