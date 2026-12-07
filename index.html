@@ -151,7 +151,7 @@
 
                 <button type="button" onclick="openCurrentPlayingLyrics()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Çalan parçanın sözlerine bak">
                     <i data-lucide="mic" class="w-3.5 h-3.5 text-purple-300"></i>
-                    <span>Sözlere Bak</span>
+                    <span>Sözler</span>
                 </button>
             </div>
 
@@ -1307,7 +1307,7 @@
         if (bgAudioEl) {
             bgAudioEl.addEventListener('ended', () => {
                 const hintEl = document.getElementById('player-status-hint');
-                if (hintEl) hintEl.innerText = 'Tamamlandı';
+                if (hintEl) hintEl.innerText = 'Duraklatıldı';
                 activeCoverTrackKey = null;
                 updatePlayerButtonUI(false);
                 updateAllCoverPlayButtonsUI();
@@ -3633,9 +3633,9 @@
                         data-enc-cover="${encCover}"
                         onclick="openLyricsModalFromDataset(this)"
                         class="px-2 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/25 text-purple-300 hover:text-purple-200 border border-purple-500/25 text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
-                        title="Sözlere Bak">
+                        title="Sözler">
                         <i data-lucide="mic" class="w-3 h-3"></i>
-                        <span>Sözlere Bak</span>
+                        <span>Sözler</span>
                     </button>
                 </div>
             `;
