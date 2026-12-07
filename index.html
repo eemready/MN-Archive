@@ -1335,6 +1335,8 @@
             document.getElementById('tab-badge-u1_recent15').innerText = `${state.curatedLists.u1_recent15.length}/15`;
             document.getElementById('tab-badge-u2_top100').innerText = `${state.curatedLists.u2_top100.length}/100`;
             document.getElementById('tab-badge-u2_recent15').innerText = `${state.curatedLists.u2_recent15.length}/15`;
+			const albumsEpBadge = document.getElementById('tab-badge-albums_ep');
+            if (albumsEpBadge) albumsEpBadge.innerText = (state.albumsEp || []).length;
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
@@ -2725,6 +2727,17 @@
             if (state.activeTab === 'artists') {
                 renderArtistsPanelView();
                 lucide.createIcons();
+                return;
+            }
+			
+			if (state.activeTab === 'albums_ep') {
+                renderAlbumsEpView();
+                lucide.createIcons();
+                return;
+            }
+			
+			if (state.activeTab === 'albums_ep') {
+                openAlbumEpModal();
                 return;
             }
 
