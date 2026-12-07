@@ -680,11 +680,12 @@
         let bgAutoPlayArmed = false;
 
         // ==========================================
-        // UNRELEASED DEMO — INDEXEDDB MP3 DEPOSU
+        // UNRELEASED DEMO — BULUT + INDEXEDDB MP3 DEPOSU
         // ==========================================
         const DEMO_DB_NAME = 'MNArchiveDemoAudioDB';
         const DEMO_STORE_NAME = 'demos';
         const demoAudioUrls = new Map();
+        const MAX_CLOUD_AUDIO_BYTES = 12 * 1024 * 1024; // 12 MB'a kadar tüm cihazlara buluttan eşitlenir
 
         function openDemoAudioDB() {
             return new Promise((resolve, reject) => {
@@ -729,6 +730,76 @@
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => reject(tx.error);
             });
+        }
+
+        function blobToDataURL(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function dataURLToBlob(dataUrl) {
+            const parts = String(dataUrl).split(',');
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : 'audio/mpeg';
+            const binary = atob(parts[1]);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new Blob([bytes], { type: mime });
+        }
+
+        function getDemoAudioCloudRef(id) {
+            const cleanUrl = (FIREBASE_DB_URL || '').trim().replace(/\/$/, '');
+            if (!cleanUrl || !cleanUrl.startsWith('http') || typeof firebase === 'undefined' || !firebase.apps.length) {
+                return null;
+            }
+            return firebase.database().ref('mn_archive_demo_audio_v1/' + id);
+        }
+
+        async function uploadDemoAudioToCloud(id, file) {
+            if (!file || file.size > MAX_CLOUD_AUDIO_BYTES) return false;
+            const ref = getDemoAudioCloudRef(id);
+            if (!ref) return false;
+            const dataUrl = await blobToDataURL(file);
+            await ref.set({
+                dataUrl,
+                mimeType: file.type || 'audio/mpeg',
+                size: file.size,
+                updatedAt: Date.now()
+            });
+            return true;
+        }
+
+        async function fetchDemoAudioFromCloud(id) {
+            const ref = getDemoAudioCloudRef(id);
+            if (!ref) return null;
+            try {
+                const snap = await ref.once('value');
+                const val = snap.val();
+                if (!val || !val.dataUrl) return null;
+                const blob = dataURLToBlob(val.dataUrl);
+                try {
+                    await saveDemoAudioBlob(id, blob);
+                } catch (e) {}
+                return blob;
+            } catch (err) {
+                console.warn('Buluttan demo sesi çekilemedi:', err);
+                return null;
+            }
+        }
+
+        async function deleteDemoAudioFromCloud(id) {
+            const ref = getDemoAudioCloudRef(id);
+            if (!ref) return;
+            try {
+                await ref.remove();
+            } catch (e) {}
         }
 
         function armBgAutoPlayOnFirstGesture() {
@@ -1361,14 +1432,26 @@
                 return;
             }
 
+            if (file.size > MAX_CLOUD_AUDIO_BYTES) {
+                showToast('Bulut senkronizasyonu için MP3 boyutu en fazla 12 MB olabilir.', 'error');
+                return;
+            }
+
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerText = 'Yükleniyor...';
+                submitBtn.innerText = 'Buluta Yükleniyor...';
             }
 
             try {
                 const id = 'demo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
                 await saveDemoAudioBlob(id, file);
+
+                let syncedToCloud = false;
+                try {
+                    syncedToCloud = await uploadDemoAudioToCloud(id, file);
+                } catch (cloudErr) {
+                    console.warn('Bulut yükleme hatası:', cloudErr);
+                }
 
                 const objUrl = URL.createObjectURL(file);
                 demoAudioUrls.set(id, objUrl);
@@ -1379,6 +1462,7 @@
                     artist,
                     note,
                     fileName: file.name,
+                    hasCloudAudio: syncedToCloud,
                     createdAt: Date.now()
                 };
 
@@ -1389,7 +1473,12 @@
                 event.target.reset();
                 if (artistInput) artistInput.value = 'emready';
                 await renderUnreleasedDemoView();
-                showToast(`"${title}" Unreleased Demo listesine eklendi!`, 'success');
+                showToast(
+                    syncedToCloud
+                        ? `"${title}" eklendi ve tüm cihazlara eşitlendi!`
+                        : `"${title}" eklendi (bulut bağlantısı bekleniyor).`,
+                    'success'
+                );
             } catch (err) {
                 console.error('Demo kayıt hatası:', err);
                 showToast('MP3 kaydedilirken bir hata oluştu.', 'error');
@@ -1402,6 +1491,34 @@
             }
         }
 
+        async function attachLocalMp3ToExistingDemo(demoId, file) {
+            if (!file) return;
+            if (file.size > MAX_CLOUD_AUDIO_BYTES) {
+                showToast('Bulut senkronizasyonu için MP3 en fazla 12 MB olabilir.', 'error');
+                return;
+            }
+            try {
+                showToast('MP3 dosyası buluta yükleniyor...', 'info');
+                await saveDemoAudioBlob(demoId, file);
+                const synced = await uploadDemoAudioToCloud(demoId, file);
+                const oldUrl = demoAudioUrls.get(demoId);
+                if (oldUrl) URL.revokeObjectURL(oldUrl);
+                demoAudioUrls.set(demoId, URL.createObjectURL(file));
+
+                const target = (state.unreleasedDemos || []).find(d => d.id === demoId);
+                if (target) {
+                    target.fileName = file.name;
+                    target.hasCloudAudio = synced;
+                    saveToStorage();
+                }
+                await renderUnreleasedDemoView();
+                showToast(synced ? 'MP3 yüklendi ve diğer cihazlara açıldı!' : 'MP3 yerel belleğe kaydedildi.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('MP3 yüklenirken hata oluştu.', 'error');
+            }
+        }
+
         async function deleteUnreleasedDemo(id) {
             const existingUrl = demoAudioUrls.get(id);
             if (existingUrl) {
@@ -1411,6 +1528,7 @@
             try {
                 await deleteDemoAudioBlob(id);
             } catch (e) {}
+            await deleteDemoAudioFromCloud(id);
 
             state.unreleasedDemos = (state.unreleasedDemos || []).filter(d => d.id !== id);
             saveToStorage();
@@ -1438,13 +1556,27 @@
             const cardsHTML = await Promise.all(demos.map(async (d) => {
                 let audioUrl = demoAudioUrls.get(d.id);
                 if (!audioUrl) {
+                    let blob = null;
                     try {
-                        const blob = await getDemoAudioBlob(d.id);
-                        if (blob) {
-                            audioUrl = URL.createObjectURL(blob);
-                            demoAudioUrls.set(d.id, audioUrl);
-                        }
+                        blob = await getDemoAudioBlob(d.id);
                     } catch (e) {}
+
+                    if (!blob) {
+                        blob = await fetchDemoAudioFromCloud(d.id);
+                    } else if (!d.hasCloudAudio) {
+                        // Yerel tarayıcıda varsa ama henüz buluta yüklenmemişse otomatik senkronize et
+                        uploadDemoAudioToCloud(d.id, blob).then(ok => {
+                            if (ok) {
+                                d.hasCloudAudio = true;
+                                saveToStorage();
+                            }
+                        }).catch(() => {});
+                    }
+
+                    if (blob) {
+                        audioUrl = URL.createObjectURL(blob);
+                        demoAudioUrls.set(d.id, audioUrl);
+                    }
                 }
 
                 const dateLabel = d.createdAt
@@ -1462,6 +1594,7 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHTML(d.title)}</h3>
                                         <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">DEMO</span>
+                                        ${audioUrl ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">BULUT AKTİF</span>` : ''}
                                         ${dateLabel ? `<span class="text-[11px] font-mono text-zinc-500">${escapeHTML(dateLabel)}</span>` : ''}
                                     </div>
                                     <p class="text-xs text-cyan-300/90 font-medium truncate mt-0.5">${escapeHTML(d.artist || 'emready')}</p>
@@ -1478,7 +1611,13 @@
                         <div class="pt-2 border-t border-zinc-800/70">
                             ${audioUrl
                                 ? `<audio controls preload="metadata" onplay="onDemoAudioPlay()" src="${audioUrl}" class="w-full h-9 rounded-lg"></audio>`
-                                : `<div class="text-xs text-zinc-500 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2">MP3 dosyası bu tarayıcıda bulunamadı (kaydın eklendiği cihazda tarayıcı belleğinde saklanır).</div>`
+                                : `<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2">
+                                    <span>Bu demo eski sürümle eklendiği için buluta aktarılmamış.</span>
+                                    <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 font-semibold shrink-0">
+                                        MP3 Yükle &amp; Eşitle
+                                        <input type="file" accept=".mp3,audio/mpeg,audio/mp3" class="hidden" onchange="attachLocalMp3ToExistingDemo('${escapeHTML(d.id)}', this.files[0])">
+                                    </label>
+                                   </div>`
                             }
                         </div>
                     </article>
