@@ -67,7 +67,7 @@
                     <div class="flex items-center gap-1.5 text-xs text-zinc-400 mt-0.5">
                         <input id="user1-name-input" type="text" value="Marwin" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-purple-500/50 focus:border-purple-500 text-purple-300 font-semibold w-16 outline-none text-xs">
                         <span>&amp;</span>
-                        <input id="user2-name-input" type="text" value="Nessa" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-cyan-500/50 focus:border-cyan-500 text-cyan-300 font-semibold w-16 outline-none text-xs">
+                        <input id="user2-name-input" type="text" value="Ruans" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-cyan-500/50 focus:border-cyan-500 text-cyan-300 font-semibold w-16 outline-none text-xs">
                         <span class="hidden sm:inline text-zinc-600">• Ortak Müzik Veritabanı</span>
                     </div>
                 </div>
@@ -138,15 +138,15 @@
                     <span id="tab-badge-u1_recent15" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-purple-300">0/15</span>
                 </button>
 
-                <div class="hidden lg:block pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-cyan-400/80" id="sidebar-u2-heading">Nessa Listeleri</div>
+                <div class="hidden lg:block pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-cyan-400/80" id="sidebar-u2-heading">Ruans Listeleri</div>
 
                 <button type="button" data-tab="u2_top100" onclick="setMainTab('u2_top100')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-top100" class="truncate">Nessa Top 100</span></span>
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-top100" class="truncate">Ruans Top 100</span></span>
                     <span id="tab-badge-u2_top100" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-cyan-300">0/100</span>
                 </button>
 
                 <button type="button" data-tab="u2_recent15" onclick="setMainTab('u2_recent15')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="radio" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-recent15" class="truncate">Nessa Rotasyon (15)</span></span>
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="radio" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-recent15" class="truncate">Ruans Rotasyon (15)</span></span>
                     <span id="tab-badge-u2_recent15" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-cyan-300">0/15</span>
                 </button>
             </nav>
@@ -170,7 +170,7 @@
                         <div id="stat-user1" class="font-mono font-bold text-sm text-purple-300">0</div>
                     </div>
                     <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
-                        <div class="text-cyan-400 text-[10px]">Nessa</div>
+                        <div class="text-cyan-400 text-[10px]">Ruans</div>
                         <div id="stat-user2" class="font-mono font-bold text-sm text-cyan-300">0</div>
                     </div>
                 </div>
@@ -251,7 +251,7 @@
                         <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-xl p-1 text-xs">
                             <button type="button" data-user="all" onclick="setUserFilter('all')" class="user-btn px-2.5 py-1 rounded-lg font-semibold bg-zinc-800 text-white">Herkes</button>
                             <button id="filter-btn-user1" type="button" data-user="user1" onclick="setUserFilter('user1')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Marwin</button>
-                            <button id="filter-btn-user2" type="button" data-user="user2" onclick="setUserFilter('user2')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Nessa</button>
+                            <button id="filter-btn-user2" type="button" data-user="user2" onclick="setUserFilter('user2')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Ruans</button>
                         </div>
                     </div>
 
@@ -403,11 +403,11 @@
                     <label class="block text-xs font-medium text-zinc-400 mb-1">Kim Önerdi?</label>
                     <select id="input-recommender" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
                         <option value="user1" id="option-user1">Marwin</option>
-                        <option value="user2" id="option-user2">Nessa</option>
+                        <option value="user2" id="option-user2">Ruans</option>
                     </select>
                 </div>
 
-                <!-- İKİLİ DEĞERLENDİRME BARI (MARWIN MOR & NESSA MAVİ) -->
+                <!-- İKİLİ DEĞERLENDİRME BARI (MARWIN MOR & Ruans MAVİ) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="bg-zinc-950 border border-purple-500/25 rounded-xl p-3">
                         <div class="flex items-center justify-between mb-1.5">
@@ -423,7 +423,7 @@
                     <div class="bg-zinc-950 border border-cyan-500/25 rounded-xl p-3">
                         <div class="flex items-center justify-between mb-1.5">
                             <span id="modal-label-user2" class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Nessa Puanı
+                                <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Ruans Puanı
                             </span>
                             <span id="modal-rating2-text" class="text-[11px] font-mono text-zinc-400">Sırada</span>
                         </div>
@@ -505,7 +505,7 @@
             </div>
 
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Nessa Top 100** ve **Rotasyon (15)** listelerinin tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
+                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Ruans Top 100** ve **Rotasyon (15)** listelerinin tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
             </p>
 
             <div class="space-y-2">
@@ -967,7 +967,7 @@
             settings: {
                 title: 'MN Archive',
                 user1Name: 'Marwin',
-                user2Name: 'Nessa'
+                user2Name: 'Ruans'
             },
             filters: {
                 era: 'all',
@@ -1154,7 +1154,7 @@
                     }
                     if (parsed.settings) {
                         if (parsed.settings.user1Name === 'Ben') parsed.settings.user1Name = 'Marwin';
-                        if (parsed.settings.user2Name === 'Agam') parsed.settings.user2Name = 'Nessa';
+                        if (parsed.settings.user2Name === 'Agam') parsed.settings.user2Name = 'Ruans';
                         state.settings = { ...state.settings, ...parsed.settings };
                     }
                 } catch (e) {
@@ -2471,7 +2471,7 @@
 
         function updateUserNames() {
             const u1 = document.getElementById('user1-name-input').value.trim() || 'Marwin';
-            const u2 = document.getElementById('user2-name-input').value.trim() || 'Nessa';
+            const u2 = document.getElementById('user2-name-input').value.trim() || 'Ruans';
             state.settings.user1Name = u1;
             state.settings.user2Name = u2;
             saveToStorage();
