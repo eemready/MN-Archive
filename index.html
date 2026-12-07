@@ -80,6 +80,29 @@
             background-color: rgba(255, 255, 255, 0.08) !important;
             border-color: rgba(255, 255, 255, 0.32) !important;
         }
+
+        .curated-drag-item {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .curated-drag-item.dragging {
+            opacity: 0.45;
+            transform: scale(0.99);
+            border-color: rgba(168, 85, 247, 0.7) !important;
+        }
+        .curated-drag-item.drag-over-top {
+            border-top: 2px solid #22d3ee !important;
+        }
+        .curated-drag-item.drag-over-bottom {
+            border-bottom: 2px solid #22d3ee !important;
+        }
+        .drag-handle {
+            touch-action: none;
+            cursor: grab;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -228,7 +251,7 @@
                         <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                         <span>RELEASE NIGHT</span>
                     </div>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30"></span>
+                    
                 </div>
 
                 <div class="grid grid-cols-4 gap-1.5 text-center">
@@ -2990,6 +3013,134 @@
             `;
         }
 
+        let curatedDragState = {
+            listKey: null,
+            fromIndex: null,
+            toIndex: null,
+            insertAfter: false
+        };
+
+        function reorderCuratedItem(listKey, fromIndex, toIndex) {
+            const list = state.curatedLists[listKey];
+            if (!list) return;
+            if (fromIndex < 0 || fromIndex >= list.length) return;
+            if (toIndex < 0 || toIndex >= list.length) return;
+            if (fromIndex === toIndex) return;
+
+            const [moved] = list.splice(fromIndex, 1);
+            list.splice(toIndex, 0, moved);
+
+            saveToStorage();
+            renderApp();
+        }
+
+        function clearCuratedDragVisuals() {
+            document.querySelectorAll('.curated-drag-item').forEach(el => {
+                el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+            });
+        }
+
+        function initCuratedDragAndDrop(listKey) {
+            const container = document.getElementById('curated-sortable-list');
+            if (!container) return;
+
+            const items = Array.from(container.querySelectorAll('.curated-drag-item'));
+
+            // Masaüstü HTML5 Drag & Drop
+            items.forEach((el) => {
+                el.addEventListener('dragstart', (e) => {
+                    const idx = Number(el.dataset.index);
+                    curatedDragState = { listKey, fromIndex: idx, toIndex: idx, insertAfter: false };
+                    el.classList.add('dragging');
+                    if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(idx));
+                    }
+                });
+
+                el.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (curatedDragState.fromIndex === null) return;
+                    const overIdx = Number(el.dataset.index);
+                    const rect = el.getBoundingClientRect();
+                    const isAfter = (e.clientY - rect.top) > rect.height / 2;
+
+                    items.forEach(item => item.classList.remove('drag-over-top', 'drag-over-bottom'));
+                    if (overIdx !== curatedDragState.fromIndex) {
+                        el.classList.add(isAfter ? 'drag-over-bottom' : 'drag-over-top');
+                    }
+                    curatedDragState.toIndex = overIdx;
+                    curatedDragState.insertAfter = isAfter;
+                });
+
+                el.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const { fromIndex, toIndex, insertAfter } = curatedDragState;
+                    clearCuratedDragVisuals();
+                    if (fromIndex === null || toIndex === null) return;
+
+                    let targetIndex = insertAfter ? toIndex + 1 : toIndex;
+                    if (fromIndex < targetIndex) targetIndex -= 1;
+
+                    curatedDragState = { listKey: null, fromIndex: null, toIndex: null, insertAfter: false };
+                    reorderCuratedItem(listKey, fromIndex, targetIndex);
+                });
+
+                el.addEventListener('dragend', () => {
+                    clearCuratedDragVisuals();
+                    curatedDragState = { listKey: null, fromIndex: null, toIndex: null, insertAfter: false };
+                });
+            });
+
+            // Mobil & Dokunmatik (Pointer Events) Sürükle-Bırak
+            const handles = Array.from(container.querySelectorAll('.drag-handle'));
+            handles.forEach((handle) => {
+                handle.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse') return; // Masaüstünde HTML5 DnD çalışır
+                    e.preventDefault();
+                    const card = handle.closest('.curated-drag-item');
+                    if (!card) return;
+
+                    const fromIdx = Number(card.dataset.index);
+                    let currentOverIdx = fromIdx;
+                    let insertAfter = false;
+                    card.classList.add('dragging');
+
+                    const onPointerMove = (moveEv) => {
+                        const y = moveEv.clientY;
+                        items.forEach(item => item.classList.remove('drag-over-top', 'drag-over-bottom'));
+
+                        for (const item of items) {
+                            const rect = item.getBoundingClientRect();
+                            if (y >= rect.top && y <= rect.bottom) {
+                                currentOverIdx = Number(item.dataset.index);
+                                insertAfter = (y - rect.top) > rect.height / 2;
+                                if (currentOverIdx !== fromIdx) {
+                                    item.classList.add(insertAfter ? 'drag-over-bottom' : 'drag-over-top');
+                                }
+                                break;
+                            }
+                        }
+                    };
+
+                    const onPointerUp = () => {
+                        document.removeEventListener('pointermove', onPointerMove);
+                        document.removeEventListener('pointerup', onPointerUp);
+                        document.removeEventListener('pointercancel', onPointerUp);
+                        clearCuratedDragVisuals();
+
+                        let targetIdx = insertAfter ? currentOverIdx + 1 : currentOverIdx;
+                        if (fromIdx < targetIdx) targetIdx -= 1;
+                        reorderCuratedItem(listKey, fromIdx, targetIdx);
+                    };
+
+                    document.addEventListener('pointermove', onPointerMove, { passive: false });
+                    document.addEventListener('pointerup', onPointerUp);
+                    document.addEventListener('pointercancel', onPointerUp);
+                });
+            });
+        }
+
         function renderCuratedListView() {
             const cfg = LIST_CONFIGS[state.activeTab];
             const container = document.getElementById('curated-main-section');
@@ -3008,11 +3159,11 @@
             container.innerHTML = `
                 <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
                     <div class="space-y-1">
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5 flex-wrap">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${accentBadge}">
                                 ${list.length} / ${cfg.max} Şarkı
                             </span>
-                            <span class="text-xs text-zinc-500 font-mono uppercase">Sıralı Kişisel Liste</span>
+                            <span class="text-xs text-zinc-500 font-mono uppercase">Sürükle &amp; Bırak ile Sırala</span>
                         </div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
                             <i data-lucide="${cfg.icon}" class="w-6 h-6 ${accentText}"></i>
@@ -3041,7 +3192,7 @@
                         </button>
                     </div>
                 ` : `
-                    <div class="space-y-2.5">
+                    <div id="curated-sortable-list" class="space-y-2.5">
                         ${list.map((item, idx) => {
                             const rank = idx + 1;
                             const rankStyle = rank === 1
@@ -3049,8 +3200,12 @@
                                 : (rank <= 3 ? `${accentText} ${accentBadge}` : 'text-zinc-400 bg-zinc-900 border-zinc-800');
 
                             return `
-                                <div class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 transition-all">
-                                    <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                                <div draggable="true" data-index="${idx}" class="curated-drag-item glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 select-none">
+                                    <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+                                        <div class="drag-handle p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 transition-colors shrink-0" title="Sırayı değiştirmek için tutup sürükle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                                        </div>
+
                                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border font-mono font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 ${rankStyle}">
                                             #${rank}
                                         </div>
@@ -3095,6 +3250,10 @@
                     </div>
                 `}
             `;
+
+            if (list.length > 0) {
+                initCuratedDragAndDrop(cfg.key);
+            }
         }
 
         function openCuratedAddModal() {
