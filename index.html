@@ -3,504 +3,391 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MN Archive</title>
-	<link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M6 12c0-1.7.7-3.2 1.8-4.2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M18 12c0 1.7-.7 3.2-1.8 4.2'/%3E%3C/svg%3E">
-    <!-- Tailwind CSS -->
+    <title>MN Archive — Türkçe Rap Müzik Arşivi</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Firebase SDK (Realtime Database) -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        darkBg: '#09090b',
-                        cardBg: '#121216',
-                        cardHover: '#18181f',
-                        neonPurple: '#a855f7',
-                        neonCyan: '#06b6d4',
-                        neonAmber: '#f59e0b',
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
         body {
+            font-family: 'Inter', sans-serif;
             background-color: #09090b;
             color: #f4f4f5;
-            overflow-x: hidden;
         }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
             background: #09090b;
         }
         ::-webkit-scrollbar-thumb {
             background: #27272a;
-            border-radius: 4px;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #3f3f46;
         }
-        .glass-panel {
-            background: rgba(18, 18, 22, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        #records-container article,
-        #records-container tr {
-            content-visibility: auto;
-            contain-intrinsic-size: 160px;
-        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-purple-500/30 selection:text-purple-200">
+<body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200">
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Bildirim Toast Kutusu -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Arka Plan Ses Elementi -->
+    <audio id="bg-audio-element" preload="none"></audio>
 
-    <!-- ÜST KONTROL PANELİ (HEADER) -->
-    <header class="sticky top-0 z-30 glass-panel border-b border-zinc-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                
-                <!-- Sol: Logo & Başlık -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-cyan-500 to-amber-500 p-[2px] shadow-lg shadow-purple-500/20">
-                            <div class="w-full h-full bg-zinc-950 rounded-[10px] flex items-center justify-center">
-                                <i data-lucide="disc-3" class="w-6 h-6 text-cyan-400 animate-[spin_10s_linear_infinite]"></i>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h1 id="portal-title" contenteditable="true" onblur="saveSettings()" class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent focus:outline-none focus:ring-1 focus:ring-purple-500 rounded px-1" title="Başlığı düzenlemek için tıkla">MN Archive</h1>
-                                <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">MN</span>
-                                <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800" title="Firebase Canlı Senkronizasyon Durumu">
-                                    <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                                    <span id="cloud-sync-text">Bağlanıyor...</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Mobil Ekle Butonu -->
-                    <button onclick="openAddModal()" class="lg:hidden flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm shadow-lg shadow-purple-500/20 transition-all active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Ekle
-                    </button>
+    <!-- ÜST BAR (HEADER) -->
+    <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Sol: Logo & Başlık -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/20 shrink-0">
+                    <i data-lucide="disc-3" class="w-5 h-5 text-white"></i>
                 </div>
-
-                <!-- Orta: Kişi İsimleri Özelleştirme & İstatistikler -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                    <div class="flex items-center gap-2 bg-zinc-900/90 border border-zinc-800 px-3 py-1.5 rounded-xl">
-                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                        <input id="user1-name-input" type="text" value="Marwin" onchange="updateUserNames()" class="bg-transparent w-16 sm:w-20 font-semibold text-purple-300 focus:outline-none border-b border-transparent focus:border-purple-500" title="1. Kişi ismini değiştir">
-                        <span id="stat-user1" class="font-mono text-zinc-400 bg-zinc-800 px-1.5 py-0.5 rounded">0</span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 id="portal-title" contenteditable="true" onblur="saveSettings()" class="text-lg sm:text-xl font-black tracking-tight text-white outline-none focus:text-purple-300" title="Başlığı düzenlemek için tıkla">MN Archive</h1>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-400">
+                            <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="cloud-sync-text">Bağlanıyor</span>
+                        </span>
                     </div>
-
-                    <div class="flex items-center gap-2 bg-zinc-900/90 border border-zinc-800 px-3 py-1.5 rounded-xl">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                        <input id="user2-name-input" type="text" value="Nessa" onchange="updateUserNames()" class="bg-transparent w-16 sm:w-20 font-semibold text-cyan-300 focus:outline-none border-b border-transparent focus:border-cyan-400" title="2. Kişi ismini değiştir">
-                        <span id="stat-user2" class="font-mono text-zinc-400 bg-zinc-800 px-1.5 py-0.5 rounded">0</span>
+                    <div class="flex items-center gap-1.5 text-xs text-zinc-400 mt-0.5">
+                        <input id="user1-name-input" type="text" value="Marwin" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-purple-500/50 focus:border-purple-500 text-purple-300 font-semibold w-16 outline-none text-xs">
+                        <span>&amp;</span>
+                        <input id="user2-name-input" type="text" value="Nessa" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-cyan-500/50 focus:border-cyan-500 text-cyan-300 font-semibold w-16 outline-none text-xs">
+                        <span class="hidden sm:inline text-zinc-600">• Ortak Müzik Veritabanı</span>
                     </div>
-
-                    <div class="hidden sm:flex items-center gap-2 bg-zinc-900/90 border border-zinc-800 px-3 py-1.5 rounded-xl">
-                        <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span class="text-zinc-400">Arşiv:</span>
-                        <span id="stat-total" class="font-mono font-bold text-amber-400">0</span>
-                    </div>
-                </div>
-
-                <!-- Sağ: Aksiyon Butonları -->
-                <div class="flex items-center gap-2">
-                    <button onclick="openSyncModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all" title="Veritabanını ve listeleri eşitle">
-                        <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i>
-                        <span>Paylaş / Senkronize Et</span>
-                    </button>
-
-                    <button onclick="openAddModal()" class="hidden lg:flex items-center gap-2 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-lg shadow-purple-500/25 transition-all active:scale-95">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Yeni Parça Ekle</span>
-                    </button>
                 </div>
             </div>
 
-            <!-- ANA NAVİGASYON SEKMELERİ: ORTAK ARŞİV / MARWIN LİSTELERİ / NESSA LİSTELERİ -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-zinc-800/70">
-                <button onclick="setMainTab('archive')" data-tab="archive" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-zinc-800 text-white border border-zinc-700">
-                    <i data-lucide="library" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span>Ortak Arşiv</span>
-                    <span id="tab-badge-archive" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-950/70 text-zinc-300">0</span>
+            <!-- Orta: Mini Arka Plan Oynatıcı -->
+            <div class="flex items-center gap-2.5 bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-1.5 max-w-xs sm:max-w-sm">
+                <div id="player-cover-box" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
+                    <i data-lucide="disc-3" class="w-4 h-4 text-cyan-400"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="player-track-title" class="text-xs font-bold text-white truncate">Henüz şarkı yok</div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-zinc-400 truncate">
+                        <span id="player-track-artist" class="truncate">-</span>
+                        <span class="text-zinc-600">•</span>
+                        <span id="player-status-hint" class="text-cyan-400/90 truncate">Hazır</span>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleBackgroundAudio()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center gap-1 shrink-0 transition-colors">
+                    <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                    <span id="player-toggle-label" class="hidden sm:inline">Çal</span>
                 </button>
+            </div>
 
-                <button onclick="setMainTab('artists')" data-tab="artists" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <i data-lucide="mic-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span>Sanatçılar</span>
-                    <span id="tab-badge-artists" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-950/70 text-zinc-300">0</span>
+            <!-- Sağ: Aksiyon Butonları -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openSyncModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors" title="Yedekle & Senkronize Et">
+                    <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i>
+                    <span class="hidden md:inline">Yedek / Paylaş</span>
                 </button>
-				
-				<button onclick="setMainTab('albums_ep')" data-tab="albums_ep" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
-                    <i data-lucide="disc-album" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span>Albüm/EP</span>
-                    <span id="tab-badge-albums_ep" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-950/70 text-zinc-300">0</span>
+                <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-purple-500/20 flex items-center gap-1.5 transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Şarkı / Albüm Ekle</span>
                 </button>
-				
-                <div class="h-4 w-[1px] bg-zinc-800 mx-1 shrink-0"></div>
-
-                <!-- Marwin Sekmeleri (Mor) -->
-                <button onclick="setMainTab('u1_top100')" data-tab="u1_top100" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent">
-                    <i data-lucide="trophy" class="w-3.5 h-3.5 text-purple-400"></i>
-                    <span id="tab-label-u1-top100">Marwin Top 100</span>
-                    <span id="tab-badge-u1_top100" class="font-mono text-[10px] px-1.5 rounded bg-purple-500/15 text-purple-300">0/50</span>
-                </button>
-
-                <button onclick="setMainTab('u1_recent15')" data-tab="u1_recent15" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent">
-                    <i data-lucide="radio" class="w-3.5 h-3.5 text-purple-400"></i>
-                    <span id="tab-label-u1-recent15">Marwin Rotasyon (15)</span>
-                    <span id="tab-badge-u1_recent15" class="font-mono text-[10px] px-1.5 rounded bg-purple-500/15 text-purple-300">0/15</span>
-                </button>
-
-                <div class="h-4 w-[1px] bg-zinc-800 mx-1 shrink-0"></div>
-
-                <!-- Nessa Sekmeleri (Mavi) -->
-                <button onclick="setMainTab('u2_top100')" data-tab="u2_top100" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <i data-lucide="trophy" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span id="tab-label-u2-top100">Nessa Top 100</span>
-                    <span id="tab-badge-u2_top100" class="font-mono text-[10px] px-1.5 rounded bg-cyan-500/15 text-cyan-300">0/50</span>
-                </button>
-
-                <button onclick="setMainTab('u2_recent15')" data-tab="u2_recent15" class="main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <i data-lucide="radio" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span id="tab-label-u2-recent15">Nessa Rotasyon (15)</span>
-                    <span id="tab-badge-u2_recent15" class="font-mono text-[10px] px-1.5 rounded bg-cyan-500/15 text-cyan-300">0/15</span>
-                </button>
-            </nav>
+            </div>
         </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- BÖLÜM 1: ORTAK ARŞİV ANA İÇERİĞİ           -->
-    <!-- ========================================== -->
-    <main id="archive-main-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- HIZLI İSTATİSTİK & DÖNEM DAĞILIMI BARI -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">Ortak Efsaneler (5★)</p>
-                    <p id="stat-legends" class="text-xl font-bold text-amber-400 font-mono mt-0.5">0</p>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400">
-                    <i data-lucide="crown" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">Dinlenecek (Sırada)</p>
-                    <p id="stat-queue" class="text-xl font-bold text-cyan-400 font-mono mt-0.5">0</p>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400">
-                    <i data-lucide="headphones" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">En Popüler Dönem</p>
-                    <p id="stat-top-era" class="text-base sm:text-lg font-bold text-purple-400 font-mono mt-0.5">-</p>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
-                    <i data-lucide="calendar-range" class="w-5 h-5"></i>
-                </div>
-            </div>
-
-            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-wider text-zinc-400">En Popüler Mod</p>
-                    <p id="stat-top-vibe" class="text-sm sm:text-base font-bold text-emerald-400 truncate max-w-[110px] mt-0.5">-</p>
-                </div>
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                    <i data-lucide="flame" class="w-5 h-5"></i>
-                </div>
-            </div>
-        </section>
-
-        <!-- GELİŞMİŞ FİLTRELEME VE ARAMA PANELİ -->
-        <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col md:flex-row gap-3">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="search-input" type="text" oninput="resetArchivePagination(); renderApp()" placeholder="Şarkı adı, sanatçı, yıl veya anı notu ara..." class="w-full bg-zinc-950/80 border border-zinc-800 focus:border-purple-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors">
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <select id="sort-select" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-cyan-500">
-                        <option value="newest">Eklenme: En Yeni</option>
-                        <option value="year-desc">Yıl: Yeniden Eskiye</option>
-                        <option value="year-asc">Yıl: Eskiden Yeniye</option>
-                        <option value="rating-desc">Puan: Ortalama En Yüksek</option>
-                    </select>
-
-                    <div class="flex items-center bg-zinc-950/80 border border-zinc-800 rounded-xl p-1">
-                        <button onclick="setView('grid')" id="view-btn-grid" class="p-1.5 rounded-lg hover:text-white transition-colors bg-zinc-800 text-cyan-400" title="Kart Görünümü">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="setView('list')" id="view-btn-list" class="p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors" title="Liste Görünümü">
-                            <i data-lucide="list" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="setView('timeline')" id="view-btn-timeline" class="p-1.5 rounded-lg text-zinc-400 hover:text-white transition-colors" title="Yıllara Göre Zaman Tüneli">
-                            <i data-lucide="git-commit-vertical" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dönem & Öneren Filtreleri -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1 border-t border-zinc-800/60">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs text-zinc-500 mr-1 font-medium">Dönem:</span>
-                    <button onclick="setEraFilter('all')" data-era="all" class="era-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white shadow-sm">Tümü</button>
-                    <button onclick="setEraFilter('2000s')" data-era="2000s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2000-2009</button>
-                    <button onclick="setEraFilter('2010s')" data-era="2010s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2010–2014</button>
-                    <button onclick="setEraFilter('2015s')" data-era="2015s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2015–2019</button>
-                    <button onclick="setEraFilter('2020s')" data-era="2020s" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2020-2023</button>
-                    <button onclick="setEraFilter('2024')" data-era="2024" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2024</button>
-                    <button onclick="setEraFilter('2025')" data-era="2025" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2025</button>
-                    <button onclick="setEraFilter('2026')" data-era="2026" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800">2026</button>
-                    <input id="custom-year-input" type="number" oninput="resetArchivePagination(); renderApp()" placeholder="Örn: 2016" class="w-24 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-purple-500" title="Belirli bir yılı filtrele">
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center bg-zinc-950/90 border border-zinc-800 rounded-xl p-1 text-xs">
-                        <button onclick="setUserFilter('all')" data-user="all" class="user-btn px-2.5 py-1 rounded-lg font-semibold bg-zinc-800 text-white shadow-sm">Herkes</button>
-                        <button onclick="setUserFilter('user1')" data-user="user1" id="filter-btn-user1" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400 hover:text-zinc-200">Marwin</button>
-                        <button onclick="setUserFilter('user2')" data-user="user2" id="filter-btn-user2" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400 hover:text-zinc-200">Nessa</button>
-                    </div>
-
-                    <select id="status-filter" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-amber-500">
-                        <option value="all">Durum: Tümü</option>
-                        <option value="unheard">🎧 Dinlenecekler (Sırada)</option>
-                        <option value="legends">👑 Efsaneler (5 Yıldız)</option>
-                        <option value="both5">💎 İkimizden de 5★</option>
-                        <option value="listened">✅ En Az Biri Dinledi</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Alt Satır: Tür Etiketleri + Toplu Yıl & Kapak & Örnek Temizleme -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/60">
-                <div id="vibe-pills" class="flex flex-wrap items-center gap-1.5"></div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="fetch-missing-years-btn" onclick="fetchYearsForRecords(false)" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-colors" title="MusicBrainz üzerinden şarkıların çıkış yıllarını çek">
-                        <i data-lucide="calendar-search" class="w-3.5 h-3.5"></i> Yılları Çek
-                    </button>
-                    <button id="fetch-missing-covers-btn" onclick="fetchAllMissingCovers(false)" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 transition-colors" title="MusicBrainz & Cover Art Archive üzerinden eksik kapakları tamamla">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Eksik Kapakları Bul
-                    </button>
-                    <button onclick="resetFilters()" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-zinc-800/60 transition-colors">
-                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Filtreleri Sıfırla
-                    </button>
-                    <button id="clear-samples-btn" onclick="clearSampleData()" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors">
-                        <i data-lucide="trash-2" class="w-3 h-3"></i> Örnekleri Temizle
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- SONUÇ BİLGİ ÇUBUĞU -->
-        <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
-            <span id="result-count-text">0 kayıt listeleniyor</span>
-            <span class="hidden sm:inline text-zinc-500">Karttaki mor/mavi yıldızlara tıklayıp puan verebilir, üstteki rozetlerden Top 100 / Rotasyon listelerine atabilirsin.</span>
-        </div>
-
-        <!-- VERİ LİSTELEME ALANI -->
-        <section id="records-container" class="min-h-[300px]"></section>
-
-    </main>
-
-    <!-- ========================================== -->
-    <!-- BÖLÜM 2: SANATÇILAR PANELİ                 -->
-    <!-- ========================================== -->
-    <main id="artists-main-section" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <!-- Dinamik olarak renderArtistsPanelView() doldurur -->
-    </main>
-	
-	<!-- ========================================== -->
-    <!-- BÖLÜM 2.5: ALBÜM / EP PANELİ               -->
-    <!-- ========================================== -->
-    <main id="albums-ep-main-section" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <!-- Dinamik olarak renderAlbumsEpView() doldurur -->
-		
-    </main>
-    <!-- ========================================== -->
-    <!-- BÖLÜM 3: KİŞİSEL TOP 50 & ŞU SIRALAR 15    -->
-    <!-- ========================================== -->
-    <main id="curated-main-section" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <!-- Dinamik olarak renderCuratedListView() doldurur -->
-    </main>
-
-    <!-- ALT ARKA PLAN MÜZİK ÇALAR (DEEZER OTO) -->
-    <div id="bg-player-bar" class="sticky bottom-0 z-30 glass-panel border-t border-zinc-800/90">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div id="player-cover-box" class="w-10 h-10 rounded-lg bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
-                    <i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">Son Eklenen</span>
-                        <span id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Henüz şarkı yok</span>
-                    </div>
-                    <p id="player-track-artist" class="text-[11px] text-zinc-400 truncate">-</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="player-status-hint" class="hidden md:inline text-[11px] text-zinc-500">Oto çalma aktif</span>
-                <button type="button" id="player-toggle-btn" onclick="toggleBackgroundAudio()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white transition-all active:scale-95">
-                    <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
-                    <span id="player-toggle-label">Çal</span>
+    <!-- ANA GÖVDE (SOL MENÜ + İÇERİK) -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
+        <!-- SOL MENÜ (SIDEBAR) -->
+        <aside class="w-full lg:w-64 shrink-0 space-y-4">
+            <nav class="glass-panel rounded-2xl p-2.5 border border-zinc-800/90 flex lg:flex-col gap-1.5 overflow-x-auto">
+                <button type="button" data-tab="archive" onclick="setMainTab('archive')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 text-white border border-zinc-700">
+                    <span class="flex items-center gap-2"><i data-lucide="library" class="w-4 h-4 text-purple-400"></i> Ortak Arşiv</span>
+                    <span id="tab-badge-archive" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-zinc-300">0</span>
                 </button>
+
+                <button type="button" data-tab="artists" onclick="setMainTab('artists')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent">
+                    <span class="flex items-center gap-2"><i data-lucide="mic-2" class="w-4 h-4 text-cyan-400"></i> Sanatçılar</span>
+                    <span id="tab-badge-artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-zinc-400">0</span>
+                </button>
+
+                <button type="button" data-tab="albums_ep" onclick="setMainTab('albums_ep')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
+                    <span class="flex items-center gap-2"><i data-lucide="disc-album" class="w-4 h-4 text-amber-400"></i> Albüm / EP</span>
+                    <span id="tab-badge-albums_ep" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
+                </button>
+
+                <div class="hidden lg:block pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-purple-400/80" id="sidebar-u1-heading">Marwin Listeleri</div>
+
+                <button type="button" data-tab="u1_top100" onclick="setMainTab('u1_top100')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-purple-400 shrink-0"></i> <span id="tab-label-u1-top100" class="truncate">Marwin Top 100</span></span>
+                    <span id="tab-badge-u1_top100" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-purple-300">0/100</span>
+                </button>
+
+                <button type="button" data-tab="u1_recent15" onclick="setMainTab('u1_recent15')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="radio" class="w-4 h-4 text-purple-400 shrink-0"></i> <span id="tab-label-u1-recent15" class="truncate">Marwin Rotasyon (15)</span></span>
+                    <span id="tab-badge-u1_recent15" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-purple-300">0/15</span>
+                </button>
+
+                <div class="hidden lg:block pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-cyan-400/80" id="sidebar-u2-heading">Nessa Listeleri</div>
+
+                <button type="button" data-tab="u2_top100" onclick="setMainTab('u2_top100')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-top100" class="truncate">Nessa Top 100</span></span>
+                    <span id="tab-badge-u2_top100" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-cyan-300">0/100</span>
+                </button>
+
+                <button type="button" data-tab="u2_recent15" onclick="setMainTab('u2_recent15')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="radio" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-recent15" class="truncate">Nessa Rotasyon (15)</span></span>
+                    <span id="tab-badge-u2_recent15" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-cyan-300">0/15</span>
+                </button>
+            </nav>
+
+            <!-- Özet İstatistik Kartı -->
+            <div class="glass-panel rounded-2xl p-4 border border-zinc-800/90 space-y-3 hidden lg:block">
+                <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-purple-400"></i> Arşiv Özeti
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+                        <div class="text-zinc-500 text-[10px]">Toplam</div>
+                        <div id="stat-total" class="font-mono font-bold text-base text-white">0</div>
+                    </div>
+                    <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+                        <div class="text-zinc-500 text-[10px]">Çift 5★ Efsane</div>
+                        <div id="stat-legends" class="font-mono font-bold text-base text-amber-400">0</div>
+                    </div>
+                    <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+                        <div class="text-purple-400 text-[10px]">Marwin</div>
+                        <div id="stat-user1" class="font-mono font-bold text-sm text-purple-300">0</div>
+                    </div>
+                    <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+                        <div class="text-cyan-400 text-[10px]">Nessa</div>
+                        <div id="stat-user2" class="font-mono font-bold text-sm text-cyan-300">0</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-zinc-400 space-y-1 pt-1 border-t border-zinc-800/80">
+                    <div class="flex justify-between"><span>Sırada bekleyen:</span><span id="stat-queue" class="font-mono text-zinc-200">0</span></div>
+                    <div class="flex justify-between"><span>Favori dönem:</span><span id="stat-top-era" class="font-mono text-amber-400">-</span></div>
+                    <div class="flex justify-between"><span>Baskın mod:</span><span id="stat-top-vibe" class="font-mono text-purple-300">-</span></div>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                    <button id="fetch-missing-covers-btn" type="button" onclick="fetchAllMissingCovers(false)" style="display:none" class="w-full py-2 px-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-xs font-medium items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i> Eksik Kapakları Bul
+                    </button>
+                    <button id="clear-samples-btn" type="button" onclick="clearSampleData()" style="display:none" class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-medium items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Örnek Kayıtları Temizle
+                    </button>
+                </div>
             </div>
-        </div>
-        <audio id="bg-audio-element" preload="auto" class="hidden"></audio>
+        </aside>
+
+        <!-- SAĞ ANA İÇERİK ALANI -->
+        <main class="flex-1 min-w-0">
+            <!-- SEKME 1: ORTAK ARŞİV -->
+            <section id="archive-main-section" class="space-y-4">
+                <!-- Filtre & Arama Barı -->
+                <div class="glass-panel rounded-2xl p-4 border border-zinc-800/90 space-y-3">
+                    <div class="flex flex-col md:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="search-input" type="text" oninput="resetArchivePagination(); renderApp()" placeholder="Parça, sanatçı, yıl, mod veya not ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="custom-year-input" type="number" min="1950" max="2030" oninput="resetArchivePagination(); renderApp()" placeholder="Yıl" class="w-20 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+
+                            <select id="status-filter" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-purple-500">
+                                <option value="all">Durum: Tümü</option>
+                                <option value="unheard">Sırada (Puansız)</option>
+                                <option value="listened">Puanlanmış</option>
+                                <option value="legends">Çift 5★ Efsaneler</option>
+                            </select>
+
+                            <select id="sort-select" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-cyan-500">
+                                <option value="newest">En Yeni Eklenen</option>
+                                <option value="year-desc">Yıl (Yeni → Eski)</option>
+                                <option value="year-asc">Yıl (Eski → Yeni)</option>
+                                <option value="rating-desc">En Yüksek Puan</option>
+                            </select>
+
+                            <!-- Görünüm Seçici -->
+                            <div class="flex items-center bg-zinc-950 border border-zinc-800 rounded-xl p-1">
+                                <button id="view-btn-grid" type="button" onclick="setView('grid')" class="p-1.5 rounded-lg bg-zinc-800 text-cyan-400" title="Kart Görünümü">
+                                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button id="view-btn-list" type="button" onclick="setView('list')" class="p-1.5 rounded-lg text-zinc-400 hover:text-white" title="Liste Görünümü">
+                                    <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button id="view-btn-timeline" type="button" onclick="setView('timeline')" class="p-1.5 rounded-lg text-zinc-400 hover:text-white" title="Zaman Tüneli">
+                                    <i data-lucide="git-commit-vertical" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dönem & Öneren Filtreleri -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs text-zinc-500 mr-1 font-medium">Dönem:</span>
+                            <button type="button" data-era="all" onclick="setEraFilter('all')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white">Tümü</button>
+                            <button type="button" data-era="2000s" onclick="setEraFilter('2000s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2000–2009</button>
+                            <button type="button" data-era="2010s" onclick="setEraFilter('2010s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2010–2014</button>
+                            <button type="button" data-era="2015s" onclick="setEraFilter('2015s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2015–2019</button>
+                            <button type="button" data-era="2020s" onclick="setEraFilter('2020s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2020–2023</button>
+                            <button type="button" data-era="2024" onclick="setEraFilter('2024')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2024</button>
+                            <button type="button" data-era="2025" onclick="setEraFilter('2025')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2025</button>
+                            <button type="button" data-era="2026" onclick="setEraFilter('2026')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2026</button>
+                        </div>
+
+                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-xl p-1 text-xs">
+                            <button type="button" data-user="all" onclick="setUserFilter('all')" class="user-btn px-2.5 py-1 rounded-lg font-semibold bg-zinc-800 text-white">Herkes</button>
+                            <button id="filter-btn-user1" type="button" data-user="user1" onclick="setUserFilter('user1')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Marwin</button>
+                            <button id="filter-btn-user2" type="button" data-user="user2" onclick="setUserFilter('user2')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Nessa</button>
+                        </div>
+                    </div>
+
+                    <!-- Mod (Vibe) Filtreleri & Sonuç Sayısı -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                        <div id="vibe-pills" class="flex flex-wrap items-center gap-1.5"></div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span id="result-count-text" class="font-mono text-zinc-400">0 kayıt listeleniyor</span>
+                            <button type="button" onclick="resetFilters()" class="text-zinc-500 hover:text-cyan-400 underline underline-offset-2">Sıfırla</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kayıtların Listelendiği Alan -->
+                <div id="records-container"></div>
+            </section>
+
+            <!-- SEKME 2: SANATÇILAR -->
+            <section id="artists-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 3: ALBÜM / EP -->
+            <section id="albums-ep-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 4: KİŞİSEL LİSTELER (TOP 100 / ROTASYON 15) -->
+            <section id="curated-main-section" class="hidden space-y-4"></section>
+        </main>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="border-t border-zinc-900 py-6 mt-12 text-center text-xs text-zinc-500">
-        <p>MarwiNessa</p>
-    </footer>
-
     <!-- ========================================== -->
-    <!-- MODAL 1: ORTAK ARŞİV KAYIT EKLE / DÜZENLE  -->
+    <!-- MODAL 1: YENİ PARÇA / ALBÜM / EP EKLEME    -->
     <!-- ========================================== -->
     <div id="record-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl relative my-auto">
-            <div class="flex items-center justify-between pb-4 border-b border-zinc-800">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-xl p-6 shadow-2xl relative my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-zinc-800 mb-4">
                 <h2 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
                     <i data-lucide="disc" class="w-5 h-5 text-purple-400"></i> Yeni Parça / Albüm Ekle
                 </h2>
-                <button onclick="closeAddModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800">
+                <button type="button" onclick="closeAddModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form id="record-form" onsubmit="handleFormSubmit(event)" class="space-y-4 mt-4">
-                <input type="hidden" id="edit-id">
+            <form id="record-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="edit-id" value="">
                 <input type="hidden" id="input-mode" value="single">
-                <input type="hidden" id="input-cover-url">
-				<input type="hidden" id="input-release-format" value="Albüm">
+                <input type="hidden" id="input-cover-url" value="">
+                <input type="hidden" id="input-release-format" value="Albüm">
 
-                <!-- Albüm / EP Format Seçici (Sadece Albüm/EP modunda görünür) -->
-                <div id="album-ep-format-row" class="hidden grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
-                    <button type="button" id="format-btn-album" onclick="setAlbumEpFormat('Albüm')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 transition-all flex items-center justify-center gap-1.5">
-                        <i data-lucide="disc-3" class="w-3.5 h-3.5 text-amber-400"></i> Albüm
+                <!-- Tek Parça / Albüm Modu Seçici -->
+                <div id="entry-mode-switcher" class="grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                    <button id="mode-btn-single" type="button" onclick="setEntryMode('single')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-zinc-800 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="music" class="w-3.5 h-3.5 text-purple-400"></i> Tek Parça
                     </button>
-                    <button type="button" id="format-btn-ep" onclick="setAlbumEpFormat('EP')" class="py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                    <button id="mode-btn-album" type="button" onclick="setEntryMode('album')" class="py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="disc-3" class="w-3.5 h-3.5 text-cyan-400"></i> Albüm (Çoklu Parça)
+                    </button>
+                </div>
+
+                <!-- Albüm / EP Format Seçici (Sadece Albüm/EP sekmesinden açılınca görünür) -->
+                <div id="album-ep-format-row" class="hidden grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                    <button id="format-btn-album" type="button" onclick="setAlbumEpFormat('Albüm')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="disc-album" class="w-3.5 h-3.5 text-amber-400"></i> Albüm
+                    </button>
+                    <button id="format-btn-ep" type="button" onclick="setAlbumEpFormat('EP')" class="py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
                         <i data-lucide="disc" class="w-3.5 h-3.5 text-cyan-400"></i> EP
                     </button>
                 </div>
 
-                <!-- Tek Parça / Albüm Mod Seçici -->
-                <div id="entry-mode-switcher" class="grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
-                    <button type="button" id="mode-btn-single" onclick="setEntryMode('single')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-zinc-800 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
-                        <i data-lucide="music-2" class="w-3.5 h-3.5 text-purple-400"></i> Tek Parça Ekle
-                    </button>
-                    <button type="button" id="mode-btn-album" onclick="setEntryMode('album')" class="py-2 px-3 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
-                        <i data-lucide="disc-3" class="w-3.5 h-3.5 text-cyan-400"></i> Albüm Ekle (Çoklu)
-                    </button>
+                <!-- Çift Kayıt Uyarısı -->
+                <div id="duplicate-warning" class="hidden items-center gap-2 bg-rose-950/70 border border-rose-500/40 text-rose-200 rounded-xl px-3.5 py-2.5 text-xs">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                    <span id="duplicate-warning-text">Bu kayıt arşivde zaten mevcut.</span>
                 </div>
 
-                <!-- MUSICBRAINZ + COVER ART ARCHIVE ÖNİZLEME & ARAMA KUTUSU -->
-                <div class="flex items-center gap-3.5 bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3">
-                    <div id="cover-preview-box" class="w-16 h-16 rounded-xl bg-zinc-900 border border-zinc-800 shrink-0 overflow-hidden flex items-center justify-center relative">
+                <!-- Kapak Önizleme & Otomatik Arama -->
+                <div class="flex items-center gap-3.5 bg-zinc-950/90 border border-zinc-800 rounded-xl p-3">
+                    <div id="cover-preview-box" class="w-16 h-16 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
                         <i data-lucide="disc-3" class="w-7 h-7 text-zinc-600"></i>
                     </div>
                     <div class="flex-1 min-w-0 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span id="cover-status-text" class="text-[11px] font-medium text-zinc-400 truncate">Parça ve sanatçı yazınca kapak &amp; yıl aranır</span>
+                            <span id="cover-status-text" class="text-[11px] text-zinc-400 truncate">Parça ve sanatçı yazınca kapak &amp; yıl aranır</span>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="triggerCoverSearch(true)" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-cyan-300 transition-colors flex items-center gap-1" title="MusicBrainz'den kapak ve çıkış yılı ara">
-                                    <i data-lucide="search" class="w-3 h-3"></i> Bul
-                                </button>
-                                <button type="button" id="next-cover-btn" onclick="cycleCoverMatch()" class="hidden text-[11px] px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 transition-colors" title="Alternatif kapağa geç">
-                                    Diğer (<span id="cover-match-counter">1/1</span>)
+                                <button type="button" onclick="triggerCoverSearch(true)" class="px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-[11px] font-medium">Bul</button>
+                                <button id="next-cover-btn" type="button" onclick="cycleCoverMatch()" class="hidden px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-mono">
+                                    <span id="cover-match-counter">1/2</span>
                                 </button>
                             </div>
                         </div>
-                        <input id="input-manual-cover" type="url" oninput="handleManualCoverInput(this.value)" placeholder="İstersen manuel kapak görsel URL'si yapıştır..." class="w-full bg-zinc-900/90 border border-zinc-800 rounded-lg px-2.5 py-1 text-[11px] text-zinc-300 placeholder-zinc-600 focus:outline-none focus:border-cyan-500">
+                        <input id="input-manual-cover" type="url" oninput="handleManualCoverInput(this.value)" placeholder="Veya kapak görsel URL'si yapıştır..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1 text-[11px] text-zinc-300 focus:outline-none focus:border-purple-500">
                     </div>
                 </div>
-
-                <!-- Parça / Albüm & Sanatçı + Anlık Çift Kayıt Uyarısı -->
-                <div class="space-y-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label id="label-input-title" class="block text-xs font-medium text-zinc-400 mb-1">Parça Adı *</label>
-                            <input id="input-title" type="text" required oninput="onTrackInputChanged()" placeholder="Örn: Neyim Var Ki" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Sanatçı / Grup *</label>
-                            <input id="input-artist" type="text" required oninput="onTrackInputChanged()" placeholder="Örn: Ceza & Sagopa Kajmer" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
-                        </div>
-                    </div>
-
-                    <!-- Albüm Modu: Manuel Şarkı Listesi -->
-                    <div id="album-tracks-container" class="hidden space-y-1.5 pt-1">
-                        <div class="flex items-center justify-between">
-                            <label class="block text-xs font-medium text-cyan-300">Albümdeki Şarkılar (Her Satıra 1 Şarkı) *</label>
-                            <span id="album-track-count" class="text-[11px] font-mono text-zinc-400">0 parça</span>
-                        </div>
-                        <textarea id="input-album-tracks" rows="5" oninput="updateAlbumTrackCount()" placeholder="1. Parça Adı&#10;2. Parça Adı&#10;İstersen feat varsa: Parça Adı (feat. Sanatçı)" class="w-full bg-zinc-950 border border-cyan-500/30 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-cyan-400"></textarea>
-                        <p class="text-[11px] text-zinc-500">Baştaki numara tire/nokta varsa otomatik temizlenir; tüm şarkılar ortak yıl, mod, puan ve albüm bilgisiyle kaydedilir.</p>
-                    </div>
-
-                    <div id="duplicate-warning" class="hidden items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                        <span id="duplicate-warning-text">Bu parça arşivde zaten mevcut!</span>
-                    </div>
-                </div>
-				<!-- Albüm / EP Modu: Parça Listesi (İsteğe Bağlı) -->
-                    <div id="album-ep-tracks-container" class="hidden space-y-1.5 pt-1">
-                        <div class="flex items-center justify-between">
-                            <label class="block text-xs font-medium text-amber-300">Parça Listesi (Opsiyonel — Her Satıra 1 Parça)</label>
-                            <span id="album-ep-track-count" class="text-[11px] font-mono text-zinc-400">0 parça</span>
-                        </div>
-                        <textarea id="input-album-ep-tracks" rows="4" oninput="updateAlbumEpTrackCount()" placeholder="1. Parça Adı&#10;2. Parça Adı" class="w-full bg-zinc-950 border border-amber-500/30 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-amber-400"></textarea>
-                        <label class="inline-flex items-center gap-2 text-[11px] text-zinc-400 cursor-pointer pt-0.5">
-                            <input id="input-push-tracks-to-archive" type="checkbox" class="rounded border-zinc-700 bg-zinc-900 text-amber-500 focus:ring-0">
-                            <span>Bu parçaları ayrıca Ortak Arşiv'e tekil parça olarak ekle</span>
-                        </label>
-                    </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-medium text-zinc-400">Çıkış Yılı *</label>
-                            <button type="button" onclick="fetchYearIntoInput()" class="text-[10px] text-amber-400 hover:text-amber-300 font-medium" title="İnternetten çıkış yılını çek">Yıl Çek</button>
-                        </div>
-                        <input id="input-year" type="number" required min="1920" max="2030" value="2024" data-auto-filled="false" oninput="this.dataset.autoFilled='false'" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-500">
+                        <label id="label-input-title" class="block text-xs font-medium text-zinc-400 mb-1">Parça Adı *</label>
+                        <input id="input-title" type="text" required oninput="onTrackInputChanged()" placeholder="Örn: Neyim Var Ki" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
                     </div>
-
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Vibe / Mod</label>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Sanatçı *</label>
+                        <input id="input-artist" type="text" required oninput="onTrackInputChanged()" placeholder="Örn: Ceza &amp; Sagopa Kajmer" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+
+                <!-- Çoklu Parça Alanı (Ortak Arşive Albüm Modu) -->
+                <div id="album-tracks-container" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-medium text-cyan-300">Albümdeki Şarkılar (Her satıra 1 şarkı) *</label>
+                        <span id="album-track-count" class="text-[11px] font-mono text-cyan-400">0 parça</span>
+                    </div>
+                    <textarea id="input-album-tracks" rows="4" oninput="updateAlbumTrackCount()" placeholder="1. Med Cezir&#10;2. Terapi&#10;3. Anlamı Yok" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+
+                <!-- Albüm / EP Sekmesi Parça Listesi -->
+                <div id="album-ep-tracks-container" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-medium text-amber-300">Albüm / EP Parça Listesi (Opsiyonel, her satıra 1 parça)</label>
+                        <span id="album-ep-track-count" class="text-[11px] font-mono text-amber-400">0 parça</span>
+                    </div>
+                    <textarea id="input-album-ep-tracks" rows="4" oninput="updateAlbumEpTrackCount()" placeholder="1. Parça Adı&#10;2. Parça Adı" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-500"></textarea>
+                    <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+                        <input id="input-push-tracks-to-archive" type="checkbox" class="rounded border-zinc-700 bg-zinc-950 text-amber-500 focus:ring-0">
+                        <span>Yazılan parçaları aynı zamanda Ortak Arşiv'e tekil parça olarak da ekle</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Çıkış Yılı *</label>
+                        <div class="flex gap-1.5">
+                            <input id="input-year" type="number" min="1920" max="2030" required oninput="this.dataset.autoFilled='false'" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+                            <button type="button" onclick="fetchYearIntoInput()" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-mono shrink-0" title="Yılı otomatik bul">Bul</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Mod (Vibe)</label>
                         <select id="input-vibe" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
                             <option value="Gece">Gece</option>
                             <option value="Efkar">Efkar</option>
@@ -572,7 +459,6 @@
                 </button>
             </div>
 
-            <!-- Doğrudan Yeni Şarkı Ekleme Formu -->
             <form onsubmit="handleCuratedQuickAdd(event)" class="space-y-3 bg-zinc-950/80 border border-zinc-800 rounded-xl p-4">
                 <div class="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Yeni Şarkı Yazarak Ekle (Kapak &amp; Yıl Otomatik Çekilir)</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -594,7 +480,6 @@
                 </div>
             </form>
 
-            <!-- Ortak Arşivden Tek Tıkla Seç -->
             <div class="space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Veya Ortak Arşivden Tek Tıkla Seç</span>
@@ -620,7 +505,7 @@
             </div>
 
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Nessa Top 50** ve **Rotasyon (15)** listelerinin tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
+                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Nessa Top 100** ve **Rotasyon (15)** listelerinin tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
             </p>
 
             <div class="space-y-2">
@@ -674,7 +559,7 @@
             </div>
 
             <div id="note-modal-ratings"></div>
-			<div id="note-modal-tracks-section" class="hidden space-y-1.5">
+            <div id="note-modal-tracks-section" class="hidden space-y-1.5">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                     <i data-lucide="list-music" class="w-3.5 h-3.5 text-amber-400"></i> Parça Listesi
                 </div>
@@ -702,7 +587,6 @@
     <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeArtistPageModal()">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl relative my-auto overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
             
-            <!-- SOL SÜTUN: DİKEY SANATÇI KARTI (FOTOĞRAF YÜKLEME + İSİM + ARŞİV SAYISI) -->
             <aside class="w-full md:w-72 lg:w-80 bg-zinc-950/95 border-b md:border-b-0 md:border-r border-zinc-800/90 p-5 flex flex-col justify-between shrink-0">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between md:hidden">
@@ -712,14 +596,12 @@
                         </button>
                     </div>
 
-                    <!-- Dikey Fotoğraf Alanı -->
                     <div class="relative group mx-auto w-44 sm:w-52 md:w-full aspect-[3/4] rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden shadow-xl">
                         <div id="artist-page-cover" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-purple-950/40 via-zinc-900 to-zinc-950">
                             <i data-lucide="mic-2" class="w-12 h-12 text-purple-400/80"></i>
                             <span class="text-[11px] text-zinc-500 mt-2">Sanatçı Fotoğrafı Yok</span>
                         </div>
 
-                        <!-- Hover / Yükleme Katmanı -->
                         <div class="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-3">
                             <button type="button" onclick="document.getElementById('artist-photo-file-input').click()" class="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg transition-colors">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Fotoğraf Yükle
@@ -734,7 +616,6 @@
                         <input id="artist-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleArtistPhotoFileUpload(event)">
                     </div>
 
-                    <!-- Mobil / Her Zaman Görünür Hızlı Yükleme Butonu -->
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="document.getElementById('artist-photo-file-input').click()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors">
                             <i data-lucide="camera" class="w-3.5 h-3.5 text-purple-400"></i> Resim Seç
@@ -744,7 +625,6 @@
                         </button>
                     </div>
 
-                    <!-- Sanatçı Adı & Arşivdeki Şarkı Sayısı -->
                     <div class="space-y-2 pt-1">
                         <span class="hidden md:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Sayfası</span>
                         <h2 id="artist-page-name" class="text-xl sm:text-2xl font-extrabold text-white leading-tight break-words">Sanatçı</h2>
@@ -765,7 +645,6 @@
                 </div>
             </aside>
 
-            <!-- SAĞ SÜTUN: SANATÇININ ARŞİVDEKİ ŞARKILARI -->
             <div class="flex-1 flex flex-col min-h-0 bg-zinc-900/60">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0">
                     <div class="flex items-center gap-2">
@@ -1016,7 +895,6 @@
             }
         };
 
-        // Sonsuz Kaydırma (Infinite Scroll) Ayarları
         const ARCHIVE_PAGE_SIZE = 36;
         let archiveVisibleCount = ARCHIVE_PAGE_SIZE;
         let isLoadingMoreArchive = false;
@@ -1075,11 +953,10 @@
             }
         }, { passive: true });
 
-        // Uygulama Durumu (State)
         let state = {
             activeTab: 'archive',
             records: [],
-			albumsEp: [],
+            albumsEp: [],
             artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
@@ -1100,9 +977,6 @@
             view: 'grid'
         };
 
-        // ==========================================
-        // FIREBASE REALTIME DATABASE AYARI
-        // ==========================================
         const FIREBASE_DB_URL = 'https://mn-archive-6f16c-default-rtdb.europe-west1.firebasedatabase.app/';
         let dbRef = null;
         let isFirebaseReady = false;
@@ -1235,7 +1109,7 @@
             if (!dbRef || !isFirebaseReady || isApplyingRemoteUpdate) return;
             const payload = JSON.parse(JSON.stringify({
                 records: state.records,
-				albumsEp: state.albumsEp || [],
+                albumsEp: state.albumsEp || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
@@ -1265,22 +1139,7 @@
                 try {
                     const parsed = JSON.parse(savedData);
                     state.records = (parsed.records || []).map(normalizeRecordRatings);
-					state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
-                    if (Array.isArray(parsed.albumsEp)) {
-                        if (!Array.isArray(state.albumsEp)) state.albumsEp = [];
-                        parsed.albumsEp.map(normalizeRecordRatings).forEach(incAlb => {
-                            const exists = state.albumsEp.some(ex =>
-                                ex.id === incAlb.id ||
-                                (normalizeCompareString(ex.title) === normalizeCompareString(incAlb.title) &&
-                                 normalizeCompareString(ex.artist) === normalizeCompareString(incAlb.artist))
-                            );
-                            if (!exists) state.albumsEp.unshift(incAlb);
-                        });
-                    }
-
-                    if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
-                        state.artistPhotos = { ...(state.artistPhotos || {}), ...parsed.artistPhotos };
-                    }
+                    state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
 
                     if (parsed.curatedLists) {
                         state.curatedLists = {
@@ -1311,7 +1170,7 @@
         function saveToStorage() {
             localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                 records: state.records,
-				albumsEp: state.albumsEp || [],
+                albumsEp: state.albumsEp || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings
@@ -1319,9 +1178,6 @@
             pushStateToFirebase();
         }
 
-        // ==========================================
-        // ANA SEKME YÖNETİMİ
-        // ==========================================
         function setMainTab(tabKey) {
             resetArchivePagination();
             state.activeTab = tabKey;
@@ -1351,6 +1207,10 @@
             document.getElementById('tab-label-u1-recent15').innerText = `${state.settings.user1Name} Rotasyon (15)`;
             document.getElementById('tab-label-u2-top100').innerText = `${state.settings.user2Name} Top 100`;
             document.getElementById('tab-label-u2-recent15').innerText = `${state.settings.user2Name} Rotasyon (15)`;
+            const u1Head = document.getElementById('sidebar-u1-heading');
+            const u2Head = document.getElementById('sidebar-u2-heading');
+            if (u1Head) u1Head.innerText = `${state.settings.user1Name} Listeleri`;
+            if (u2Head) u2Head.innerText = `${state.settings.user2Name} Listeleri`;
 
             document.getElementById('tab-badge-archive').innerText = state.records.length;
             const artistsBadge = document.getElementById('tab-badge-artists');
@@ -1359,28 +1219,29 @@
             document.getElementById('tab-badge-u1_recent15').innerText = `${state.curatedLists.u1_recent15.length}/15`;
             document.getElementById('tab-badge-u2_top100').innerText = `${state.curatedLists.u2_top100.length}/100`;
             document.getElementById('tab-badge-u2_recent15').innerText = `${state.curatedLists.u2_recent15.length}/15`;
-			const albumsEpBadge = document.getElementById('tab-badge-albums_ep');
+            const albumsEpBadge = document.getElementById('tab-badge-albums_ep');
             if (albumsEpBadge) albumsEpBadge.innerText = (state.albumsEp || []).length;
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
                 const isActive = t === state.activeTab;
+                const baseBtn = 'main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition-all';
                 if (t === 'archive' || t === 'artists') {
                     btn.className = isActive
-                        ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-zinc-800 text-white border border-zinc-700 shadow-sm'
-                        : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent';
+                        ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
+                        : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
                 } else if (t === 'albums_ep') {
                     btn.className = isActive
-                        ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm'
-                        : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent';
+                        ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
+                        : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
                 } else if (t.startsWith('u1_')) {
                     btn.className = isActive
-                        ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-purple-600/20 text-purple-200 border border-purple-500/40 shadow-sm'
-                        : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent';
+                        ? `${baseBtn} font-semibold bg-purple-600/20 text-purple-200 border border-purple-500/40 shadow-sm`
+                        : `${baseBtn} font-medium text-zinc-400 hover:text-purple-200 hover:bg-purple-500/10 border border-transparent`;
                 } else {
                     btn.className = isActive
-                        ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-cyan-600/20 text-cyan-200 border border-cyan-500/40 shadow-sm'
-                        : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent';
+                        ? `${baseBtn} font-semibold bg-cyan-600/20 text-cyan-200 border border-cyan-500/40 shadow-sm`
+                        : `${baseBtn} font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent`;
                 }
             });
 
@@ -1394,9 +1255,6 @@
             curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists' || state.activeTab === 'albums_ep');
         }
 
-        // ==========================================
-        // ÇOKLU SANATÇI AYIRMA & SANATÇI SAYFASI
-        // ==========================================
         let currentOpenedArtistName = '';
 
         function getArtistPhotoKey(artistName) {
@@ -1406,7 +1264,7 @@
         function splitArtists(artistStr) {
             if (!artistStr) return [];
             const rawParts = String(artistStr)
-                .split(/\s*(?:&|,|\+|\/|\bfeat\.?\b|\bft\.?\b|\bx\b|\bvs\.?\b)\s*/i)
+                .split(/\s*(?:&|,|\+|\/|feat\.?|ft\.?|x|vs\.?)\s*/i)
                 .map(s => s.replace(/^[(\[\s]+|[)\]\s]+$/g, '').trim())
                 .filter(Boolean);
 
@@ -1434,7 +1292,7 @@
 
             return parts.map((name, idx) => {
                 const sep = idx < parts.length - 1 ? `<span class="text-zinc-600 mx-1">&amp;</span>` : '';
-                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
+                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
             }).join('');
         }
 
@@ -1611,9 +1469,6 @@
             modal.classList.remove('flex');
         }
 
-        // ==========================================
-        // ÇİFT KAYIT (DUPLICATE) KONTROLÜ
-        // ==========================================
         function normalizeCompareString(str) {
             return (str || '')
                 .toLocaleLowerCase('tr-TR')
@@ -1643,6 +1498,14 @@
             const warningText = document.getElementById('duplicate-warning-text');
             const submitBtn = document.getElementById('modal-submit-btn');
 
+            if (document.getElementById('input-mode')?.value === 'album_ep') {
+                warningBox.classList.add('hidden');
+                warningBox.classList.remove('flex');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                return false;
+            }
+
             const dup = findDuplicateRecord(title, artist, editId);
             if (dup) {
                 const who = dup.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
@@ -1666,12 +1529,9 @@
             scheduleAutoCoverSearch();
         }
 
-        // ==========================================
-        // MUSICBRAINZ + COVER ART ARCHIVE (KAPAK & YIL)
-        // ==========================================
         function extractValidYear(dateStr) {
             if (!dateStr) return null;
-            const match = String(dateStr).match(/\b(19[2-9]\d|20[0-2]\d)\b/);
+            const match = String(dateStr).match(/(19[2-9]\d|20[0-2]\d)/);
             if (!match) return null;
             const yr = Number(match[1]);
             const maxYear = new Date().getFullYear() + 1;
@@ -1819,7 +1679,7 @@
                     }
                 };
 
-                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=${maxResults}&output=jsonp&callback=${callbackName}`;
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=${maxResults}&output=jsonp&callback=${cbName}`;
                 script.onerror = () => {
                     cleanup();
                     resolve({ covers: [], year: null });
@@ -1945,7 +1805,7 @@
         function renderModalCoverPreview(url) {
             const box = document.getElementById('cover-preview-box');
             if (url) {
-                box.innerHTML = `<img src="${escapeHTML(url)}" alt="Kapak" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i data-lucide=\\'image-off\\' class=\\'w-6 h-6 text-rose-400\\'></i>'; lucide.createIcons();">`;
+                box.innerHTML = `<img src="${escapeHTML(url)}" alt="Kapak" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i data-lucide=\'image-off\' class=\'w-6 h-6 text-rose-400\'></i>'; lucide.createIcons();">`;
             } else {
                 box.innerHTML = `<i data-lucide="disc-3" class="w-7 h-7 text-zinc-600"></i>`;
                 lucide.createIcons();
@@ -1979,36 +1839,6 @@
             saveToStorage();
             renderApp();
             showToast(`Güncellendi (${source}${year ? ` • ${year}` : ''})`, 'success');
-        }
-
-        async function fetchYearsForRecords(silent = false) {
-            if (state.records.length === 0) {
-                if (!silent) showToast('Arşivde kayıt yok kanki.', 'info');
-                return;
-            }
-
-            if (!silent) showToast(`${state.records.length} kayıt için çıkış yılları taranıyor...`, 'info');
-            let updatedCount = 0;
-
-            for (const rec of state.records) {
-                const { year } = await fetchTrackMetadata(rec.title, rec.artist, 1);
-                if (year && Number(rec.year) !== Number(year)) {
-                    rec.year = year;
-                    updatedCount++;
-                    saveToStorage();
-                    renderApp();
-                }
-                await new Promise(r => setTimeout(r, 650));
-            }
-
-            if (!silent) {
-                showToast(
-                    updatedCount > 0
-                        ? `${updatedCount} kaydın çıkış yılı güncellendi!`
-                        : 'Tüm yıllar zaten güncel görünüyor.',
-                    updatedCount > 0 ? 'success' : 'info'
-                );
-            }
         }
 
         async function fetchAllMissingCovers(silent = false) {
@@ -2178,9 +2008,6 @@
             `;
         }
 
-        // ==========================================
-        // KİŞİSEL LİSTELER (TOP 50 & ŞU SIRALAR 15)
-        // ==========================================
         function isTrackInCuratedList(listKey, title, artist) {
             const list = state.curatedLists[listKey] || [];
             const nt = normalizeCompareString(title);
@@ -2293,7 +2120,7 @@
                         const inactiveStyle = 'bg-zinc-950/70 text-zinc-500 border-zinc-800/80 hover:text-zinc-300 hover:border-zinc-700';
 
                         return `
-                            <button type="button" onclick="toggleArchiveRecordInCuratedList('${record.id}', '${b.key}')" class="text-[10px] px-2 py-0.5 rounded-md border transition-colors ${active ? activeStyle : inactiveStyle}" title="${escapeHTML(LIST_CONFIGS[b.key].getTitle())} listesine ekle/çıkar">
+                            <button type="button" onclick="event.stopPropagation(); toggleArchiveRecordInCuratedList('${record.id}', '${b.key}')" class="text-[10px] px-2 py-0.5 rounded-md border transition-colors ${active ? activeStyle : inactiveStyle}" title="${escapeHTML(LIST_CONFIGS[b.key].getTitle())} listesine ekle/çıkar">
                                 ${active ? `#${idx + 1} ` : '+ '}${escapeHTML(b.short)}
                             </button>
                         `;
@@ -2558,9 +2385,6 @@
             showToast(`"${title}" → ${cfg.getTitle()} (#${list.length}) eklendi!`, 'success');
         }
 
-        // ==========================================
-        // İKİLİ PUANLAMA SİSTEMİ (MARWIN MOR & NESSA MAVİ)
-        // ==========================================
         function setCardRating(id, userKey, value) {
             const record = state.records.find(r => r.id === id);
             if (!record) return;
@@ -2633,9 +2457,6 @@
             `).join('');
         }
 
-        // ==========================================
-        // KULLANICI İSİMLERİ & AYARLAR
-        // ==========================================
         function applySettingsToUI() {
             document.getElementById('portal-title').innerText = state.settings.title;
             document.getElementById('user1-name-input').value = state.settings.user1Name;
@@ -2759,7 +2580,7 @@
                 lucide.createIcons();
                 return;
             }
-			
+            
             if (state.activeTab === 'albums_ep') {
                 renderAlbumsEpView();
                 lucide.createIcons();
@@ -2974,7 +2795,7 @@
 
         function renderGridView(container, records) {
             container.innerHTML = `
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
                     ${records.map(r => {
                         const isU1 = r.recommender === 'user1';
                         const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
@@ -3070,7 +2891,7 @@
                                             </td>
                                             <td class="py-3 px-4 text-xs font-semibold ${recColor} whitespace-nowrap">${escapeHTML(recName)}</td>
                                             <td class="py-3 px-4 whitespace-nowrap">${getDualRatingHTML(r)}</td>
-                                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                            <td onclick="event.stopPropagation()" class="py-3 px-4 text-right whitespace-nowrap">
                                                 <div class="inline-flex items-center gap-1.5">
                                                     ${getExternalLinksHTML(r)}
                                                     <button onclick="refreshSingleCover('${r.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800" title="Kapak & Yılı Yenile"><i data-lucide="image" class="w-3.5 h-3.5"></i></button>
@@ -3125,7 +2946,7 @@
                                                         <div class="text-xs text-zinc-400 truncate">${renderClickableArtistsHTML(r.artist, 'text-zinc-400')}${r.vibe ? ` • <span class="text-purple-400/90">${escapeHTML(r.vibe)}</span>` : ''}</div>
                                                     </div>
                                                 </div>
-                                                <div class="flex items-center gap-1 shrink-0">
+                                                <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
                                                     ${getExternalLinksHTML(r)}
                                                     <button onclick="openEditModal('${r.id}')" class="p-1 text-zinc-400 hover:text-cyan-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                                                 </div>
@@ -3148,7 +2969,9 @@
         function parseAlbumTrackLines(rawText) {
             if (!rawText) return [];
             return rawText
-                .split(/\r?\n/)
+                .split(/
+?
+/)
                 .map(line => line.trim().replace(/^\d+\s*[.)\-:]\s*/, '').trim())
                 .filter(Boolean);
         }
@@ -3200,6 +3023,10 @@
         }
 
         function openAddModal() {
+            if (state.activeTab === 'albums_ep') {
+                openAlbumEpModal();
+                return;
+            }
             if (state.activeTab !== 'archive') {
                 openCuratedAddModal();
                 return;
@@ -3283,7 +3110,8 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-let editingAlbumEpId = null;
+
+        let editingAlbumEpId = null;
 
         function setAlbumEpFormat(fmt) {
             const val = fmt === 'EP' ? 'EP' : 'Albüm';
@@ -3307,7 +3135,9 @@ let editingAlbumEpId = null;
         function parseAlbumEpTrackLines(rawText) {
             if (!rawText) return [];
             return rawText
-                .split(/\r?\n/)
+                .split(/
+?
+/)
                 .map(line => line.trim().replace(/^\d+\s*[.)\-:]\s*/, '').trim())
                 .filter(Boolean);
         }
@@ -3356,7 +3186,8 @@ let editingAlbumEpId = null;
                 document.getElementById('input-vibe').value = item.vibe || 'Gece';
                 document.getElementById('input-recommender').value = item.recommender || 'user1';
                 document.getElementById('input-note').value = item.note || '';
-                document.getElementById('input-album-ep-tracks').value = Array.isArray(item.tracks) ? item.tracks.join('\n') : '';
+                document.getElementById('input-album-ep-tracks').value = Array.isArray(item.tracks) ? item.tracks.join('
+') : '';
                 updateAlbumEpTrackCount();
                 document.getElementById('input-rating1').value = item.rating1 || 0;
                 document.getElementById('input-rating2').value = item.rating2 || 0;
@@ -3473,7 +3304,7 @@ let editingAlbumEpId = null;
                         <p class="text-xs text-zinc-400">Buraya özel albüm veya EP eklemek için butona tıkla.</p>
                     </div>
                 ` : `
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
                         ${items.map(item => {
                             const isU1 = item.recommender === 'user1';
                             const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
@@ -3514,6 +3345,7 @@ let editingAlbumEpId = null;
                 `}
             `;
         }
+
         async function handleFormSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
@@ -3531,7 +3363,8 @@ let editingAlbumEpId = null;
             const rating1Val = Number(document.getElementById('input-rating1').value || 0);
             const rating2Val = Number(document.getElementById('input-rating2').value || 0);
             const userNote = document.getElementById('input-note').value.trim();
-			if (mode === 'album_ep') {
+
+            if (mode === 'album_ep') {
                 const formatVal = document.getElementById('input-release-format')?.value || 'Albüm';
                 const tracksList = parseAlbumEpTrackLines(document.getElementById('input-album-ep-tracks')?.value || '');
                 const pushToArchive = !!document.getElementById('input-push-tracks-to-archive')?.checked;
@@ -3728,9 +3561,6 @@ let editingAlbumEpId = null;
             showToast('Kayıt arşivden silindi.', 'info');
         }
 
-        // ==========================================
-        // PAYLAŞIM & SENKRONİZASYON (BASE64 / JSON)
-        // ==========================================
         function openSyncModal() {
             const payload = {
                 v: 4,
@@ -3824,6 +3654,18 @@ let editingAlbumEpId = null;
                         }
                     });
 
+                    if (Array.isArray(parsed.albumsEp)) {
+                        if (!Array.isArray(state.albumsEp)) state.albumsEp = [];
+                        parsed.albumsEp.map(normalizeRecordRatings).forEach(incAlb => {
+                            const exists = state.albumsEp.some(ex =>
+                                ex.id === incAlb.id ||
+                                (normalizeCompareString(ex.title) === normalizeCompareString(incAlb.title) &&
+                                 normalizeCompareString(ex.artist) === normalizeCompareString(incAlb.artist))
+                            );
+                            if (!exists) state.albumsEp.unshift(incAlb);
+                        });
+                    }
+
                     if (parsed.curatedLists) {
                         Object.keys(LIST_CONFIGS).forEach(listKey => {
                             const incomingList = parsed.curatedLists[listKey];
@@ -3880,6 +3722,9 @@ let editingAlbumEpId = null;
             recBadge.className = `px-2.5 py-0.5 rounded-full border ${isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}`;
 
             document.getElementById('note-modal-ratings').innerHTML = getDualRatingHTML(r);
+
+            const tracksSection = document.getElementById('note-modal-tracks-section');
+            if (tracksSection) tracksSection.classList.add('hidden');
 
             const bodyEl = document.getElementById('note-modal-body');
             if (r.note && r.note.trim()) {
@@ -3950,7 +3795,7 @@ let editingAlbumEpId = null;
                         Henüz kayıtlı sanatçı bulunmuyor.
                     </div>
                 ` : `
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5">
                         ${artists.map(a => {
                             const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
                             const imgSrc = customPhoto || a.cover || '';
