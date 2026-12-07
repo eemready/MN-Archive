@@ -1192,13 +1192,12 @@
                         state.records = rawRecords.map(normalizeRecordRatings);
                     } else {
                         state.records = [];
-						state.albumsEp = remoteData.albumsEp
-    ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
-    : [];
                     }
-state.albumsEp = remoteData.albumsEp
-    ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
-    : [];
+
+                    state.albumsEp = remoteData.albumsEp
+                        ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
+                        : [];
+
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
@@ -1208,6 +1207,7 @@ state.albumsEp = remoteData.albumsEp
 
                     localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                         records: state.records,
+                        albumsEp: state.albumsEp || [],
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
                         settings: state.settings
@@ -1266,6 +1266,22 @@ state.albumsEp = remoteData.albumsEp
                     const parsed = JSON.parse(savedData);
                     state.records = (parsed.records || []).map(normalizeRecordRatings);
 					state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
+                    if (Array.isArray(parsed.albumsEp)) {
+                        if (!Array.isArray(state.albumsEp)) state.albumsEp = [];
+                        parsed.albumsEp.map(normalizeRecordRatings).forEach(incAlb => {
+                            const exists = state.albumsEp.some(ex =>
+                                ex.id === incAlb.id ||
+                                (normalizeCompareString(ex.title) === normalizeCompareString(incAlb.title) &&
+                                 normalizeCompareString(ex.artist) === normalizeCompareString(incAlb.artist))
+                            );
+                            if (!exists) state.albumsEp.unshift(incAlb);
+                        });
+                    }
+
+                    if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
+                        state.artistPhotos = { ...(state.artistPhotos || {}), ...parsed.artistPhotos };
+                    }
+
                     if (parsed.curatedLists) {
                         state.curatedLists = {
                             u1_top100: Array.isArray(parsed.curatedLists.u1_top100) ? parsed.curatedLists.u1_top100 : [],
@@ -1353,6 +1369,10 @@ state.albumsEp = remoteData.albumsEp
                     btn.className = isActive
                         ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-zinc-800 text-white border border-zinc-700 shadow-sm'
                         : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent';
+                } else if (t === 'albums_ep') {
+                    btn.className = isActive
+                        ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm'
+                        : 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium transition-all text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent';
                 } else if (t.startsWith('u1_')) {
                     btn.className = isActive
                         ? 'main-tab-btn shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-purple-600/20 text-purple-200 border border-purple-500/40 shadow-sm'
@@ -1365,14 +1385,13 @@ state.albumsEp = remoteData.albumsEp
             });
 
             const archiveMain = document.getElementById('archive-main-section');
-const artistsMain = document.getElementById('artists-main-section');
-const albumsEpMain = document.getElementById('albums-ep-main-section');
-const curatedMain = document.getElementById('curated-main-section');
-
-archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
-if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
-if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
-curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists' || state.activeTab === 'albums_ep');
+            const artistsMain = document.getElementById('artists-main-section');
+            const albumsEpMain = document.getElementById('albums-ep-main-section');
+            const curatedMain = document.getElementById('curated-main-section');
+            archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
+            if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
+            if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
+            curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists' || state.activeTab === 'albums_ep');
         }
 
         // ==========================================
@@ -2741,14 +2760,9 @@ curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.ac
                 return;
             }
 			
-			if (state.activeTab === 'albums_ep') {
+            if (state.activeTab === 'albums_ep') {
                 renderAlbumsEpView();
                 lucide.createIcons();
-                return;
-            }
-			
-			if (state.activeTab === 'albums_ep') {
-                openAlbumEpModal();
                 return;
             }
 
@@ -3191,7 +3205,10 @@ curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.ac
                 return;
             }
 
+            editingAlbumEpId = null;
             document.getElementById('edit-id').value = '';
+            document.getElementById('album-ep-format-row')?.classList.add('hidden');
+            document.getElementById('album-ep-tracks-container')?.classList.add('hidden');
             document.getElementById('entry-mode-switcher').classList.remove('hidden');
             document.getElementById('modal-title').innerHTML = `<i data-lucide="disc" class="w-5 h-5 text-purple-400"></i> Yeni Parça / Albüm Ekle`;
             document.getElementById('record-form').reset();
@@ -3224,7 +3241,10 @@ curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.ac
             if (!record) return;
             normalizeRecordRatings(record);
 
+            editingAlbumEpId = null;
             document.getElementById('edit-id').value = record.id;
+            document.getElementById('album-ep-format-row')?.classList.add('hidden');
+            document.getElementById('album-ep-tracks-container')?.classList.add('hidden');
             document.getElementById('entry-mode-switcher').classList.add('hidden');
             setEntryMode('single');
             document.getElementById('modal-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-cyan-400"></i> Kaydı Düzenle`;
@@ -3303,6 +3323,16 @@ let editingAlbumEpId = null;
             editingAlbumEpId = editId || null;
             document.getElementById('edit-id').value = editId || '';
             document.getElementById('input-mode').value = 'album_ep';
+            document.getElementById('entry-mode-switcher')?.classList.add('hidden');
+            document.getElementById('album-tracks-container')?.classList.add('hidden');
+            const albumTracksInp = document.getElementById('input-album-tracks');
+            if (albumTracksInp) albumTracksInp.required = false;
+            document.getElementById('duplicate-warning')?.classList.add('hidden');
+            const submitBtn = document.getElementById('modal-submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
             document.getElementById('album-ep-format-row').classList.remove('hidden');
             document.getElementById('album-ep-tracks-container').classList.remove('hidden');
             document.getElementById('label-input-title').innerText = 'Albüm / EP Adı *';
@@ -3488,7 +3518,9 @@ let editingAlbumEpId = null;
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
             const rawMode = document.getElementById('input-mode')?.value || 'single';
-			const mode = (!editId && (rawMode === 'album' || rawMode === 'album_ep')) ? rawMode : 'single';
+            const mode = rawMode === 'album_ep'
+                ? 'album_ep'
+                : ((!editId && rawMode === 'album') ? 'album' : 'single');
             const titleOrAlbum = document.getElementById('input-title').value.trim();
             const artist = document.getElementById('input-artist').value.trim();
             const yearInput = document.getElementById('input-year');
@@ -3701,9 +3733,11 @@ let editingAlbumEpId = null;
         // ==========================================
         function openSyncModal() {
             const payload = {
-                v: 3,
+                v: 4,
                 settings: state.settings,
                 records: state.records,
+                albumsEp: state.albumsEp || [],
+                artistPhotos: state.artistPhotos || {},
                 curatedLists: state.curatedLists
             };
             const jsonStr = JSON.stringify(payload);
@@ -3755,6 +3789,12 @@ let editingAlbumEpId = null;
 
                 if (mode === 'replace') {
                     state.records = normalizedIncoming;
+                    if (Array.isArray(parsed.albumsEp)) {
+                        state.albumsEp = parsed.albumsEp.map(normalizeRecordRatings);
+                    }
+                    if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
+                        state.artistPhotos = parsed.artistPhotos;
+                    }
                     if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
                     if (parsed.curatedLists) {
                         state.curatedLists = {
