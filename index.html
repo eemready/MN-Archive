@@ -1196,7 +1196,9 @@
     ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
     : [];
                     }
-
+state.albumsEp = remoteData.albumsEp
+    ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
+    : [];
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
@@ -1363,11 +1365,14 @@
             });
 
             const archiveMain = document.getElementById('archive-main-section');
-            const artistsMain = document.getElementById('artists-main-section');
-            const curatedMain = document.getElementById('curated-main-section');
-            archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
-            if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
-            curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists');
+const artistsMain = document.getElementById('artists-main-section');
+const albumsEpMain = document.getElementById('albums-ep-main-section');
+const curatedMain = document.getElementById('curated-main-section');
+
+archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
+if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
+if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
+curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists' || state.activeTab === 'albums_ep');
         }
 
         // ==========================================
@@ -3482,7 +3487,8 @@ let editingAlbumEpId = null;
         async function handleFormSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
-            const mode = (!editId && document.getElementById('input-mode')?.value === 'album') ? 'album' : 'single';
+            const rawMode = document.getElementById('input-mode')?.value || 'single';
+			const mode = (!editId && (rawMode === 'album' || rawMode === 'album_ep')) ? rawMode : 'single';
             const titleOrAlbum = document.getElementById('input-title').value.trim();
             const artist = document.getElementById('input-artist').value.trim();
             const yearInput = document.getElementById('input-year');
