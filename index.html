@@ -885,12 +885,9 @@
             return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
         }
 
-        function fetchDeezerPreviewOnly(title, artist) {
+        function queryDeezerOnce(query) {
             return new Promise((resolve) => {
-                const { cleanTitle, cleanArtist } = normalizeMusicQuery(title, artist);
-                const query = `${cleanArtist} ${cleanTitle}`.trim();
                 if (!query) return resolve(null);
-
                 const cbName = 'bg_dz_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
                 const script = document.createElement('script');
                 const timer = setTimeout(() => {
@@ -910,13 +907,37 @@
                     resolve(item ? item.preview : null);
                 };
 
-                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=5&output=jsonp&callback=${cbName}`;
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=8&output=jsonp&callback=${cbName}`;
                 script.onerror = () => {
                     cleanup();
                     resolve(null);
                 };
                 document.body.appendChild(script);
             });
+        }
+
+        async function fetchDeezerPreviewOnly(title, artist) {
+            const {
+                cleanTitle,
+                cleanArtist,
+                noApostropheTitle,
+                spacedApostropheTitle,
+                noApostropheArtist
+            } = normalizeMusicQuery(title, artist);
+
+            const candidates = [
+                `${cleanArtist} ${cleanTitle}`.trim(),
+                `${noApostropheArtist} ${noApostropheTitle}`.trim(),
+                `${noApostropheArtist} ${spacedApostropheTitle}`.trim(),
+                noApostropheTitle
+            ];
+
+            const uniqueQueries = [...new Set(candidates.filter(Boolean))];
+            for (const q of uniqueQueries) {
+                const preview = await queryDeezerOnce(q);
+                if (preview) return preview;
+            }
+            return null;
         }
 
         function updatePlayerButtonUI(isPlaying) {
@@ -2069,14 +2090,32 @@
             return (yr >= 1920 && yr <= maxYear) ? yr : null;
         }
 
+        function stripApostrophesAndPunctuation(str, keepApostropheAsSpace = false) {
+            const apostropheRegex = /['’‘`´ʼ]/g;
+            let s = String(str || '').replace(apostropheRegex, keepApostropheAsSpace ? ' ' : '');
+            s = s.replace(/[.,!?;:()\[\]{}"“”/\\|+*~^]/g, ' ').replace(/\s+/g, ' ').trim();
+            return s;
+        }
+
         function normalizeMusicQuery(title, artist) {
             const cleanTitle = (title || '')
                 .replace(/\(albüm\)|\(album\)|\(single\)|\(ep\)|\(feat\..*?\)|\(ft\..*?\)/gi, '')
+                .replace(/\s+/g, ' ')
                 .trim();
             const cleanArtist = (artist || '')
                 .split(/&|,|feat\.|ft\./i)[0]
+                .replace(/\s+/g, ' ')
                 .trim();
-            return { cleanTitle, cleanArtist };
+            const noApostropheTitle = stripApostrophesAndPunctuation(cleanTitle, false);
+            const spacedApostropheTitle = stripApostrophesAndPunctuation(cleanTitle, true);
+            const noApostropheArtist = stripApostrophesAndPunctuation(cleanArtist, false);
+            return {
+                cleanTitle,
+                cleanArtist,
+                noApostropheTitle,
+                spacedApostropheTitle,
+                noApostropheArtist
+            };
         }
 
         async function verifyCoverArtArchiveUrl(type, mbid) {
