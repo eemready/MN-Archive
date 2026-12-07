@@ -149,6 +149,13 @@
                     <span class="flex items-center gap-2 truncate"><i data-lucide="radio" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span id="tab-label-u2-recent15" class="truncate">Ruans Rotasyon (15)</span></span>
                     <span id="tab-badge-u2_recent15" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 text-cyan-300">0/15</span>
                 </button>
+
+                <div class="hidden lg:block pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-amber-400/80" id="sidebar-other-heading">Diğer Listeler</div>
+
+                <button type="button" data-tab="unreleased_demo" onclick="setMainTab('unreleased_demo')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="file-audio" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Unreleased Demo</span></span>
+                    <span id="tab-badge-unreleased_demo" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
+                </button>
             </nav>
 
             <!-- Özet İstatistik Kartı -->
@@ -277,6 +284,9 @@
 
             <!-- SEKME 4: KİŞİSEL LİSTELER (TOP 100 / ROTASYON 15) -->
             <section id="curated-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 5: UNRELEASED DEMO -->
+            <section id="unreleased-demo-main-section" class="hidden space-y-4"></section>
         </main>
     </div>
 
@@ -505,7 +515,7 @@
             </div>
 
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Ruans Top 100** ve **Rotasyon (15)** listelerinin tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
+                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Ruans Top 100**, **Rotasyon (15)** ve **Unreleased Demo** kayıtlarının tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
             </p>
 
             <div class="space-y-2">
@@ -668,6 +678,58 @@
         let currentBgRecordId = null;
         let lastKnownLatestId = null;
         let bgAutoPlayArmed = false;
+
+        // ==========================================
+        // UNRELEASED DEMO — INDEXEDDB MP3 DEPOSU
+        // ==========================================
+        const DEMO_DB_NAME = 'MNArchiveDemoAudioDB';
+        const DEMO_STORE_NAME = 'demos';
+        const demoAudioUrls = new Map();
+
+        function openDemoAudioDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB desteklenmiyor'));
+                const request = indexedDB.open(DEMO_DB_NAME, 1);
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains(DEMO_STORE_NAME)) {
+                        database.createObjectStore(DEMO_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveDemoAudioBlob(id, blob) {
+            const database = await openDemoAudioDB();
+            return new Promise((resolve, reject) => {
+                const tx = database.transaction(DEMO_STORE_NAME, 'readwrite');
+                tx.objectStore(DEMO_STORE_NAME).put({ id, blob });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getDemoAudioBlob(id) {
+            const database = await openDemoAudioDB();
+            return new Promise((resolve, reject) => {
+                const tx = database.transaction(DEMO_STORE_NAME, 'readonly');
+                const req = tx.objectStore(DEMO_STORE_NAME).get(id);
+                req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteDemoAudioBlob(id) {
+            const database = await openDemoAudioDB();
+            return new Promise((resolve, reject) => {
+                const tx = database.transaction(DEMO_STORE_NAME, 'readwrite');
+                tx.objectStore(DEMO_STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
 
         function armBgAutoPlayOnFirstGesture() {
             if (bgAutoPlayArmed) return;
@@ -957,6 +1019,7 @@
             activeTab: 'archive',
             records: [],
             albumsEp: [],
+            unreleasedDemos: [],
             artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
@@ -1027,6 +1090,12 @@
             return clean;
         }
 
+        function sanitizeDemosList(rawDemos) {
+            if (!rawDemos) return [];
+            const arr = Array.isArray(rawDemos) ? rawDemos : Object.values(rawDemos);
+            return arr.filter(Boolean).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+        }
+
         function initFirebaseSync() {
             const cleanUrl = (FIREBASE_DB_URL || '').trim().replace(/\/$/, '');
             if (!cleanUrl || cleanUrl === 'BURAYA_FIREBASE_REALTIME_DB_URL_YAZ' || !cleanUrl.startsWith('http')) {
@@ -1072,6 +1141,7 @@
                         ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
                         : [];
 
+                    state.unreleasedDemos = sanitizeDemosList(remoteData.unreleasedDemos);
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
@@ -1082,6 +1152,7 @@
                     localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                         records: state.records,
                         albumsEp: state.albumsEp || [],
+                        unreleasedDemos: state.unreleasedDemos || [],
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
                         settings: state.settings
@@ -1110,6 +1181,7 @@
             const payload = JSON.parse(JSON.stringify({
                 records: state.records,
                 albumsEp: state.albumsEp || [],
+                unreleasedDemos: state.unreleasedDemos || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
@@ -1140,6 +1212,7 @@
                     const parsed = JSON.parse(savedData);
                     state.records = (parsed.records || []).map(normalizeRecordRatings);
                     state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
+                    state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
 
                     if (parsed.curatedLists) {
                         state.curatedLists = {
@@ -1171,6 +1244,7 @@
             localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                 records: state.records,
                 albumsEp: state.albumsEp || [],
+                unreleasedDemos: state.unreleasedDemos || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings
@@ -1221,6 +1295,8 @@
             document.getElementById('tab-badge-u2_recent15').innerText = `${state.curatedLists.u2_recent15.length}/15`;
             const albumsEpBadge = document.getElementById('tab-badge-albums_ep');
             if (albumsEpBadge) albumsEpBadge.innerText = (state.albumsEp || []).length;
+            const demosBadge = document.getElementById('tab-badge-unreleased_demo');
+            if (demosBadge) demosBadge.innerText = (state.unreleasedDemos || []).length;
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
@@ -1230,7 +1306,7 @@
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
-                } else if (t === 'albums_ep') {
+                } else if (t === 'albums_ep' || t === 'unreleased_demo') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
@@ -1249,10 +1325,227 @@
             const artistsMain = document.getElementById('artists-main-section');
             const albumsEpMain = document.getElementById('albums-ep-main-section');
             const curatedMain = document.getElementById('curated-main-section');
+            const demoMain = document.getElementById('unreleased-demo-main-section');
+
             archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
             if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
-            curatedMain.classList.toggle('hidden', state.activeTab === 'archive' || state.activeTab === 'artists' || state.activeTab === 'albums_ep');
+            if (demoMain) demoMain.classList.toggle('hidden', state.activeTab !== 'unreleased_demo');
+            curatedMain.classList.toggle(
+                'hidden',
+                state.activeTab === 'archive' ||
+                state.activeTab === 'artists' ||
+                state.activeTab === 'albums_ep' ||
+                state.activeTab === 'unreleased_demo'
+            );
+        }
+
+        // ==========================================
+        // UNRELEASED DEMO — EKRAN, KAYIT VE OYNATMA
+        // ==========================================
+        async function handleUnreleasedDemoSubmit(event) {
+            event.preventDefault();
+            const titleInput = document.getElementById('demo-input-title');
+            const artistInput = document.getElementById('demo-input-artist');
+            const noteInput = document.getElementById('demo-input-note');
+            const fileInput = document.getElementById('demo-input-mp3');
+            const submitBtn = document.getElementById('demo-submit-btn');
+
+            const title = (titleInput?.value || '').trim();
+            const artist = (artistInput?.value || '').trim() || 'emready';
+            const note = (noteInput?.value || '').trim();
+            const file = fileInput?.files?.[0];
+
+            if (!title || !file) {
+                showToast('Şarkı adı ve MP3 dosyası seçmelisin kanki.', 'error');
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Yükleniyor...';
+            }
+
+            try {
+                const id = 'demo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                await saveDemoAudioBlob(id, file);
+
+                const objUrl = URL.createObjectURL(file);
+                demoAudioUrls.set(id, objUrl);
+
+                const newDemo = {
+                    id,
+                    title,
+                    artist,
+                    note,
+                    fileName: file.name,
+                    createdAt: Date.now()
+                };
+
+                if (!Array.isArray(state.unreleasedDemos)) state.unreleasedDemos = [];
+                state.unreleasedDemos.unshift(newDemo);
+                saveToStorage();
+
+                event.target.reset();
+                if (artistInput) artistInput.value = 'emready';
+                await renderUnreleasedDemoView();
+                showToast(`"${title}" Unreleased Demo listesine eklendi!`, 'success');
+            } catch (err) {
+                console.error('Demo kayıt hatası:', err);
+                showToast('MP3 kaydedilirken bir hata oluştu.', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i> <span>Demoyu Arşive Ekle</span>`;
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        async function deleteUnreleasedDemo(id) {
+            const existingUrl = demoAudioUrls.get(id);
+            if (existingUrl) {
+                URL.revokeObjectURL(existingUrl);
+                demoAudioUrls.delete(id);
+            }
+            try {
+                await deleteDemoAudioBlob(id);
+            } catch (e) {}
+
+            state.unreleasedDemos = (state.unreleasedDemos || []).filter(d => d.id !== id);
+            saveToStorage();
+            await renderUnreleasedDemoView();
+            showToast('Demo kaydı silindi.', 'info');
+        }
+
+        function onDemoAudioPlay() {
+            const bgAudio = document.getElementById('bg-audio-element');
+            if (bgAudio && !bgAudio.paused) {
+                bgAudio.pause();
+                const hintEl = document.getElementById('player-status-hint');
+                if (hintEl) hintEl.innerText = 'Demo çalıyor (Duraklatıldı)';
+                updatePlayerButtonUI(false);
+            }
+        }
+
+        async function renderUnreleasedDemoView() {
+            const container = document.getElementById('unreleased-demo-main-section');
+            if (!container) return;
+
+            const demos = sanitizeDemosList(state.unreleasedDemos);
+            state.unreleasedDemos = demos;
+
+            const cardsHTML = await Promise.all(demos.map(async (d) => {
+                let audioUrl = demoAudioUrls.get(d.id);
+                if (!audioUrl) {
+                    try {
+                        const blob = await getDemoAudioBlob(d.id);
+                        if (blob) {
+                            audioUrl = URL.createObjectURL(blob);
+                            demoAudioUrls.set(d.id, audioUrl);
+                        }
+                    } catch (e) {}
+                }
+
+                const dateLabel = d.createdAt
+                    ? new Date(Number(d.createdAt)).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : '';
+
+                return `
+                    <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 hover:border-amber-500/35 transition-all flex flex-col gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 via-zinc-900 to-purple-950/50 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-400">
+                                    <i data-lucide="file-audio" class="w-6 h-6"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHTML(d.title)}</h3>
+                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">DEMO</span>
+                                        ${dateLabel ? `<span class="text-[11px] font-mono text-zinc-500">${escapeHTML(dateLabel)}</span>` : ''}
+                                    </div>
+                                    <p class="text-xs text-cyan-300/90 font-medium truncate mt-0.5">${escapeHTML(d.artist || 'emready')}</p>
+                                    ${d.note ? `<p class="text-xs text-zinc-400 mt-1 italic">"${escapeHTML(d.note)}"</p>` : ''}
+                                    ${d.fileName ? `<p class="text-[11px] font-mono text-zinc-500 truncate mt-0.5">${escapeHTML(d.fileName)}</p>` : ''}
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="deleteUnreleasedDemo('${escapeHTML(d.id)}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors shrink-0" title="Demoyu Sil">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-zinc-800/70">
+                            ${audioUrl
+                                ? `<audio controls preload="metadata" onplay="onDemoAudioPlay()" src="${audioUrl}" class="w-full h-9 rounded-lg"></audio>`
+                                : `<div class="text-xs text-zinc-500 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2">MP3 dosyası bu tarayıcıda bulunamadı (kaydın eklendiği cihazda tarayıcı belleğinde saklanır).</div>`
+                            }
+                        </div>
+                    </article>
+                `;
+            }));
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">${demos.length} Demo</span>
+                            <span class="text-xs text-zinc-500 font-mono">Diğer Listeler</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                            <i data-lucide="file-audio" class="w-6 h-6 text-amber-400"></i>
+                            <span>Unreleased Demo</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">Yayınlanmamış kayıtlarını, beat taslaklarını ve demolarını MP3 olarak yükleyip dinle.</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleUnreleasedDemoSubmit(event)" class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Demo Ekle
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Şarkı Adı *</label>
+                            <input id="demo-input-title" type="text" required placeholder="Örn: Gece Yarısı Taslak" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Sanatçı Adı *</label>
+                            <input id="demo-input-artist" type="text" required value="emready" placeholder="Örn: emready" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Not / Versiyon (Opsiyonel)</label>
+                            <input id="demo-input-note" type="text" placeholder="Örn: v2 beat, nakarat taslağı..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">MP3 Dosyası *</label>
+                            <input id="demo-input-mp3" type="file" accept=".mp3,audio/mpeg,audio/mp3" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-200 hover:file:bg-amber-500/30 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button id="demo-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white shadow-lg transition-all flex items-center gap-1.5">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            <span>Demoyu Arşive Ekle</span>
+                        </button>
+                    </div>
+                </form>
+
+                ${demos.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-2 border border-zinc-800/80">
+                        <h3 class="text-base font-semibold text-zinc-200">Henüz Unreleased Demo eklenmemiş</h3>
+                        <p class="text-xs text-zinc-400">Yukarıdaki formdan MP3 seçip ilk demoyu ekleyebilirsin.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${cardsHTML.join('')}
+                    </div>
+                `}
+            `;
         }
 
         let currentOpenedArtistName = '';
@@ -1264,7 +1557,7 @@
         function splitArtists(artistStr) {
             if (!artistStr) return [];
             const rawParts = String(artistStr)
-                .split(/\s*(?:&|,|\+|\/|feat\.?|ft\.?|x|vs\.?)\s*/i)
+                .split(/\s*(?:&|,|\+|\/| feat\.? | ft\.? | x | vs\.? )\s*/i)
                 .map(s => s.replace(/^[(\[\s]+|[)\]\s]+$/g, '').trim())
                 .filter(Boolean);
 
@@ -1292,7 +1585,7 @@
 
             return parts.map((name, idx) => {
                 const sep = idx < parts.length - 1 ? `<span class="text-zinc-600 mx-1">&amp;</span>` : '';
-                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
+                return `<button type="button" onclick="event.stopPropagation(); openArtistPage('${escapeHTML(name).replace(/'/g, "\\'")}')" class="${extraClass} hover:text-cyan-300 hover:underline underline-offset-2 transition-colors font-medium cursor-pointer" title="${escapeHTML(name)} sanatçı sayfasını aç">${escapeHTML(name)}</button>${sep}`;
             }).join('');
         }
 
@@ -1531,7 +1824,7 @@
 
         function extractValidYear(dateStr) {
             if (!dateStr) return null;
-            const match = String(dateStr).match(/(19[2-9]\d|20[0-2]\d)/);
+            const match = String(dateStr).match(/\b(19[2-9]\d|20[0-2]\d)\b/);
             if (!match) return null;
             const yr = Number(match[1]);
             const maxYear = new Date().getFullYear() + 1;
@@ -1679,7 +1972,7 @@
                     }
                 };
 
-                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=${maxResults}&output=jsonp&callback=${cbName}`;
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=${maxResults}&output=jsonp&callback=${callbackName}`;
                 script.onerror = () => {
                     cleanup();
                     resolve({ covers: [], year: null });
@@ -2539,7 +2832,7 @@
             container.innerHTML = `<span class="text-xs text-zinc-500 mr-1 font-medium">Mod:</span>` + vibes.map(v => {
                 const isActive = state.filters.vibe === v;
                 const label = v === 'all' ? 'Tümü' : v;
-                return `<button type="button" onclick="setVibeFilter('${String(v).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-xs transition-all ${isActive ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">${escapeHTML(label)}</button>`;
+                return `<button type="button" onclick="setVibeFilter('${String(v).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs transition-all ${isActive ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">${escapeHTML(label)}</button>`;
             }).join('');
         }
 
@@ -2584,6 +2877,11 @@
             if (state.activeTab === 'albums_ep') {
                 renderAlbumsEpView();
                 lucide.createIcons();
+                return;
+            }
+
+            if (state.activeTab === 'unreleased_demo') {
+                renderUnreleasedDemoView().then(() => lucide.createIcons());
                 return;
             }
 
@@ -3023,6 +3321,11 @@
         function openAddModal() {
             if (state.activeTab === 'albums_ep') {
                 openAlbumEpModal();
+                return;
+            }
+            if (state.activeTab === 'unreleased_demo') {
+                setMainTab('unreleased_demo');
+                document.getElementById('demo-input-title')?.focus();
                 return;
             }
             if (state.activeTab !== 'archive') {
@@ -3558,10 +3861,11 @@
 
         function openSyncModal() {
             const payload = {
-                v: 4,
+                v: 5,
                 settings: state.settings,
                 records: state.records,
                 albumsEp: state.albumsEp || [],
+                unreleasedDemos: state.unreleasedDemos || [],
                 artistPhotos: state.artistPhotos || {},
                 curatedLists: state.curatedLists
             };
@@ -3617,6 +3921,9 @@
                     if (Array.isArray(parsed.albumsEp)) {
                         state.albumsEp = parsed.albumsEp.map(normalizeRecordRatings);
                     }
+                    if (parsed.unreleasedDemos) {
+                        state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
+                    }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
                         state.artistPhotos = parsed.artistPhotos;
                     }
@@ -3658,6 +3965,14 @@
                                  normalizeCompareString(ex.artist) === normalizeCompareString(incAlb.artist))
                             );
                             if (!exists) state.albumsEp.unshift(incAlb);
+                        });
+                    }
+
+                    if (parsed.unreleasedDemos) {
+                        if (!Array.isArray(state.unreleasedDemos)) state.unreleasedDemos = [];
+                        sanitizeDemosList(parsed.unreleasedDemos).forEach(incDemo => {
+                            const exists = state.unreleasedDemos.some(ex => ex.id === incDemo.id);
+                            if (!exists) state.unreleasedDemos.unshift(incDemo);
                         });
                     }
 
@@ -3795,7 +4110,7 @@
                             const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
                             const imgSrc = customPhoto || a.cover || '';
                             return `
-                                <button type="button" onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-4 text-left border border-zinc-800/90 hover:border-cyan-500/40 transition-all flex flex-col items-center text-center gap-2.5 group cursor-pointer">
+                                <button type="button" onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-4 text-left border border-zinc-800/90 hover:border-cyan-500/40 transition-all flex flex-col items-center text-center gap-2.5 group cursor-pointer">
                                     <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
                                         ${imgSrc
                                             ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
