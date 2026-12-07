@@ -1192,6 +1192,9 @@
                         state.records = rawRecords.map(normalizeRecordRatings);
                     } else {
                         state.records = [];
+						state.albumsEp = remoteData.albumsEp
+    ? (Array.isArray(remoteData.albumsEp) ? remoteData.albumsEp.filter(Boolean) : Object.values(remoteData.albumsEp).filter(Boolean)).map(normalizeRecordRatings)
+    : [];
                     }
 
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
@@ -1230,6 +1233,7 @@
             if (!dbRef || !isFirebaseReady || isApplyingRemoteUpdate) return;
             const payload = JSON.parse(JSON.stringify({
                 records: state.records,
+				albumsEp: state.albumsEp || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
@@ -1259,6 +1263,7 @@
                 try {
                     const parsed = JSON.parse(savedData);
                     state.records = (parsed.records || []).map(normalizeRecordRatings);
+					state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
                     if (parsed.curatedLists) {
                         state.curatedLists = {
                             u1_top100: Array.isArray(parsed.curatedLists.u1_top100) ? parsed.curatedLists.u1_top100 : [],
@@ -1288,6 +1293,7 @@
         function saveToStorage() {
             localStorage.setItem('bizim_arsiv_data_v1', JSON.stringify({
                 records: state.records,
+				albumsEp: state.albumsEp || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings
