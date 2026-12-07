@@ -3182,8 +3182,7 @@
                 document.getElementById('input-vibe').value = item.vibe || 'Gece';
                 document.getElementById('input-recommender').value = item.recommender || 'user1';
                 document.getElementById('input-note').value = item.note || '';
-                document.getElementById('input-album-ep-tracks').value = Array.isArray(item.tracks) ? item.tracks.join('
-') : '';
+                document.getElementById('input-album-ep-tracks').value = Array.isArray(item.tracks) ? item.tracks.join('\n') : '';
                 updateAlbumEpTrackCount();
                 document.getElementById('input-rating1').value = item.rating1 || 0;
                 document.getElementById('input-rating2').value = item.rating2 || 0;
