@@ -916,6 +916,37 @@
             });
         }
 
+        function queryItunesOnce(query) {
+            return new Promise((resolve) => {
+                if (!query) return resolve(null);
+                const cbName = 'bg_it_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    resolve(null);
+                }, 4500);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(res) {
+                    cleanup();
+                    const item = res && Array.isArray(res.results) ? res.results.find(r => r.previewUrl) : null;
+                    resolve(item ? item.previewUrl : null);
+                };
+
+                script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=8&callback=${cbName}`;
+                script.onerror = () => {
+                    cleanup();
+                    resolve(null);
+                };
+                document.body.appendChild(script);
+            });
+        }
+
         async function fetchDeezerPreviewOnly(title, artist) {
             const {
                 cleanTitle,
@@ -934,9 +965,15 @@
 
             const uniqueQueries = [...new Set(candidates.filter(Boolean))];
             for (const q of uniqueQueries) {
-                const preview = await queryDeezerOnce(q);
-                if (preview) return preview;
+                const dzPreview = await queryDeezerOnce(q);
+                if (dzPreview) return dzPreview;
             }
+
+            for (const q of uniqueQueries) {
+                const itPreview = await queryItunesOnce(q);
+                if (itPreview) return itPreview;
+            }
+
             return null;
         }
 
