@@ -2969,9 +2969,7 @@
         function parseAlbumTrackLines(rawText) {
             if (!rawText) return [];
             return rawText
-                .split(/
-?
-/)
+                .split(/\r?\n/)
                 .map(line => line.trim().replace(/^\d+\s*[.)\-:]\s*/, '').trim())
                 .filter(Boolean);
         }
