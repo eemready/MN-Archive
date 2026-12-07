@@ -1546,6 +1546,39 @@
             }
         }
 
+        let editingDemoNoteId = null;
+
+        function startEditDemoNote(id) {
+            editingDemoNoteId = id;
+            renderUnreleasedDemoView().then(() => {
+                lucide.createIcons();
+                const el = document.getElementById('demo-note-editor-' + id);
+                if (el) {
+                    el.focus();
+                    const len = el.value.length;
+                    el.setSelectionRange(len, len);
+                }
+            });
+        }
+
+        function cancelDemoNoteEdit() {
+            editingDemoNoteId = null;
+            renderUnreleasedDemoView().then(() => lucide.createIcons());
+        }
+
+        function saveDemoNote(id) {
+            const el = document.getElementById('demo-note-editor-' + id);
+            const nextNote = el ? el.value.trim() : '';
+            const target = (state.unreleasedDemos || []).find(d => d.id === id);
+            if (!target) return;
+
+            target.note = nextNote;
+            editingDemoNoteId = null;
+            saveToStorage();
+            renderUnreleasedDemoView().then(() => lucide.createIcons());
+            showToast('Demo notu güncellendi!', 'success');
+        }
+
         async function renderUnreleasedDemoView() {
             const container = document.getElementById('unreleased-demo-main-section');
             if (!container) return;
@@ -1579,33 +1612,44 @@
                     }
                 }
 
-                const dateLabel = d.createdAt
-                    ? new Date(Number(d.createdAt)).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })
-                    : '';
+                const isEditingNote = editingDemoNoteId === d.id;
 
                 return `
-                    <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 hover:border-amber-500/35 transition-all flex flex-col gap-3">
+                    <article id="demo-card-${escapeHTML(d.id)}" class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 hover:border-amber-500/35 transition-all flex flex-col gap-3">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
                                 <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 via-zinc-900 to-purple-950/50 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-400">
                                     <i data-lucide="file-audio" class="w-6 h-6"></i>
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHTML(d.title)}</h3>
                                         <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">DEMO</span>
                                         ${audioUrl ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">BULUT AKTİF</span>` : ''}
-                                        ${dateLabel ? `<span class="text-[11px] font-mono text-zinc-500">${escapeHTML(dateLabel)}</span>` : ''}
                                     </div>
                                     <p class="text-xs text-cyan-300/90 font-medium truncate mt-0.5">${escapeHTML(d.artist || 'emready')}</p>
-                                    ${d.note ? `<p class="text-xs text-zinc-400 mt-1 italic">"${escapeHTML(d.note)}"</p>` : ''}
-                                    ${d.fileName ? `<p class="text-[11px] font-mono text-zinc-500 truncate mt-0.5">${escapeHTML(d.fileName)}</p>` : ''}
+                                    ${isEditingNote ? `
+                                        <div class="mt-2 space-y-2">
+                                            <textarea id="demo-note-editor-${escapeHTML(d.id)}" rows="2" placeholder="Şarkı için not veya versiyon yaz..." class="w-full bg-zinc-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">${escapeHTML(d.note || '')}</textarea>
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" onclick="saveDemoNote('${escapeHTML(d.id)}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition-colors">Kaydet</button>
+                                                <button type="button" onclick="cancelDemoNoteEdit()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors">İptal</button>
+                                            </div>
+                                        </div>
+                                    ` : `
+                                        <p class="text-xs mt-1 ${d.note ? 'text-zinc-300 italic' : 'text-zinc-500 italic'}">${d.note ? `"${escapeHTML(d.note)}"` : 'Not eklenmemiş'}</p>
+                                    `}
                                 </div>
                             </div>
 
-                            <button type="button" onclick="deleteUnreleasedDemo('${escapeHTML(d.id)}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors shrink-0" title="Demoyu Sil">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="startEditDemoNote('${escapeHTML(d.id)}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-zinc-800 transition-colors" title="Notu Düzenle">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteUnreleasedDemo('${escapeHTML(d.id)}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="Demoyu Sil">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="pt-2 border-t border-zinc-800/70">
