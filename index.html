@@ -2581,14 +2581,17 @@
             const trackKey = getTrackPlayKey(record.title, record.artist);
             const isPlayingThis = !!(bgAudioEl && bgAudioEl.src && !bgAudioEl.paused && activeCoverTrackKey === trackKey);
 
-            const encTitle = encodeURIComponent(record.title || '');
-            const encArtist = encodeURIComponent(record.artist || '');
-            const encCover = encodeURIComponent(record.cover || '');
+            const encTitle = encodeURIComponent(record.title || '').replace(/'/g, '%27');
+            const encArtist = encodeURIComponent(record.artist || '').replace(/'/g, '%27');
+            const encCover = encodeURIComponent(record.cover || '').replace(/'/g, '%27');
 
             const playBtnHTML = `
                 <button type="button"
                     data-track-key="${escapeHTML(trackKey)}"
-                    onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '${encCover}')"
+                    data-enc-title="${encTitle}"
+                    data-enc-artist="${encArtist}"
+                    data-enc-cover="${encCover}"
+                    onclick="playTrackFromCover(event, this.dataset.encTitle, this.dataset.encArtist, this.dataset.encCover)"
                     class="cover-play-btn absolute inset-0 m-auto w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-lg transition-all duration-200 cursor-pointer hover:scale-110 ${isPlayingThis ? 'bg-cyan-500/90 text-zinc-950 opacity-100' : 'bg-black/65 text-white opacity-0 group-hover/cover:opacity-100'}"
                     title="${isPlayingThis ? 'Duraklat' : 'Önizleme Çal'}">
                     <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
