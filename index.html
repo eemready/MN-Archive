@@ -338,6 +338,11 @@
                     <span class="flex items-center gap-2 truncate"><i data-lucide="split" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Sample</span></span>
                     <span id="tab-badge-samples" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
                 </button>
+
+                <button type="button" data-tab="goat" onclick="setMainTab('goat')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">G.O.A.T</span></span>
+                    <span id="tab-badge-goat" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
+                </button>
             </nav>
 
             <!-- RELEASE NIGHT GERİ SAYIM SAYACI -->
@@ -505,6 +510,9 @@
 
             <!-- SEKME 7: SAMPLE -->
             <section id="samples-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 8: G.O.A.T -->
+            <section id="goat-main-section" class="hidden space-y-4"></section>
         </main>
     </div>
 
@@ -1513,6 +1521,16 @@
                 getTitle: () => `${state.settings.user2Name} — Şu Sıralar Dinlediği 15 Şarkı`,
                 subtitle: 'Bu aralar kulaklıktan düşmeyen, en sık döndürülen 15 parçalık aktif rotasyon.',
                 icon: 'radio'
+            },
+            goat: {
+                key: 'goat',
+                userKey: 'user1',
+                max: Infinity,
+                theme: 'amber',
+                isAlphabetical: true,
+                getTitle: () => 'G.O.A.T',
+                subtitle: 'Sayı sınırı olmayan, sanatçı adına göre alfabetik sıralı efsaneler listesi.',
+                icon: 'crown'
             }
         };
 
@@ -1586,7 +1604,8 @@
                 u1_top100: [],
                 u1_recent15: [],
                 u2_top100: [],
-                u2_recent15: []
+                u2_recent15: [],
+                goat: []
             },
             settings: {
                 title: 'MN Archive',
@@ -1639,7 +1658,7 @@
         }
 
         function sanitizeCuratedLists(rawLists) {
-            const clean = { u1_top100: [], u1_recent15: [], u2_top100: [], u2_recent15: [] };
+            const clean = { u1_top100: [], u1_recent15: [], u2_top100: [], u2_recent15: [], goat: [] };
             if (!rawLists) return clean;
             Object.keys(clean).forEach(k => {
                 const val = rawLists[k];
@@ -1789,7 +1808,8 @@
                             u1_top100: Array.isArray(parsed.curatedLists.u1_top100) ? parsed.curatedLists.u1_top100 : [],
                             u1_recent15: Array.isArray(parsed.curatedLists.u1_recent15) ? parsed.curatedLists.u1_recent15 : [],
                             u2_top100: Array.isArray(parsed.curatedLists.u2_top100) ? parsed.curatedLists.u2_top100 : [],
-                            u2_recent15: Array.isArray(parsed.curatedLists.u2_recent15) ? parsed.curatedLists.u2_recent15 : []
+                            u2_recent15: Array.isArray(parsed.curatedLists.u2_recent15) ? parsed.curatedLists.u2_recent15 : [],
+                            goat: Array.isArray(parsed.curatedLists.goat) ? parsed.curatedLists.goat : []
                         };
                     }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
@@ -1871,6 +1891,8 @@
             if (demosBadge) demosBadge.innerText = (state.unreleasedDemos || []).length;
             const samplesBadge = document.getElementById('tab-badge-samples');
             if (samplesBadge) samplesBadge.innerText = (state.sampleEntries || []).length;
+            const goatBadge = document.getElementById('tab-badge-goat');
+            if (goatBadge) goatBadge.innerText = (state.curatedLists.goat || []).length;
 
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
@@ -1881,7 +1903,7 @@
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
-                } else if (t === 'albums_ep' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples') {
+                } else if (t === 'albums_ep' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
@@ -1903,6 +1925,7 @@
             const demoMain = document.getElementById('unreleased-demo-main-section');
             const chronoMain = document.getElementById('chronology-main-section');
             const samplesMain = document.getElementById('samples-main-section');
+            const goatMain = document.getElementById('goat-main-section');
 
             archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
@@ -1910,6 +1933,7 @@
             if (demoMain) demoMain.classList.toggle('hidden', state.activeTab !== 'unreleased_demo');
             if (chronoMain) chronoMain.classList.toggle('hidden', state.activeTab !== 'chronology');
             if (samplesMain) samplesMain.classList.toggle('hidden', state.activeTab !== 'samples');
+            if (goatMain) goatMain.classList.toggle('hidden', state.activeTab !== 'goat');
             curatedMain.classList.toggle(
                 'hidden',
                 state.activeTab === 'archive' ||
@@ -1917,7 +1941,8 @@
                 state.activeTab === 'albums_ep' ||
                 state.activeTab === 'unreleased_demo' ||
                 state.activeTab === 'chronology' ||
-                state.activeTab === 'samples'
+                state.activeTab === 'samples' ||
+                state.activeTab === 'goat'
             );
         }
 
@@ -3041,7 +3066,7 @@
                 return;
             }
 
-            if (list.length >= cfg.max) {
+            if (Number.isFinite(cfg.max) && list.length >= cfg.max) {
                 showToast(`${cfg.getTitle()} dolu (${cfg.max}/${cfg.max})! Önce listeden bir şarkı çıkar kanki.`, 'error');
                 return;
             }
@@ -3113,7 +3138,8 @@
                 { key: 'u1_top100', short: `${state.settings.user1Name} Top100`, theme: 'purple' },
                 { key: 'u1_recent15', short: `${state.settings.user1Name} 15`, theme: 'purple' },
                 { key: 'u2_top100', short: `${state.settings.user2Name} Top100`, theme: 'cyan' },
-                { key: 'u2_recent15', short: `${state.settings.user2Name} 15`, theme: 'cyan' }
+                { key: 'u2_recent15', short: `${state.settings.user2Name} 15`, theme: 'cyan' },
+                { key: 'goat', short: 'G.O.A.T', theme: 'amber' }
             ];
 
             return `
@@ -3123,12 +3149,14 @@
                         const active = idx !== -1;
                         const activeStyle = b.theme === 'purple'
                             ? 'bg-purple-500/20 text-purple-200 border-purple-500/40 font-semibold'
-                            : 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40 font-semibold';
+                            : (b.theme === 'amber'
+                                ? 'bg-amber-500/20 text-amber-200 border-amber-500/40 font-semibold'
+                                : 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40 font-semibold');
                         const inactiveStyle = 'bg-zinc-950/70 text-zinc-500 border-zinc-800/80 hover:text-zinc-300 hover:border-zinc-700';
 
                         return `
                             <button type="button" onclick="event.stopPropagation(); toggleArchiveRecordInCuratedList('${record.id}', '${b.key}')" class="text-[10px] px-2 py-0.5 rounded-md border transition-colors ${active ? activeStyle : inactiveStyle}" title="${escapeHTML(LIST_CONFIGS[b.key].getTitle())} listesine ekle/çıkar">
-                                ${active ? `#${idx + 1} ` : '+ '}${escapeHTML(b.short)}
+                                ${active ? (b.key === 'goat' ? '✓ ' : `#${idx + 1} `) : '+ '}${escapeHTML(b.short)}
                             </button>
                         `;
                     }).join('')}
@@ -3384,7 +3412,7 @@
             if (!cfg) return;
 
             document.getElementById('curated-modal-title').innerHTML = `
-                <i data-lucide="list-plus" class="w-5 h-5 ${cfg.theme === 'purple' ? 'text-purple-400' : 'text-cyan-400'}"></i>
+                <i data-lucide="list-plus" class="w-5 h-5 ${cfg.theme === 'purple' ? 'text-purple-400' : (cfg.theme === 'amber' ? 'text-amber-400' : 'text-cyan-400')}"></i>
                 <span>${escapeHTML(cfg.getTitle())} — Şarkı Ekle</span>
             `;
             document.getElementById('curated-input-title').value = '';
@@ -3436,7 +3464,7 @@
                             </div>
                         </div>
                         <button type="button" onclick="toggleArchiveRecordInCuratedList('${r.id}', '${cfg.key}'); renderCuratedArchivePicker();" class="shrink-0 text-xs px-2.5 py-1 rounded-lg border transition-colors ${inList ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700'}">
-                            ${inList ? `✓ Listede (#${idx + 1})` : '+ Ekle'}
+                            ${inList ? (cfg.key === 'goat' ? '✓ Listede' : `✓ Listede (#${idx + 1})`) : '+ Ekle'}
                         </button>
                     </div>
                 `;
@@ -3450,7 +3478,7 @@
             if (!cfg) return;
 
             const list = state.curatedLists[cfg.key];
-            if (list.length >= cfg.max) {
+            if (Number.isFinite(cfg.max) && list.length >= cfg.max) {
                 showToast(`${cfg.getTitle()} dolu (${cfg.max}/${cfg.max})!`, 'error');
                 return;
             }
@@ -3743,6 +3771,12 @@
 
             if (state.activeTab === 'samples') {
                 renderSamplesView();
+                lucide.createIcons();
+                return;
+            }
+
+            if (state.activeTab === 'goat') {
+                renderGoatListView();
                 lucide.createIcons();
                 return;
             }
@@ -4826,7 +4860,8 @@
                             u1_top100: parsed.curatedLists.u1_top100 || [],
                             u1_recent15: parsed.curatedLists.u1_recent15 || [],
                             u2_top100: parsed.curatedLists.u2_top100 || [],
-                            u2_recent15: parsed.curatedLists.u2_recent15 || []
+                            u2_recent15: parsed.curatedLists.u2_recent15 || [],
+                            goat: parsed.curatedLists.goat || []
                         };
                     }
                     showToast('Veritabanı ve tüm listeler güncellendi!', 'success');
@@ -4890,8 +4925,9 @@
                             const incomingList = parsed.curatedLists[listKey];
                             const cfg = LIST_CONFIGS[listKey];
                             if (Array.isArray(incomingList)) {
+                                if (!Array.isArray(state.curatedLists[listKey])) state.curatedLists[listKey] = [];
                                 incomingList.forEach(item => {
-                                    if (state.curatedLists[listKey].length < cfg.max &&
+                                    if ((!Number.isFinite(cfg.max) || state.curatedLists[listKey].length < cfg.max) &&
                                         isTrackInCuratedList(listKey, item.title, item.artist) === -1) {
                                         state.curatedLists[listKey].push(item);
                                     }
@@ -5850,6 +5886,193 @@
                                 ` : ''}
                             </article>
                         `).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+
+        // ==========================================
+        // G.O.A.T LİSTESİ (ALFABETİK + HARFE GİT)
+        // ==========================================
+        let goatSearchQuery = '';
+
+        function getGoatArtistInitial(artistName) {
+            const cleaned = String(artistName || '').trim();
+            if (!cleaned) return '#';
+            const firstChar = cleaned.charAt(0).toLocaleUpperCase('tr-TR');
+            if (/[A-ZÇĞİÖŞÜ]/.test(firstChar)) return firstChar;
+            if (/[0-9]/.test(firstChar)) return '0-9';
+            return '#';
+        }
+
+        function onGoatSearchInput(val) {
+            goatSearchQuery = val || '';
+            renderGoatListView();
+            lucide.createIcons();
+            const inp = document.getElementById('goat-search-input');
+            if (inp) {
+                inp.focus();
+                inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+        }
+
+        function removeGoatItemById(itemId) {
+            const list = state.curatedLists.goat || [];
+            const idx = list.findIndex(x => x.id === itemId);
+            if (idx === -1) return;
+            const removed = list.splice(idx, 1)[0];
+            saveToStorage();
+            renderApp();
+            showToast(`"${removed.title}" G.O.A.T listesinden çıkarıldı.`, 'info');
+        }
+
+        async function refreshGoatItemMetadataById(itemId) {
+            const list = state.curatedLists.goat || [];
+            const idx = list.findIndex(x => x.id === itemId);
+            if (idx === -1) return;
+            await refreshCuratedItemMetadata('goat', idx);
+        }
+
+        function renderGoatListView() {
+            const container = document.getElementById('goat-main-section');
+            if (!container) return;
+
+            if (!Array.isArray(state.curatedLists.goat)) {
+                state.curatedLists.goat = [];
+            }
+
+            // Her zaman sanatçı adına göre Türkçe alfabetik sırala (eşitse parça adına göre)
+            state.curatedLists.goat.sort((a, b) => {
+                const cmpArtist = String(a.artist || '').localeCompare(String(b.artist || ''), 'tr', { sensitivity: 'base' });
+                if (cmpArtist !== 0) return cmpArtist;
+                return String(a.title || '').localeCompare(String(b.title || ''), 'tr', { sensitivity: 'base' });
+            });
+
+            const allItems = state.curatedLists.goat;
+            const q = goatSearchQuery.toLowerCase().trim();
+            const filtered = allItems.filter(item => {
+                if (!q) return true;
+                return `${item.artist} ${item.title} ${item.year || ''} ${item.note || ''}`.toLowerCase().includes(q);
+            });
+
+            const letterMap = new Map();
+            filtered.forEach(item => {
+                const letter = getGoatArtistInitial(item.artist);
+                if (!letterMap.has(letter)) letterMap.set(letter, []);
+                letterMap.get(letter).push(item);
+            });
+
+            const sortedLetters = [...letterMap.keys()].sort((a, b) => {
+                if (a === '0-9' || a === '#') return 1;
+                if (b === '0-9' || b === '#') return -1;
+                return a.localeCompare(b, 'tr');
+            });
+
+            container.innerHTML = `
+                <!-- Üst Başlık Kartı -->
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">
+                                ${allItems.length} Şarkı • Sınırsız
+                            </span>
+                            <span class="text-xs text-zinc-500 font-mono uppercase">Sanatçı Adına Göre A → Z</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="crown" class="w-6 h-6 text-amber-400"></i>
+                            <span>G.O.A.T</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">Sayı sınırı olmayan, sanatçı adına göre otomatik alfabetik dizilen efsaneler seçkisi.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="relative w-full sm:w-56">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input id="goat-search-input" type="text" value="${escapeHTML(goatSearchQuery)}" oninput="onGoatSearchInput(this.value)" placeholder="Sanatçı veya şarkı ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <button type="button" onclick="openCuratedAddModal()" class="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition-all active:scale-95">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>G.O.A.T'a Ekle</span>
+                        </button>
+                    </div>
+                </div>
+
+                ${sortedLetters.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-3 border border-zinc-800/80">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center text-amber-400">
+                            <i data-lucide="crown" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-zinc-200">${allItems.length === 0 ? 'G.O.A.T listesi henüz boş' : 'Aramanla eşleşen kayıt bulunamadı'}</h3>
+                        <p class="text-xs text-zinc-400 max-w-md mx-auto">İster Ortak Arşiv'den tek tıkla seç, ister yeni şarkı yazıp sanatçı adına göre alfabetik dizilen G.O.A.T vitrinini oluştur.</p>
+                        ${allItems.length === 0 ? `
+                            <button type="button" onclick="openCuratedAddModal()" class="mt-2 inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-purple-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i> İlk G.O.A.T Parçasını Ekle
+                            </button>
+                        ` : ''}
+                    </div>
+                ` : `
+                    <!-- Hızlı Harfe Git Şeridi -->
+                    <div class="glass-panel rounded-2xl px-4 py-3 border border-zinc-800/80 flex items-center gap-2 overflow-x-auto">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-500 shrink-0">Harfe Git:</span>
+                        ${sortedLetters.map(letter => `
+                            <button type="button" onclick="document.getElementById('goat-letter-block-${encodeURIComponent(letter)}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/40 font-mono text-xs font-bold shrink-0 transition-colors">
+                                ${escapeHTML(letter)}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Harf Gruplarına Göre Liste -->
+                    <div class="space-y-6">
+                        ${sortedLetters.map(letter => {
+                            const groupItems = letterMap.get(letter);
+                            return `
+                                <div id="goat-letter-block-${encodeURIComponent(letter)}" class="space-y-2.5 scroll-mt-24">
+                                    <div class="flex items-center gap-3 px-1">
+                                        <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono font-black text-base flex items-center justify-center shadow-sm">
+                                            ${escapeHTML(letter)}
+                                        </span>
+                                        <span class="text-xs font-mono text-zinc-400">${groupItems.length} parça</span>
+                                        <div class="h-px flex-1 bg-zinc-800/80"></div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        ${groupItems.map(item => `
+                                            <div class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 hover:border-amber-500/35 transition-all">
+                                                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                                                    ${getCoverThumbnailHTML(item, 'w-12 h-12 sm:w-14 sm:h-14')}
+
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="text-xs sm:text-sm font-bold text-amber-300/95 truncate">
+                                                            ${renderClickableArtistsHTML(item.artist, 'text-amber-300')}
+                                                        </div>
+                                                        <div class="flex items-center gap-2 mt-0.5">
+                                                            <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(item.title)}</h4>
+                                                            ${item.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${item.year}</span>` : ''}
+                                                        </div>
+                                                        ${item.note ? `<p class="text-[11px] text-zinc-500 mt-0.5 italic truncate">"${escapeHTML(item.note)}"</p>` : ''}
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex items-center gap-1.5 shrink-0">
+                                                    <div class="hidden sm:flex">
+                                                        ${getExternalLinksHTML(item)}
+                                                    </div>
+
+                                                    <button type="button" onclick="refreshGoatItemMetadataById('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800 transition-colors" title="Kapak & Yılı İnternetten Çek">
+                                                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                                                    </button>
+
+                                                    <button type="button" onclick="removeGoatItemById('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="G.O.A.T Listesinden Çıkar">
+                                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 `}
             `;
