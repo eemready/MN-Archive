@@ -333,6 +333,11 @@
                 <button type="button" data-tab="chronology" onclick="setMainTab('chronology')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
                     <span class="flex items-center gap-2 truncate"><i data-lucide="history" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Kronoloji</span></span>
                 </button>
+
+                <button type="button" data-tab="samples" onclick="setMainTab('samples')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="split" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Sample</span></span>
+                    <span id="tab-badge-samples" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
+                </button>
             </nav>
 
             <!-- RELEASE NIGHT GERİ SAYIM SAYACI -->
@@ -497,6 +502,9 @@
 
             <!-- SEKME 6: KRONOLOJİ -->
             <section id="chronology-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 7: SAMPLE -->
+            <section id="samples-main-section" class="hidden space-y-4"></section>
         </main>
     </div>
 
@@ -1572,6 +1580,7 @@
             albumsEp: [],
             unreleasedDemos: [],
             chronologyEntries: [],
+            sampleEntries: [],
             artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
@@ -1696,6 +1705,7 @@
 
                     state.unreleasedDemos = sanitizeDemosList(remoteData.unreleasedDemos);
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
+                    state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
@@ -1708,6 +1718,7 @@
                         albumsEp: state.albumsEp || [],
                         unreleasedDemos: state.unreleasedDemos || [],
                         chronologyEntries: state.chronologyEntries || [],
+                        sampleEntries: state.sampleEntries || [],
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
                         settings: state.settings
@@ -1738,6 +1749,7 @@
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
+                        sampleEntries: state.sampleEntries || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
@@ -1770,6 +1782,7 @@
                     state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
                     state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
                     state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
+                    state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
 
                     if (parsed.curatedLists) {
                         state.curatedLists = {
@@ -1803,6 +1816,7 @@
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
+                        sampleEntries: state.sampleEntries || [],
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings
@@ -1855,6 +1869,8 @@
             if (albumsEpBadge) albumsEpBadge.innerText = (state.albumsEp || []).length;
             const demosBadge = document.getElementById('tab-badge-unreleased_demo');
             if (demosBadge) demosBadge.innerText = (state.unreleasedDemos || []).length;
+            const samplesBadge = document.getElementById('tab-badge-samples');
+            if (samplesBadge) samplesBadge.innerText = (state.sampleEntries || []).length;
 
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
@@ -1865,7 +1881,7 @@
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
-                } else if (t === 'albums_ep' || t === 'unreleased_demo' || t === 'chronology') {
+                } else if (t === 'albums_ep' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
@@ -1886,19 +1902,22 @@
             const curatedMain = document.getElementById('curated-main-section');
             const demoMain = document.getElementById('unreleased-demo-main-section');
             const chronoMain = document.getElementById('chronology-main-section');
+            const samplesMain = document.getElementById('samples-main-section');
 
             archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
             if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
             if (demoMain) demoMain.classList.toggle('hidden', state.activeTab !== 'unreleased_demo');
             if (chronoMain) chronoMain.classList.toggle('hidden', state.activeTab !== 'chronology');
+            if (samplesMain) samplesMain.classList.toggle('hidden', state.activeTab !== 'samples');
             curatedMain.classList.toggle(
                 'hidden',
                 state.activeTab === 'archive' ||
                 state.activeTab === 'artists' ||
                 state.activeTab === 'albums_ep' ||
                 state.activeTab === 'unreleased_demo' ||
-                state.activeTab === 'chronology'
+                state.activeTab === 'chronology' ||
+                state.activeTab === 'samples'
             );
         }
 
@@ -3722,6 +3741,12 @@
                 return;
             }
 
+            if (state.activeTab === 'samples') {
+                renderSamplesView();
+                lucide.createIcons();
+                return;
+            }
+
             if (state.activeTab !== 'archive') {
                 renderCuratedListView();
                 lucide.createIcons();
@@ -4181,6 +4206,11 @@
             if (state.activeTab === 'chronology') {
                 setMainTab('chronology');
                 document.getElementById('chrono-input-year')?.focus();
+                return;
+            }
+            if (state.activeTab === 'samples') {
+                setMainTab('samples');
+                document.getElementById('sample-src-title')?.focus();
                 return;
             }
             if (state.activeTab !== 'archive') {
@@ -4722,6 +4752,7 @@
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
+                        sampleEntries: state.sampleEntries || [],
                 artistPhotos: state.artistPhotos || {},
                 curatedLists: state.curatedLists
             };
@@ -4783,6 +4814,9 @@
                     if (parsed.chronologyEntries) {
                         state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
                     }
+                    if (parsed.sampleEntries) {
+                        state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
+                    }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
                         state.artistPhotos = parsed.artistPhotos;
                     }
@@ -4840,6 +4874,14 @@
                         sanitizeChronologyList(parsed.chronologyEntries).forEach(incChrono => {
                             const exists = state.chronologyEntries.some(ex => ex.id === incChrono.id);
                             if (!exists) state.chronologyEntries.push(incChrono);
+                        });
+                    }
+
+                    if (parsed.sampleEntries) {
+                        if (!Array.isArray(state.sampleEntries)) state.sampleEntries = [];
+                        sanitizeSamplesList(parsed.sampleEntries).forEach(incSmp => {
+                            const exists = state.sampleEntries.some(ex => ex.id === incSmp.id);
+                            if (!exists) state.sampleEntries.unshift(incSmp);
                         });
                     }
 
@@ -5433,6 +5475,381 @@
                                 </div>
                             `;
                         }).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+
+        // ==========================================
+        // SAMPLE SAYFASI (İZOLASYONLU SAMPLE ARŞİVİ)
+        // ==========================================
+        // Not: Bu alana eklenen sample ve kullanılan şarkılar hiçbir şekilde
+        // Ortak Arşiv'e (state.records) veya Sanatçılar sekmesine eklenmez.
+        let sampleSearchQuery = '';
+        let editingSampleId = null;
+
+        function sanitizeSamplesList(rawList) {
+            if (!rawList) return [];
+            const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
+            return arr.filter(Boolean).map(item => ({
+                id: item.id || ('smp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                sampleTitle: String(item.sampleTitle || '').trim(),
+                sampleArtist: String(item.sampleArtist || '').trim(),
+                sampleYear: item.sampleYear ? Number(item.sampleYear) : '',
+                sampleCover: String(item.sampleCover || '').trim(),
+                usedTitle: String(item.usedTitle || '').trim(),
+                usedArtist: String(item.usedArtist || '').trim(),
+                usedYear: item.usedYear ? Number(item.usedYear) : '',
+                usedCover: String(item.usedCover || '').trim(),
+                note: String(item.note || '').trim(),
+                createdAt: Number(item.createdAt) || Date.now()
+            })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function onSampleSearchInput(val) {
+            sampleSearchQuery = val || '';
+            renderSamplesView();
+            lucide.createIcons();
+            const inp = document.getElementById('sample-search-input');
+            if (inp) {
+                inp.focus();
+                inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+        }
+
+        async function handleSampleFormSubmit(event) {
+            event.preventDefault();
+            const sampleTitle = (document.getElementById('sample-src-title')?.value || '').trim();
+            const sampleArtist = (document.getElementById('sample-src-artist')?.value || '').trim();
+            const sampleYearRaw = (document.getElementById('sample-src-year')?.value || '').trim();
+            const usedTitle = (document.getElementById('sample-used-title')?.value || '').trim();
+            const usedArtist = (document.getElementById('sample-used-artist')?.value || '').trim();
+            const usedYearRaw = (document.getElementById('sample-used-year')?.value || '').trim();
+            const note = (document.getElementById('sample-input-note')?.value || '').trim();
+            const submitBtn = document.getElementById('sample-submit-btn');
+
+            if (!sampleTitle || !sampleArtist || !usedTitle || !usedArtist) {
+                showToast('Sample şarkı ve kullanıldığı şarkı bilgilerini eksiksiz girmelisin kanki.', 'error');
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Kapaklar & Yıllar Aranıyor...';
+            }
+
+            const existingItem = editingSampleId
+                ? (state.sampleEntries || []).find(x => x.id === editingSampleId)
+                : null;
+
+            let sampleCover = existingItem?.sampleCover || '';
+            let sampleYear = sampleYearRaw ? Number(sampleYearRaw) : (existingItem?.sampleYear || '');
+            let usedCover = existingItem?.usedCover || '';
+            let usedYear = usedYearRaw ? Number(usedYearRaw) : (existingItem?.usedYear || '');
+
+            const sampleChanged = !existingItem ||
+                existingItem.sampleTitle !== sampleTitle ||
+                existingItem.sampleArtist !== sampleArtist;
+            if (sampleChanged || !sampleCover || !sampleYear) {
+                const srcMeta = await fetchTrackMetadata(sampleTitle, sampleArtist, 1);
+                if (srcMeta.urls.length > 0 && (sampleChanged || !sampleCover)) sampleCover = srcMeta.urls[0];
+                if (!sampleYear && srcMeta.year) sampleYear = srcMeta.year;
+            }
+
+            const usedChanged = !existingItem ||
+                existingItem.usedTitle !== usedTitle ||
+                existingItem.usedArtist !== usedArtist;
+            if (usedChanged || !usedCover || !usedYear) {
+                const usedMeta = await fetchTrackMetadata(usedTitle, usedArtist, 1);
+                if (usedMeta.urls.length > 0 && (usedChanged || !usedCover)) usedCover = usedMeta.urls[0];
+                if (!usedYear && usedMeta.year) usedYear = usedMeta.year;
+            }
+
+            if (!Array.isArray(state.sampleEntries)) state.sampleEntries = [];
+
+            if (editingSampleId) {
+                const idx = state.sampleEntries.findIndex(x => x.id === editingSampleId);
+                if (idx !== -1) {
+                    state.sampleEntries[idx] = {
+                        ...state.sampleEntries[idx],
+                        sampleTitle,
+                        sampleArtist,
+                        sampleYear,
+                        sampleCover,
+                        usedTitle,
+                        usedArtist,
+                        usedYear,
+                        usedCover,
+                        note
+                    };
+                }
+                editingSampleId = null;
+                showToast('Sample kaydı güncellendi!', 'success');
+            } else {
+                state.sampleEntries.unshift({
+                    id: 'smp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    sampleTitle,
+                    sampleArtist,
+                    sampleYear,
+                    sampleCover,
+                    usedTitle,
+                    usedArtist,
+                    usedYear,
+                    usedCover,
+                    note,
+                    createdAt: Date.now()
+                });
+                showToast(`Sample eklendi: "${sampleTitle}" → "${usedTitle}"`, 'success');
+            }
+
+            // Sadece state.sampleEntries kaydedilir; state.records veya Sanatçılar listesine dokunulmaz.
+            saveToStorage();
+            renderSamplesView();
+            updateTabNavigationUI();
+            lucide.createIcons();
+        }
+
+        function startEditSampleEntry(id) {
+            const target = (state.sampleEntries || []).find(x => x.id === id);
+            if (!target) return;
+            editingSampleId = id;
+            renderSamplesView();
+            lucide.createIcons();
+            document.getElementById('sample-src-title')?.focus();
+        }
+
+        function cancelEditSampleEntry() {
+            editingSampleId = null;
+            renderSamplesView();
+            lucide.createIcons();
+        }
+
+        function deleteSampleEntry(id) {
+            state.sampleEntries = (state.sampleEntries || []).filter(x => x.id !== id);
+            if (editingSampleId === id) editingSampleId = null;
+            saveToStorage();
+            renderSamplesView();
+            updateTabNavigationUI();
+            lucide.createIcons();
+            showToast('Sample kaydı silindi.', 'info');
+        }
+
+        async function refreshSampleCovers(id) {
+            const target = (state.sampleEntries || []).find(x => x.id === id);
+            if (!target) return;
+
+            showToast('Sample & şarkı kapakları taranıyor...', 'info');
+            const [srcMeta, usedMeta] = await Promise.all([
+                fetchTrackMetadata(target.sampleTitle, target.sampleArtist, 3),
+                fetchTrackMetadata(target.usedTitle, target.usedArtist, 3)
+            ]);
+
+            if (srcMeta.urls.length > 0) {
+                const idx = srcMeta.urls.indexOf(target.sampleCover);
+                target.sampleCover = srcMeta.urls[idx === -1 ? 0 : (idx + 1) % srcMeta.urls.length];
+            }
+            if (srcMeta.year && !target.sampleYear) target.sampleYear = srcMeta.year;
+
+            if (usedMeta.urls.length > 0) {
+                const idx = usedMeta.urls.indexOf(target.usedCover);
+                target.usedCover = usedMeta.urls[idx === -1 ? 0 : (idx + 1) % usedMeta.urls.length];
+            }
+            if (usedMeta.year && !target.usedYear) target.usedYear = usedMeta.year;
+
+            saveToStorage();
+            renderSamplesView();
+            lucide.createIcons();
+            showToast('Kapaklar güncellendi!', 'success');
+        }
+
+        function renderSampleTrackSubCard(roleLabel, badgeClass, title, artist, year, cover) {
+            const miniRecord = { title, artist, year, cover };
+            const query = encodeURIComponent(`${artist} ${title}`);
+            return `
+                <div class="bg-zinc-950/85 border border-zinc-800/90 rounded-xl p-3 flex items-center justify-between gap-3 min-w-0 flex-1">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        ${getCoverThumbnailHTML(miniRecord, 'w-12 h-12 sm:w-14 sm:h-14')}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeClass}">${roleLabel}</span>
+                                ${year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-900 text-amber-400 border border-zinc-800">${year}</span>` : ''}
+                            </div>
+                            <h4 class="font-bold text-white text-sm sm:text-base truncate mt-1" title="${escapeHTML(title)}">${escapeHTML(title)}</h4>
+                            <p class="text-xs text-zinc-400 truncate" title="${escapeHTML(artist)}">${escapeHTML(artist)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors" title="YouTube'da Dinle">
+                            <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <a href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 text-zinc-400 hover:text-emerald-400 border border-zinc-800 transition-colors" title="Spotify'da Dinle">
+                            <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSamplesView() {
+            const container = document.getElementById('samples-main-section');
+            if (!container) return;
+
+            const allSamples = sanitizeSamplesList(state.sampleEntries);
+            state.sampleEntries = allSamples;
+
+            const editingItem = editingSampleId
+                ? allSamples.find(x => x.id === editingSampleId)
+                : null;
+
+            const q = sampleSearchQuery.toLowerCase().trim();
+            const filtered = allSamples.filter(s => {
+                if (!q) return true;
+                return `${s.sampleTitle} ${s.sampleArtist} ${s.sampleYear} ${s.usedTitle} ${s.usedArtist} ${s.usedYear} ${s.note}`.toLowerCase().includes(q);
+            });
+
+            container.innerHTML = `
+                <!-- Üst Başlık Kartı -->
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">
+                                ${allSamples.length} Sample Eşleşmesi
+                            </span>
+                            <span class="text-xs text-zinc-500 font-mono">Diğer Listeler • İzole Veritabanı</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="split" class="w-6 h-6 text-amber-400"></i>
+                            <span>Sample Arşivi</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400">Orijinal sample şarkıyı ve kullanıldığı Türkçe rap parçasını eşleştir. Buraya eklenen kayıtlar Ortak Arşiv veya Sanatçılar listesine eklenmez.</p>
+                    </div>
+
+                    <div class="relative w-full lg:w-64 shrink-0">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="sample-search-input" type="text" value="${escapeHTML(sampleSearchQuery)}" oninput="onSampleSearchInput(this.value)" placeholder="Sample, şarkı veya sanatçı ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <!-- Sample Ekleme / Düzenleme Formu -->
+                <form onsubmit="handleSampleFormSubmit(event)" class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <i data-lucide="${editingItem ? 'pencil' : 'plus-circle'}" class="w-4 h-4"></i>
+                            <span>${editingItem ? 'Sample Kaydını Düzenle' : 'Yeni Sample Eşleşmesi Ekle'}</span>
+                        </div>
+                        ${editingItem ? `<button type="button" onclick="cancelEditSampleEntry()" class="text-xs text-zinc-400 hover:text-white underline">Vazgeç</button>` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Sol Kutu: Sample Şarkı -->
+                        <div class="bg-zinc-950/75 border border-purple-500/25 rounded-xl p-3.5 space-y-2.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                                <i data-lucide="disc" class="w-3.5 h-3.5"></i> 1. Sample Şarkı (Orijinal Kaynak)
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Sample Şarkı Adı *</label>
+                                    <input id="sample-src-title" type="text" required value="${editingItem ? escapeHTML(editingItem.sampleTitle) : ''}" placeholder="Örn: Bir Teselli Ver" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-500">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Sample Sanatçısı *</label>
+                                    <input id="sample-src-artist" type="text" required value="${editingItem ? escapeHTML(editingItem.sampleArtist) : ''}" placeholder="Örn: Orhan Gencebay" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-500">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Yıl</label>
+                                    <input id="sample-src-year" type="number" min="1900" max="2030" value="${editingItem && editingItem.sampleYear ? editingItem.sampleYear : ''}" placeholder="Oto" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-purple-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sağ Kutu: Kullanıldığı Şarkı -->
+                        <div class="bg-zinc-950/75 border border-cyan-500/25 rounded-xl p-3.5 space-y-2.5">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                                <i data-lucide="music" class="w-3.5 h-3.5"></i> 2. Kullanıldığı Şarkı (Rap Parçası)
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Kullanıldığı Şarkı *</label>
+                                    <input id="sample-used-title" type="text" required value="${editingItem ? escapeHTML(editingItem.usedTitle) : ''}" placeholder="Örn: Neyim Var Ki" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Sanatçı *</label>
+                                    <input id="sample-used-artist" type="text" required value="${editingItem ? escapeHTML(editingItem.usedArtist) : ''}" placeholder="Örn: Ceza & Sagopa Kajmer" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Yıl</label>
+                                    <input id="sample-used-year" type="number" min="1900" max="2030" value="${editingItem && editingItem.usedYear ? editingItem.usedYear : ''}" placeholder="Oto" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                        <input id="sample-input-note" type="text" value="${editingItem ? escapeHTML(editingItem.note) : ''}" placeholder="Not / Detay (Örn: Girişteki yaylı melodisi 0:14'ten alınmış, beat prodüktörü...)" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                        <button id="sample-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-purple-600 via-amber-500 to-cyan-600 hover:opacity-95 text-white shadow-lg transition-all flex items-center justify-center gap-1.5 shrink-0">
+                            <i data-lucide="${editingItem ? 'check' : 'plus'}" class="w-4 h-4"></i>
+                            <span>${editingItem ? 'Sample Kaydını Güncelle' : 'Sample Listesine Ekle'}</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Sample Eşleşmeleri Listesi -->
+                ${filtered.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-2 border border-zinc-800/80">
+                        <h3 class="text-base font-semibold text-zinc-200">${allSamples.length === 0 ? 'Henüz sample kaydı eklenmemiş' : 'Aramanla eşleşen sample bulunamadı'}</h3>
+                        <p class="text-xs text-zinc-400">Yukarıdaki formdan orijinal sample şarkıyı ve kullanıldığı parçayı yazıp ekleyebilirsin.</p>
+                    </div>
+                ` : `
+                    <div class="space-y-3">
+                        ${filtered.map(item => `
+                            <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 hover:border-amber-500/35 transition-all space-y-3">
+                                <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+                                    ${renderSampleTrackSubCard(
+                                        'Sample Şarkı',
+                                        'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                                        item.sampleTitle,
+                                        item.sampleArtist,
+                                        item.sampleYear,
+                                        item.sampleCover
+                                    )}
+
+                                    <div class="flex items-center justify-center shrink-0 py-0.5 lg:px-1">
+                                        <div class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 flex items-center justify-center shadow-sm" title="Sample olarak kullanıldı">
+                                            <i data-lucide="arrow-right" class="w-4 h-4 rotate-90 lg:rotate-0"></i>
+                                        </div>
+                                    </div>
+
+                                    ${renderSampleTrackSubCard(
+                                        'Kullanıldığı Şarkı',
+                                        'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                                        item.usedTitle,
+                                        item.usedArtist,
+                                        item.usedYear,
+                                        item.usedCover
+                                    )}
+
+                                    <div class="flex lg:flex-col items-center justify-end gap-1 shrink-0 pt-1 lg:pt-0">
+                                        <button type="button" onclick="refreshSampleCovers('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800 transition-colors" title="Kapakları Yenile">
+                                            <i data-lucide="image" class="w-4 h-4"></i>
+                                        </button>
+                                        <button type="button" onclick="startEditSampleEntry('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-zinc-800 transition-colors" title="Düzenle">
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        </button>
+                                        <button type="button" onclick="deleteSampleEntry('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="Sil">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                ${item.note ? `
+                                    <div class="pt-2 border-t border-zinc-800/70 flex items-start gap-2 text-xs text-zinc-300">
+                                        <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <p class="italic leading-relaxed">${escapeHTML(item.note)}</p>
+                                    </div>
+                                ` : ''}
+                            </article>
+                        `).join('')}
                     </div>
                 `}
             `;
