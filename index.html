@@ -103,6 +103,70 @@
             cursor: grabbing;
         }
 
+        /* İnce ve Kontrollü Animasyonlar & Yumuşak Zoom-In Efektleri */
+        @keyframes subtleFadeZoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.985) translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes modalSmoothIn {
+            from {
+                opacity: 0;
+                transform: scale(0.975) translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        main > section:not(.hidden) {
+            animation: subtleFadeZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        #record-modal:not(.hidden) > div,
+        #curated-add-modal:not(.hidden) > div,
+        #sync-modal:not(.hidden) > div,
+        #track-note-modal:not(.hidden) > div,
+        #artist-page-modal:not(.hidden) > div,
+        #lyrics-modal:not(.hidden) > div {
+            animation: modalSmoothIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        article.glass-panel,
+        button.glass-panel,
+        .curated-drag-item.glass-panel {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease !important;
+            will-change: transform;
+        }
+
+        article.glass-panel:hover,
+        button.glass-panel:hover {
+            transform: translateY(-2px) scale(1.012);
+        }
+
+        .curated-drag-item.glass-panel:hover:not(.dragging) {
+            transform: scale(1.006);
+        }
+
+        article.glass-panel:active,
+        button.glass-panel:active {
+            transform: scale(0.994);
+        }
+
+        .main-tab-btn {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .main-tab-btn:hover {
+            transform: translateX(2px);
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
