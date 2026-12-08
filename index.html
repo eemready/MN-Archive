@@ -734,8 +734,8 @@
     <!-- ========================================== -->
     <!-- MODAL 3.5: PARÇA NOT & DETAY PANELİ         -->
     <!-- ========================================== -->
-    <div id="track-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeTrackNoteModal()">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative my-auto space-y-4">
+    <div id="track-note-modal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeTrackNoteModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl relative my-auto space-y-4">
             <div class="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="note-modal-cover" class="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0"></div>
@@ -766,7 +766,7 @@
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                     <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-400"></i> Not / Hikaye
                 </div>
-                <div id="note-modal-body" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed min-h-[76px]"></div>
+                <div id="note-modal-body" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed min-h-[76px] whitespace-pre-wrap break-words h-auto overflow-visible"></div>
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
@@ -5023,25 +5023,30 @@
 
 
         // ==========================================
-        // KRONOLOJİ SAYFASI (SADECE EKLENEN SANATÇILAR)
+        // KRONOLOJİ SAYFASI (BAŞLIK + FOTOĞRAF)
         // ==========================================
         let chronologySearchQuery = '';
         let chronologySortDirection = 'asc'; // 'asc' (Geçmişten Günümüze) | 'desc' (Günümüzden Geçmişe)
         let editingChronologyId = null;
+        let pendingChronologyPhotoData = '';
 
         function sanitizeChronologyList(rawList) {
             if (!rawList) return [];
             const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
-            return arr.filter(Boolean).map(item => ({
-                id: item.id || ('chr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                year: Number(item.year) || 2000,
-                artist: String(item.artist || '').trim(),
-                title: String(item.title || '').trim(),
-                category: String(item.category || 'Sanatçı Çıkışı').trim(),
-                note: String(item.note || '').trim(),
-                cover: String(item.cover || '').trim(),
-                createdAt: Number(item.createdAt) || Date.now()
-            }));
+            return arr.filter(Boolean).map(item => {
+                const headline = String(item.headline || item.artist || '').trim();
+                const subtitle = String(item.subtitle || item.title || '').trim();
+                return {
+                    id: item.id || ('chr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                    year: Number(item.year) || 2000,
+                    headline,
+                    subtitle,
+                    category: String(item.category || 'Kilometre Taşı').trim(),
+                    note: String(item.note || '').trim(),
+                    cover: String(item.cover || '').trim(),
+                    createdAt: Number(item.createdAt) || Date.now()
+                };
+            });
         }
 
         function toggleChronologySortDirection() {
@@ -5071,71 +5076,99 @@
             return `${y} (Günümüz)`;
         }
 
+        async function handleChronologyPhotoFileChange(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                showToast('Olay fotoğrafı hazırlanıyor...', 'info');
+                const dataUrl = await compressImageToVerticalDataURL(file, 720, 720, 0.84);
+                pendingChronologyPhotoData = dataUrl;
+                updateChronologyPhotoPreviewUI();
+                showToast('Fotoğraf seçildi!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Fotoğraf yüklenirken hata oluştu.', 'error');
+            }
+        }
+
+        function onChronologyPhotoUrlInput(val) {
+            pendingChronologyPhotoData = (val || '').trim();
+            updateChronologyPhotoPreviewUI();
+        }
+
+        function clearChronologyPendingPhoto() {
+            pendingChronologyPhotoData = '';
+            const urlInp = document.getElementById('chrono-input-photo-url');
+            if (urlInp) urlInp.value = '';
+            updateChronologyPhotoPreviewUI();
+        }
+
+        function updateChronologyPhotoPreviewUI() {
+            const box = document.getElementById('chrono-photo-preview-box');
+            const clearBtn = document.getElementById('chrono-photo-clear-btn');
+            if (!box) return;
+            if (pendingChronologyPhotoData) {
+                box.innerHTML = `<img src="${escapeHTML(pendingChronologyPhotoData)}" alt="Önizleme" class="w-full h-full object-cover">`;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                box.innerHTML = `<i data-lucide="image" class="w-5 h-5 text-zinc-500"></i>`;
+                if (clearBtn) clearBtn.classList.add('hidden');
+                lucide.createIcons();
+            }
+        }
+
         async function handleChronologySubmit(event) {
             event.preventDefault();
             const year = Number(document.getElementById('chrono-input-year')?.value || 0);
-            const artist = (document.getElementById('chrono-input-artist')?.value || '').trim();
-            const title = (document.getElementById('chrono-input-title')?.value || '').trim();
-            const category = (document.getElementById('chrono-input-category')?.value || 'Sanatçı Çıkışı').trim();
+            const headline = (document.getElementById('chrono-input-headline')?.value || '').trim();
+            const subtitle = (document.getElementById('chrono-input-subtitle')?.value || '').trim();
+            const category = (document.getElementById('chrono-input-category')?.value || 'Kilometre Taşı').trim();
             const note = (document.getElementById('chrono-input-note')?.value || '').trim();
             const submitBtn = document.getElementById('chrono-submit-btn');
 
-            if (!year || !artist) {
-                showToast('Yıl ve sanatçı adını girmelisin kanki.', 'error');
+            if (!year || !headline) {
+                showToast('Yıl ve olay başlığını girmelisin kanki.', 'error');
                 return;
             }
 
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerText = 'Ekleniyor...';
-            }
-
-            let cover = '';
-            const primaryArtist = splitArtists(artist)[0] || artist;
-            const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(primaryArtist)];
-            if (customPhoto) {
-                cover = customPhoto;
-            } else {
-                const archiveMatch = (state.records || []).find(r => r.cover && recordMatchesArtist(r, primaryArtist));
-                if (archiveMatch) {
-                    cover = archiveMatch.cover;
-                } else if (title) {
-                    try {
-                        const meta = await fetchTrackMetadata(title, artist, 1);
-                        if (meta.urls && meta.urls.length > 0) cover = meta.urls[0];
-                    } catch (e) {}
-                }
+                submitBtn.innerText = 'Kaydediliyor...';
             }
 
             if (!Array.isArray(state.chronologyEntries)) state.chronologyEntries = [];
 
+            // Kronolojiye eklenen olaylar Sanatçılar arşivine (state.records) kesinlikle eklenmez.
             if (editingChronologyId) {
                 const idx = state.chronologyEntries.findIndex(x => x.id === editingChronologyId);
                 if (idx !== -1) {
                     state.chronologyEntries[idx] = {
                         ...state.chronologyEntries[idx],
                         year,
-                        artist,
-                        title,
+                        headline,
+                        subtitle,
                         category,
                         note,
-                        cover: cover || state.chronologyEntries[idx].cover || ''
+                        cover: pendingChronologyPhotoData
                     };
                 }
                 editingChronologyId = null;
-                showToast('Kronoloji kaydı güncellendi!', 'success');
+                pendingChronologyPhotoData = '';
+                showToast('Kronoloji olayı güncellendi!', 'success');
             } else {
                 state.chronologyEntries.push({
                     id: 'chr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                     year,
-                    artist,
-                    title,
+                    headline,
+                    subtitle,
                     category,
                     note,
-                    cover,
+                    cover: pendingChronologyPhotoData,
                     createdAt: Date.now()
                 });
-                showToast(`${year} — ${artist} kronolojiye eklendi!`, 'success');
+                pendingChronologyPhotoData = '';
+                showToast(`${year} — "${headline}" kronolojiye eklendi!`, 'success');
             }
 
             saveToStorage();
@@ -5147,6 +5180,7 @@
             const target = (state.chronologyEntries || []).find(x => x.id === id);
             if (!target) return;
             editingChronologyId = id;
+            pendingChronologyPhotoData = target.cover || '';
             renderChronologyView();
             lucide.createIcons();
             document.getElementById('chrono-input-year')?.focus();
@@ -5154,17 +5188,21 @@
 
         function cancelEditChronologyEntry() {
             editingChronologyId = null;
+            pendingChronologyPhotoData = '';
             renderChronologyView();
             lucide.createIcons();
         }
 
         function deleteChronologyEntry(id) {
             state.chronologyEntries = (state.chronologyEntries || []).filter(x => x.id !== id);
-            if (editingChronologyId === id) editingChronologyId = null;
+            if (editingChronologyId === id) {
+                editingChronologyId = null;
+                pendingChronologyPhotoData = '';
+            }
             saveToStorage();
             renderChronologyView();
             lucide.createIcons();
-            showToast('Sanatçı kronolojiden silindi.', 'info');
+            showToast('Olay kronolojiden silindi.', 'info');
         }
 
         function renderChronologyView() {
@@ -5181,7 +5219,7 @@
             const q = chronologySearchQuery.toLowerCase().trim();
             const filteredEntries = allEntries.filter(item => {
                 if (!q) return true;
-                return `${item.year} ${item.artist} ${item.title} ${item.category} ${item.note}`.toLowerCase().includes(q);
+                return `${item.year} ${item.headline} ${item.subtitle} ${item.category} ${item.note}`.toLowerCase().includes(q);
             });
 
             const yearMap = new Map();
@@ -5205,7 +5243,7 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">
-                                ${filteredEntries.length} Sanatçı Kaydı
+                                ${filteredEntries.length} Olay Kaydı
                             </span>
                             ${minYear ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-zinc-900 text-purple-300 border border-purple-500/30">${minYear} → ${maxYear}</span>` : ''}
                         </div>
@@ -5213,13 +5251,13 @@
                             <i data-lucide="history" class="w-6 h-6 text-amber-400"></i>
                             <span>Türkçe Rap Kronolojisi</span>
                         </h2>
-                        <p class="text-xs sm:text-sm text-zinc-400">Geçmişten günümüze eklediğimiz sanatçılar ve Türkçe rap tarihindeki dönüm noktaları.</p>
+                        <p class="text-xs sm:text-sm text-zinc-400">Geçmişten günümüze Türkçe rap tarihindeki önemli olaylar, dönemler ve kilometre taşları.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
                         <div class="relative w-full sm:w-56">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input id="chrono-search-input" type="text" value="${escapeHTML(chronologySearchQuery)}" oninput="onChronologySearchInput(this.value)" placeholder="Yıl veya sanatçı ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <input id="chrono-search-input" type="text" value="${escapeHTML(chronologySearchQuery)}" oninput="onChronologySearchInput(this.value)" placeholder="Yıl veya olay ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <button type="button" onclick="toggleChronologySortDirection()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition-colors">
                             <i data-lucide="${chronologySortDirection === 'asc' ? 'arrow-up-narrow-wide' : 'arrow-down-wide-narrow'}" class="w-4 h-4"></i>
@@ -5228,12 +5266,12 @@
                     </div>
                 </div>
 
-                <!-- Sanatçı Ekleme Formu -->
+                <!-- Olay Ekleme Formu -->
                 <form onsubmit="handleChronologySubmit(event)" class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                            <i data-lucide="${editingItem ? 'pencil' : 'user-plus'}" class="w-4 h-4"></i>
-                            <span>${editingItem ? 'Sanatçı Kaydını Düzenle' : 'Kronolojiye Sanatçı Ekle'}</span>
+                            <i data-lucide="${editingItem ? 'pencil' : 'calendar-plus'}" class="w-4 h-4"></i>
+                            <span>${editingItem ? 'Olay Kaydını Düzenle' : 'Kronolojiye Olay Ekle'}</span>
                         </div>
                         ${editingItem ? `<button type="button" onclick="cancelEditChronologyEntry()" class="text-xs text-zinc-400 hover:text-white underline">Vazgeç</button>` : ''}
                     </div>
@@ -5241,32 +5279,56 @@
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-medium text-zinc-400 mb-1">Yıl *</label>
-                            <input id="chrono-input-year" type="number" min="1980" max="2030" required value="${editingItem ? editingItem.year : ''}" placeholder="Örn: 1998" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
+                            <input id="chrono-input-year" type="number" min="1980" max="2030" required value="${editingItem ? editingItem.year : ''}" placeholder="Örn: 1995" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div class="sm:col-span-4">
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Sanatçı / Grup *</label>
-                            <input id="chrono-input-artist" type="text" required value="${editingItem ? escapeHTML(editingItem.artist) : ''}" placeholder="Örn: Ceza, Sagopa Kajmer, Cartel..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Olay / Başlık *</label>
+                            <input id="chrono-input-headline" type="text" required value="${editingItem ? escapeHTML(editingItem.headline) : ''}" placeholder="Örn: Cartel'in Kuruluşu, Kadıköy Acil..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div class="sm:col-span-4">
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Dönüm Noktası / İlk İş (Opsiyonel)</label>
-                            <input id="chrono-input-title" type="text" value="${editingItem ? escapeHTML(editingItem.title) : ''}" placeholder="Örn: Nefret / İlk Demo / Çıkış Yılı" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">Alt Başlık / Detay (Opsiyonel)</label>
+                            <input id="chrono-input-subtitle" type="text" value="${editingItem ? escapeHTML(editingItem.subtitle) : ''}" placeholder="Örn: İlk Türkçe Rap Patlaması, Yeraltı Topluluğu..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-medium text-zinc-400 mb-1">Etiket</label>
                             <select id="chrono-input-category" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                ${['Sanatçı Çıkışı', 'Grup / Kolektif', 'Kilometre Taşı', 'Efsane Albüm', 'Yeni Dalga'].map(cat =>
+                                ${['Kilometre Taşı', 'Sanatçı / Grup', 'Efsane Albüm', 'Olay / Dönem', 'Yeni Dalga'].map(cat =>
                                     `<option value="${cat}" ${editingItem && editingItem.category === cat ? 'selected' : ''}>${cat}</option>`
                                 ).join('')}
                             </select>
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                        <input id="chrono-input-note" type="text" value="${editingItem ? escapeHTML(editingItem.note) : ''}" placeholder="Sanatçı hakkında kısa not (Opsiyonel)..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
-                        <button id="chrono-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 via-purple-600 to-cyan-600 hover:opacity-95 text-white shadow-lg transition-all flex items-center justify-center gap-1.5 shrink-0">
-                            <i data-lucide="${editingItem ? 'check' : 'plus'}" class="w-4 h-4"></i>
-                            <span>${editingItem ? 'Değişiklikleri Kaydet' : 'Sanatçıyı Ekle'}</span>
-                        </button>
+                    <!-- Fotoğraf Yükleme & Not Satırı -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                        <div class="lg:col-span-5 flex items-center gap-3 bg-zinc-950/90 border border-zinc-800 rounded-xl p-2.5">
+                            <div id="chrono-photo-preview-box" class="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
+                                ${pendingChronologyPhotoData
+                                    ? `<img src="${escapeHTML(pendingChronologyPhotoData)}" alt="Önizleme" class="w-full h-full object-cover">`
+                                    : `<i data-lucide="image" class="w-5 h-5 text-zinc-500"></i>`
+                                }
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="document.getElementById('chrono-photo-file-input').click()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35 text-[11px] font-semibold flex items-center gap-1 transition-colors">
+                                        <i data-lucide="camera" class="w-3 h-3"></i> Fotoğraf Seç
+                                    </button>
+                                    <button id="chrono-photo-clear-btn" type="button" onclick="clearChronologyPendingPhoto()" class="${pendingChronologyPhotoData ? '' : 'hidden'} px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-medium transition-colors">
+                                        Kaldır
+                                    </button>
+                                    <input id="chrono-photo-file-input" type="file" accept="image/*" class="hidden" onchange="handleChronologyPhotoFileChange(event)">
+                                </div>
+                                <input id="chrono-input-photo-url" type="url" value="${pendingChronologyPhotoData.startsWith('http') ? escapeHTML(pendingChronologyPhotoData) : ''}" oninput="onChronologyPhotoUrlInput(this.value)" placeholder="Veya fotoğraf URL yapıştır (Opsiyonel)..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1 text-[11px] text-zinc-300 focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 flex flex-col sm:flex-row items-stretch gap-2.5">
+                            <textarea id="chrono-input-note" rows="2" placeholder="Olay hakkında açıklama / hikaye (Uzun yazabilirsin)..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">${editingItem ? escapeHTML(editingItem.note) : ''}</textarea>
+                            <button id="chrono-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 via-purple-600 to-cyan-600 hover:opacity-95 text-white shadow-lg transition-all flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="${editingItem ? 'check' : 'plus'}" class="w-4 h-4"></i>
+                                <span>${editingItem ? 'Kaydet' : 'Olayı Ekle'}</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
 
@@ -5274,7 +5336,7 @@
                 ${sortedYears.length === 0 ? `
                     <div class="glass-panel rounded-2xl p-12 text-center space-y-2 border border-zinc-800/80">
                         <h3 class="text-base font-semibold text-zinc-200">Kronoloji henüz boş</h3>
-                        <p class="text-xs text-zinc-400">Yukarıdaki formdan yıl ve sanatçı adını girerek kronolojiyi oluşturmaya başlayabilirsin.</p>
+                        <p class="text-xs text-zinc-400">Yukarıdaki formdan yıl, olay başlığı ve fotoğraf ekleyerek kronolojiyi oluşturmaya başlayabilirsin.</p>
                     </div>
                 ` : `
                     <!-- Hızlı Yıl Atlama Şeridi -->
@@ -5289,7 +5351,7 @@
 
                     <div class="relative pl-6 sm:pl-10 border-l-2 border-amber-500/40 space-y-8 my-4 ml-2">
                         ${sortedYears.map(year => {
-                            const itemsInYear = yearMap.get(year).sort((a, b) => a.artist.localeCompare(b.artist, 'tr'));
+                            const itemsInYear = yearMap.get(year).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                             const eraLabel = getEraLabelForYear(year);
                             const showEraBanner = eraLabel !== lastEraShown;
                             if (showEraBanner) lastEraShown = eraLabel;
@@ -5309,47 +5371,41 @@
 
                                     <div class="flex items-center gap-3 mb-3">
                                         <span class="text-2xl sm:text-3xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-purple-300 to-cyan-300">${year}</span>
-                                        <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">${itemsInYear.length} sanatçı</span>
+                                        <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">${itemsInYear.length} olay</span>
                                     </div>
 
-                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                                        ${itemsInYear.map(item => {
-                                            const primaryArt = splitArtists(item.artist)[0] || item.artist;
-                                            const customArtistPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(primaryArt)];
-                                            const archiveCover = (state.records || []).find(r => r.cover && recordMatchesArtist(r, primaryArt))?.cover || '';
-                                            const displayCover = item.cover || customArtistPhoto || archiveCover || '';
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                                        ${itemsInYear.map(item => `
+                                            <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/25 hover:border-amber-400/55 transition-all flex flex-col gap-3">
+                                                ${item.cover ? `
+                                                    <div class="w-full h-44 sm:h-52 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden">
+                                                        <img src="${escapeHTML(item.cover)}" alt="${escapeHTML(item.headline)}" class="w-full h-full object-cover">
+                                                    </div>
+                                                ` : ''}
 
-                                            return `
-                                                <article class="glass-panel rounded-2xl p-4 border border-amber-500/25 hover:border-amber-400/55 transition-all flex flex-col justify-between gap-2.5">
-                                                    <div class="flex items-start gap-3">
-                                                        <div class="w-14 h-14 rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
-                                                            ${displayCover
-                                                                ? `<img src="${escapeHTML(displayCover)}" alt="${escapeHTML(item.artist)}" class="w-full h-full object-cover">`
-                                                                : `<i data-lucide="mic-2" class="w-6 h-6 text-amber-400"></i>`
-                                                            }
-                                                        </div>
-                                                        <div class="min-w-0 flex-1">
-                                                            <div class="flex items-center justify-between gap-1.5">
-                                                                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border bg-amber-500/15 text-amber-300 border-amber-500/35 truncate">${escapeHTML(item.category)}</span>
-                                                                <div class="flex items-center gap-1 shrink-0">
-                                                                    <button type="button" onclick="startEditChronologyEntry('${item.id}')" class="p-1 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-zinc-800" title="Düzenle">
-                                                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                                                    </button>
-                                                                    <button type="button" onclick="deleteChronologyEntry('${item.id}')" class="p-1 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800" title="Sil">
-                                                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                            <div class="text-base font-extrabold text-white mt-1 truncate">
-                                                                ${renderClickableArtistsHTML(item.artist, 'text-white')}
-                                                            </div>
-                                                            ${item.title ? `<div class="text-xs font-medium text-amber-200/90 truncate mt-0.5">${escapeHTML(item.title)}</div>` : ''}
-                                                            ${item.note ? `<p class="text-[11px] text-zinc-400 mt-1 line-clamp-2 italic">"${escapeHTML(item.note)}"</p>` : ''}
+                                                <div class="min-w-0 flex-1 space-y-1.5">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border bg-amber-500/15 text-amber-300 border-amber-500/35">${escapeHTML(item.category)}</span>
+                                                        <div class="flex items-center gap-1 shrink-0">
+                                                            <button type="button" onclick="startEditChronologyEntry('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-zinc-800" title="Düzenle">
+                                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                                            </button>
+                                                            <button type="button" onclick="deleteChronologyEntry('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800" title="Sil">
+                                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                            </button>
                                                         </div>
                                                     </div>
-                                                </article>
-                                            `;
-                                        }).join('')}
+
+                                                    <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug break-words">
+                                                        ${escapeHTML(item.headline)}
+                                                    </h3>
+
+                                                    ${item.subtitle ? `<div class="text-xs sm:text-sm font-medium text-amber-200/90 break-words">${escapeHTML(item.subtitle)}</div>` : ''}
+
+                                                    ${item.note ? `<p class="text-xs sm:text-sm text-zinc-300 pt-1 leading-relaxed whitespace-pre-wrap break-words">${escapeHTML(item.note)}</p>` : ''}
+                                                </div>
+                                            </article>
+                                        `).join('')}
                                     </div>
                                 </div>
                             `;
