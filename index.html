@@ -5399,9 +5399,9 @@
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                                         ${itemsInYear.map(item => `
-                                            <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/25 hover:border-amber-400/55 transition-all flex flex-col gap-3">
+                                            <article class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/25 hover:border-amber-400/55 transition-all flex flex-col sm:flex-row items-start gap-4">
                                                 ${item.cover ? `
-                                                    <div class="w-full h-44 sm:h-52 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden">
+                                                    <div class="w-28 h-28 sm:w-32 sm:h-32 aspect-square rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden"> shrink-0
                                                         <img src="${escapeHTML(item.cover)}" alt="${escapeHTML(item.headline)}" class="w-full h-full object-cover">
                                                     </div>
                                                 ` : ''}
