@@ -629,6 +629,7 @@
                             <option value="Efkar">Efkar</option>
                             <option value="Hype">Hype</option>
                             <option value="Chill">Chill</option>
+                            <option value="Protest">Protest</option>
                             <option value="Diss">Diss</option>
                             <option value="Efsane">Efsane</option>
                         </select>
@@ -3703,7 +3704,7 @@
         function renderVibePills() {
             const container = document.getElementById('vibe-pills');
             if (!container) return;
-            const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Efsane'];
+            const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
             const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
             const vibes = ['all', ...new Set([...defaultVibes, ...extraVibes])];
 
