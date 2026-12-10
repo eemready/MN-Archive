@@ -373,6 +373,15 @@
                         <div class="text-[9px] uppercase tracking-wider text-zinc-500 mt-1">Saniye</div>
                     </div>
                 </div>
+
+                <!-- Release Night Haftalık Çıkacak Şarkılar (Dinamik Satırlar) -->
+                <div class="pt-2 border-t border-zinc-800/70 space-y-1.5">
+                    <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                        <span>Bu Hafta Çıkacaklar</span>
+                        <span id="rn-tracks-count" class="font-mono text-amber-300/90">0</span>
+                    </div>
+                    <div id="rn-tracks-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                </div>
             </div>
 
             <!-- Özet İstatistik Kartı -->
@@ -1600,6 +1609,7 @@
             unreleasedDemos: [],
             chronologyEntries: [],
             sampleEntries: [],
+            releaseNightTracks: ['', '', ''],
             artistPhotos: {},
             curatedLists: {
                 u1_top100: [],
@@ -1726,6 +1736,7 @@
                     state.unreleasedDemos = sanitizeDemosList(remoteData.unreleasedDemos);
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
+                    state.releaseNightTracks = normalizeReleaseNightTracks(remoteData.releaseNightTracks);
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
 
@@ -1739,6 +1750,7 @@
                         unreleasedDemos: state.unreleasedDemos || [],
                         chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
+                        releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
                         settings: state.settings
@@ -1770,6 +1782,7 @@
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
+                releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings,
@@ -1803,6 +1816,7 @@
                     state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
                     state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
+                    state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
 
                     if (parsed.curatedLists) {
                         state.curatedLists = {
@@ -1838,6 +1852,7 @@
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
+                releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 settings: state.settings
@@ -3746,6 +3761,7 @@
         function renderApp() {
             updateTabNavigationUI();
             updateStats();
+            renderReleaseNightTracks();
 
             if (state.activeTab === 'artists') {
                 renderArtistsPanelView();
@@ -4787,7 +4803,8 @@
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
                 chronologyEntries: state.chronologyEntries || [],
-                        sampleEntries: state.sampleEntries || [],
+                sampleEntries: state.sampleEntries || [],
+                releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 artistPhotos: state.artistPhotos || {},
                 curatedLists: state.curatedLists
             };
@@ -4851,6 +4868,9 @@
                     }
                     if (parsed.sampleEntries) {
                         state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
+                    }
+                    if (parsed.releaseNightTracks) {
+                        state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
                     }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
                         state.artistPhotos = parsed.artistPhotos;
@@ -4919,6 +4939,18 @@
                             const exists = state.sampleEntries.some(ex => ex.id === incSmp.id);
                             if (!exists) state.sampleEntries.unshift(incSmp);
                         });
+                    }
+
+                    if (parsed.releaseNightTracks) {
+                        const existingNonEmpty = normalizeReleaseNightTracks(state.releaseNightTracks).filter(t => t.trim() !== '');
+                        const incomingNonEmpty = normalizeReleaseNightTracks(parsed.releaseNightTracks).filter(t => t.trim() !== '');
+                        const merged = [...existingNonEmpty];
+                        incomingNonEmpty.forEach(t => {
+                            if (!merged.some(m => m.toLocaleLowerCase('tr-TR') === t.toLocaleLowerCase('tr-TR'))) {
+                                merged.push(t);
+                            }
+                        });
+                        state.releaseNightTracks = normalizeReleaseNightTracks(merged);
                     }
 
                     if (parsed.curatedLists) {
@@ -5117,10 +5149,138 @@
             sEl.innerText = pad(seconds);
         }
 
+        function normalizeReleaseNightTracks(raw) {
+            let arr = [];
+            if (Array.isArray(raw)) {
+                arr = raw.map(v => (v === null || v === undefined) ? '' : String(v));
+            } else if (raw && typeof raw === 'object') {
+                arr = Object.keys(raw)
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map(k => (raw[k] === null || raw[k] === undefined) ? '' : String(raw[k]));
+            }
+            // Sondaki fazladan boş satırları temizle, sadece en sonda 1 boş satır bırak
+            while (arr.length > 0 && arr[arr.length - 1].trim() === '') {
+                arr.pop();
+            }
+            arr.push('');
+            // Default olarak en az 3 satır olsun
+            while (arr.length < 3) {
+                arr.push('');
+            }
+            return arr;
+        }
+
+        function updateReleaseNightTracksBadge() {
+            const countEl = document.getElementById('rn-tracks-count');
+            if (!countEl) return;
+            const filledCount = (state.releaseNightTracks || []).filter(t => String(t || '').trim() !== '').length;
+            countEl.innerText = filledCount;
+        }
+
+        function renderReleaseNightTracks() {
+            const listEl = document.getElementById('rn-tracks-list');
+            if (!listEl) return;
+
+            const activeEl = document.activeElement;
+            const focusedIdx = (activeEl && activeEl.dataset && activeEl.dataset.rnIdx !== undefined)
+                ? Number(activeEl.dataset.rnIdx)
+                : null;
+            const selStart = focusedIdx !== null ? activeEl.selectionStart : null;
+            const selEnd = focusedIdx !== null ? activeEl.selectionEnd : null;
+
+            state.releaseNightTracks = normalizeReleaseNightTracks(state.releaseNightTracks);
+            updateReleaseNightTracksBadge();
+
+            listEl.innerHTML = state.releaseNightTracks.map((val, idx) => {
+                const hasText = val.trim().length > 0;
+                return `
+                    <div class="flex items-center gap-1.5 group">
+                        <span class="font-mono text-[10px] w-4 text-right shrink-0 ${hasText ? 'text-amber-300 font-bold' : 'text-zinc-600'}">${idx + 1}.</span>
+                        <input
+                            type="text"
+                            data-rn-idx="${idx}"
+                            value="${escapeHTML(val)}"
+                            oninput="onReleaseNightTrackInput(${idx}, this.value)"
+                            onkeydown="onReleaseNightTrackKeydown(event, ${idx})"
+                            placeholder="Sanatçı - Şarkı..."
+                            class="w-full bg-zinc-950/85 border border-zinc-800/90 focus:border-amber-400/60 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
+                        >
+                        ${hasText ? `
+                            <button type="button" onclick="removeReleaseNightTrack(${idx})" class="p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-zinc-900 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" title="Satırı sil">
+                                <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+
+            if (focusedIdx !== null) {
+                const targetInput = listEl.querySelector(`input[data-rn-idx="${focusedIdx}"]`);
+                if (targetInput) {
+                    targetInput.focus();
+                    if (selStart !== null && selEnd !== null) {
+                        try { targetInput.setSelectionRange(selStart, selEnd); } catch (e) {}
+                    }
+                }
+            }
+        }
+
+        function onReleaseNightTrackInput(idx, value) {
+            if (!Array.isArray(state.releaseNightTracks)) {
+                state.releaseNightTracks = normalizeReleaseNightTracks([]);
+            }
+            const prevLen = state.releaseNightTracks.length;
+            state.releaseNightTracks[idx] = value;
+
+            const normalized = normalizeReleaseNightTracks(state.releaseNightTracks);
+            const lengthChanged = normalized.length !== prevLen;
+            state.releaseNightTracks = normalized;
+
+            saveToStorage();
+            updateReleaseNightTracksBadge();
+
+            if (lengthChanged) {
+                renderReleaseNightTracks();
+            } else {
+                const rowInput = document.querySelector(`#rn-tracks-list input[data-rn-idx="${idx}"]`);
+                const numSpan = rowInput?.parentElement?.querySelector('span');
+                if (numSpan) {
+                    const hasText = value.trim().length > 0;
+                    numSpan.className = `font-mono text-[10px] w-4 text-right shrink-0 ${hasText ? 'text-amber-300 font-bold' : 'text-zinc-600'}`;
+                }
+            }
+        }
+
+        function onReleaseNightTrackKeydown(event, idx) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const nextInput = document.querySelector(`#rn-tracks-list input[data-rn-idx="${idx + 1}"]`);
+                if (nextInput) {
+                    nextInput.focus();
+                } else {
+                    state.releaseNightTracks.push('');
+                    renderReleaseNightTracks();
+                    const created = document.querySelector(`#rn-tracks-list input[data-rn-idx="${idx + 1}"]`);
+                    if (created) created.focus();
+                }
+            }
+        }
+
+        function removeReleaseNightTrack(idx) {
+            if (!Array.isArray(state.releaseNightTracks)) return;
+            state.releaseNightTracks.splice(idx, 1);
+            state.releaseNightTracks = normalizeReleaseNightTracks(state.releaseNightTracks);
+            saveToStorage();
+            renderReleaseNightTracks();
+        }
+
         function initReleaseNightCountdown() {
             updateReleaseNightCountdown();
             if (releaseNightTimer) clearInterval(releaseNightTimer);
             releaseNightTimer = setInterval(updateReleaseNightCountdown, 1000);
+            renderReleaseNightTracks();
         }
 
 
