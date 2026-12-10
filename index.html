@@ -1384,7 +1384,7 @@
                 if (latest) {
                     openLyricsModal(latest.title, latest.artist, latest.cover || '');
                 } else {
-                    showToast('Sözlerine bakmak için önce bir parça seç veya ekle kanki.', 'info');
+                    showToast('Sözlerine bakmak için önce bir parça seç veya ekle.', 'info');
                 }
                 return;
             }
@@ -1983,7 +1983,7 @@
             const file = fileInput?.files?.[0];
 
             if (!title || !file) {
-                showToast('Şarkı adı ve MP3 dosyası seçmelisin kanki.', 'error');
+                showToast('Şarkı adı ve MP3 dosyası seçmelisin.', 'error');
                 return;
             }
 
@@ -2778,7 +2778,7 @@
             const title = document.getElementById('input-title').value.trim();
             const artist = document.getElementById('input-artist').value.trim();
             if (!title) {
-                showToast('Önce parça adını yaz kanki.', 'info');
+                showToast('Önce parça adını yaz.', 'info');
                 return;
             }
             showToast('Çıkış yılı sorgulanıyor...', 'info');
@@ -2798,7 +2798,7 @@
             const nextBtn = document.getElementById('next-cover-btn');
 
             if (!title && !artist) {
-                if (isManualClick) showToast('Önce parça veya sanatçı adını yaz kanki.', 'info');
+                if (isManualClick) showToast('Önce parça veya sanatçı adını yaz.', 'info');
                 return;
             }
 
@@ -3087,7 +3087,7 @@
             }
 
             if (Number.isFinite(cfg.max) && list.length >= cfg.max) {
-                showToast(`${cfg.getTitle()} dolu (${cfg.max}/${cfg.max})! Önce listeden bir şarkı çıkar kanki.`, 'error');
+                showToast(`${cfg.getTitle()} dolu (${cfg.max}/${cfg.max})! Önce listeden bir şarkı çıkar.`, 'error');
                 return;
             }
 
@@ -3510,7 +3510,7 @@
             const alsoArchive = document.getElementById('curated-also-archive').checked;
 
             if (isTrackInCuratedList(cfg.key, title, artist) !== -1) {
-                showToast('Bu şarkı bu listede zaten mevcut kanki!', 'error');
+                showToast('Bu şarkı bu listede zaten mevcut !', 'error');
                 return;
             }
 
@@ -3753,7 +3753,7 @@
         function clearSampleData() {
             const hasSamples = state.records.some(r => r.isSample);
             if (!hasSamples) {
-                showToast('Zaten örnek veri kalmamış kanki.', 'info');
+                showToast('Zaten örnek veri kalmamış.', 'info');
                 return;
             }
             state.records = state.records.filter(r => !r.isSample);
@@ -4685,7 +4685,7 @@
             if (mode === 'album') {
                 const tracks = parseAlbumTrackLines(document.getElementById('input-album-tracks').value);
                 if (tracks.length === 0) {
-                    showToast('Albüme eklenecek en az 1 şarkı satırı yazmalısın kanki.', 'error');
+                    showToast('Albüme eklenecek en az 1 şarkı satırı yazmalısın.', 'error');
                     return;
                 }
 
@@ -4840,7 +4840,7 @@
         function importData(mode) {
             const raw = document.getElementById('import-code-box').value.trim();
             if (!raw) {
-                showToast('Önce gelen kodu yapıştırmalısın kanki!', 'error');
+                showToast('Önce gelen kodu yapıştırmalısın !', 'error');
                 return;
             }
 
@@ -5394,7 +5394,7 @@
             const submitBtn = document.getElementById('chrono-submit-btn');
 
             if (!year || !headline) {
-                showToast('Yıl ve olay başlığını girmelisin kanki.', 'error');
+                showToast('Yıl ve olay başlığını girmelisin.', 'error');
                 return;
             }
 
@@ -5731,7 +5731,7 @@
             const submitBtn = document.getElementById('sample-submit-btn');
 
             if (!sampleTitle || !sampleArtist || !usedTitle || !usedArtist) {
-                showToast('Sample şarkı ve kullanıldığı şarkı bilgilerini eksiksiz girmelisin kanki.', 'error');
+                showToast('Sample şarkı ve kullanıldığı şarkı bilgilerini eksiksiz girmelisin.', 'error');
                 return;
             }
 
