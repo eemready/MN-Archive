@@ -755,7 +755,7 @@
             </div>
 
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Ruans Top 100**, **Rotasyon (15)** ve **Unreleased Demo** kayıtlarının tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
+                Ortak arşiv kayıtları, puanlar, **Marwin &amp; Ruans Top 100**, **Rotasyon** ve **Unreleased Demo** kayıtlarının tamamı tek kod içinde paylaşılır. Kodu kopyalayıp gönderdiğinde karşı taraf tek tıkla birleştirebilir.
             </p>
 
             <div class="space-y-2">
@@ -1890,9 +1890,9 @@
 
         function updateTabNavigationUI() {
             document.getElementById('tab-label-u1-top100').innerText = `${state.settings.user1Name} Top 100`;
-            document.getElementById('tab-label-u1-recent15').innerText = `${state.settings.user1Name} Rotasyon (15)`;
+            document.getElementById('tab-label-u1-recent15').innerText = `${state.settings.user1Name} Rotasyon`;
             document.getElementById('tab-label-u2-top100').innerText = `${state.settings.user2Name} Top 100`;
-            document.getElementById('tab-label-u2-recent15').innerText = `${state.settings.user2Name} Rotasyon (15)`;
+            document.getElementById('tab-label-u2-recent15').innerText = `${state.settings.user2Name} Rotasyon`;
             const u1Head = document.getElementById('sidebar-u1-heading');
             const u2Head = document.getElementById('sidebar-u2-heading');
             if (u1Head) u1Head.innerText = `${state.settings.user1Name} Listeleri`;
@@ -3155,9 +3155,9 @@
 
         function getCuratedQuickBadgesHTML(record) {
             const badges = [
-                { key: 'u1_top100', short: `${state.settings.user1Name} Top100`, theme: 'purple' },
+                { key: 'u1_top100', short: `${state.settings.user1Name} Top 100`, theme: 'purple' },
                 { key: 'u1_recent15', short: `${state.settings.user1Name} 15`, theme: 'purple' },
-                { key: 'u2_top100', short: `${state.settings.user2Name} Top100`, theme: 'cyan' },
+                { key: 'u2_top100', short: `${state.settings.user2Name} Top 100`, theme: 'cyan' },
                 { key: 'u2_recent15', short: `${state.settings.user2Name} 15`, theme: 'cyan' },
                 { key: 'goat', short: 'G.O.A.T', theme: 'amber' }
             ];
