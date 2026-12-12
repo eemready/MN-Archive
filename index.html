@@ -2090,11 +2090,11 @@
                 const baseBtn = 'main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition-all';
                 if (isActive && isMonoTheme) {
                     btn.className = `${baseBtn} font-bold bg-white text-zinc-950 border border-white shadow-md`;
-                } else if (t === 'archive' ) {
+                } else if ( ) {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
-                } else if (t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat') {
+                } else if (t === 'archive' || t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
