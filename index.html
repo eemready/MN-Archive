@@ -2118,7 +2118,7 @@
             const samplesMain = document.getElementById('samples-main-section');
             const goatMain = document.getElementById('goat-main-section');
 
-            archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
+            if (archiveMain) archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
             if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
             if (demoMain) demoMain.classList.toggle('hidden', state.activeTab !== 'unreleased_demo');
