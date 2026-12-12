@@ -376,12 +376,6 @@
                             <span id="cloud-sync-text">Bağlanıyor</span>
                         </span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs text-zinc-400 mt-1">
-                        <input id="user1-name-input" type="text" value="Marwin" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-purple-500/50 focus:border-purple-500 text-purple-300 font-semibold w-16 outline-none text-xs">
-                        <span>&amp;</span>
-                        <input id="user2-name-input" type="text" value="Ruans" onchange="updateUserNames()" class="bg-transparent border-b border-transparent hover:border-cyan-500/50 focus:border-cyan-500 text-cyan-300 font-semibold w-16 outline-none text-xs">
-                        <span class="hidden sm:inline text-zinc-600">• Ortak Müzik Veritabanı</span>
-                    </div>
                 </div>
             </div>
 
@@ -3805,8 +3799,10 @@
 
         function applySettingsToUI() {
             const portalTitleEl = document.getElementById('portal-title'); if (portalTitleEl) portalTitleEl.innerText = state.settings.title;
-            document.getElementById('user1-name-input').value = state.settings.user1Name;
-            document.getElementById('user2-name-input').value = state.settings.user2Name;
+            const u1Input = document.getElementById('user1-name-input');
+            const u2Input = document.getElementById('user2-name-input');
+            if (u1Input) u1Input.value = state.settings.user1Name;
+            if (u2Input) u2Input.value = state.settings.user2Name;
             
             document.getElementById('filter-btn-user1').innerText = state.settings.user1Name;
             document.getElementById('filter-btn-user2').innerText = state.settings.user2Name;
@@ -3816,8 +3812,10 @@
         }
 
         function updateUserNames() {
-            const u1 = document.getElementById('user1-name-input').value.trim() || 'Marwin';
-            const u2 = document.getElementById('user2-name-input').value.trim() || 'Ruans';
+            const u1El = document.getElementById('user1-name-input');
+            const u2El = document.getElementById('user2-name-input');
+            const u1 = (u1El ? u1El.value.trim() : '') || state.settings.user1Name || 'Marwin';
+            const u2 = (u2El ? u2El.value.trim() : '') || state.settings.user2Name || 'Ruans';
             state.settings.user1Name = u1;
             state.settings.user2Name = u2;
             saveToStorage();
