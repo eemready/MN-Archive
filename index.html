@@ -28,14 +28,14 @@
         }
         .glass-panel {
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(168, 85, 247, 0.04) 100%);
-            backdrop-filter: blur(26px) saturate(185%) contrast(105%);
-            -webkit-backdrop-filter: blur(26px) saturate(185%) contrast(105%);
+            backdrop-filter: blur(14px) saturate(155%);
+            -webkit-backdrop-filter: blur(14px) saturate(155%);
             border: 1px solid rgba(255, 255, 255, 0.14) !important;
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.28),
-                inset 0 -1px 1px rgba(255, 255, 255, 0.05),
-                0 12px 36px -8px rgba(0, 0, 0, 0.65);
-            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+                inset 0 1px 1px rgba(255, 255, 255, 0.24),
+                0 10px 28px -8px rgba(0, 0, 0, 0.62);
+            contain: layout style;
+            transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .glass-panel:hover {
             border-color: rgba(255, 255, 255, 0.24) !important;
@@ -45,11 +45,11 @@
                 0 16px 42px -8px rgba(0, 0, 0, 0.72);
         }
         header {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(12, 14, 24, 0.55) 100%) !important;
-            backdrop-filter: blur(28px) saturate(190%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(12, 14, 24, 0.68) 100%) !important;
+            backdrop-filter: blur(18px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
             border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
-            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 30px rgba(0, 0, 0, 0.45);
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 26px rgba(0, 0, 0, 0.45);
         }
         #record-modal > div,
         #curated-add-modal > div,
@@ -57,12 +57,12 @@
         #track-note-modal > div,
         #artist-page-modal > div,
         #lyrics-modal > div {
-            background: linear-gradient(145deg, rgba(28, 30, 44, 0.72) 0%, rgba(14, 16, 26, 0.84) 100%) !important;
-            backdrop-filter: blur(32px) saturate(190%) !important;
-            -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+            background: linear-gradient(145deg, rgba(28, 30, 44, 0.86) 0%, rgba(14, 16, 26, 0.92) 100%) !important;
+            backdrop-filter: blur(18px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
             border: 1px solid rgba(255, 255, 255, 0.18) !important;
             box-shadow:
-                inset 0 1px 1.5px rgba(255, 255, 255, 0.32),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
                 0 24px 60px rgba(0, 0, 0, 0.8) !important;
         }
         :root {
@@ -72,8 +72,6 @@
         textarea {
             background-color: rgba(255, 255, 255, 0.05) !important;
             border-color: rgba(255, 255, 255, 0.13) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
         select {
@@ -105,18 +103,23 @@
         }
 
         .curated-drag-item {
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, background 0.15s ease;
         }
         .curated-drag-item.dragging {
-            opacity: 0.45;
-            transform: scale(0.99);
-            border-color: rgba(168, 85, 247, 0.7) !important;
+            opacity: 0.42;
+            border-color: rgba(168, 85, 247, 0.75) !important;
+            background: rgba(168, 85, 247, 0.08) !important;
         }
         .curated-drag-item.drag-over-top {
-            border-top: 2px solid #22d3ee !important;
+            box-shadow: 0 -3px 0 0 #22d3ee, 0 10px 28px -8px rgba(0, 0, 0, 0.62) !important;
+            border-top-color: #22d3ee !important;
         }
         .curated-drag-item.drag-over-bottom {
-            border-bottom: 2px solid #22d3ee !important;
+            box-shadow: 0 3px 0 0 #22d3ee, 0 10px 28px -8px rgba(0, 0, 0, 0.62) !important;
+            border-bottom-color: #22d3ee !important;
+        }
+        #curated-sortable-list.is-sorting .curated-drag-item:not(.dragging) * {
+            pointer-events: none;
         }
         .drag-handle {
             touch-action: none;
@@ -130,7 +133,7 @@
         @keyframes subtleFadeZoomIn {
             from {
                 opacity: 0;
-                transform: scale(0.985) translateY(4px);
+                transform: scale(0.99) translateY(3px);
             }
             to {
                 opacity: 1;
@@ -141,7 +144,7 @@
         @keyframes modalSmoothIn {
             from {
                 opacity: 0;
-                transform: scale(0.975) translateY(6px);
+                transform: scale(0.98) translateY(5px);
             }
             to {
                 opacity: 1;
@@ -150,7 +153,7 @@
         }
 
         main > section:not(.hidden) {
-            animation: subtleFadeZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: subtleFadeZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         #record-modal:not(.hidden) > div,
@@ -159,23 +162,17 @@
         #track-note-modal:not(.hidden) > div,
         #artist-page-modal:not(.hidden) > div,
         #lyrics-modal:not(.hidden) > div {
-            animation: modalSmoothIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: modalSmoothIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         article.glass-panel,
-        button.glass-panel,
-        .curated-drag-item.glass-panel {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease !important;
-            will-change: transform;
+        button.glass-panel {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease !important;
         }
 
         article.glass-panel:hover,
         button.glass-panel:hover {
-            transform: translateY(-2px) scale(1.012);
-        }
-
-        .curated-drag-item.glass-panel:hover:not(.dragging) {
-            transform: scale(1.006);
+            transform: translateY(-2px) scale(1.01);
         }
 
         article.glass-panel:active,
@@ -207,7 +204,7 @@
         }
 
         /* Özel İmleç (Attığın Görseldeki Siyah Dolgulu Beyaz Konturlu Eğik Ok) */
-        *, *::before, *::after {
+        html, body, button, a, select, label, [role="button"], .cursor-pointer, .drag-handle {
             cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cdefs%3E%3Cfilter id='cs' x='-20%25' y='-20%25' width='150%25' height='150%25'%3E%3CfeDropShadow dx='0.8' dy='1.4' stdDeviation='1.1' flood-color='%23000000' flood-opacity='0.55'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23cs)'%3E%3Cpath d='M4 3 L4 22.5 L8.8 17.7 L12.3 25.4 L15.2 24.1 L11.7 16.4 L18.5 16.4 Z' fill='%230b0b0f' stroke='%23ffffff' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 4 3, auto !important;
         }
         input[type="text"],
@@ -278,9 +275,11 @@
             border-color: rgba(255, 255, 255, 0.75) !important;
         }
         html.theme-mono .curated-drag-item.drag-over-top {
+            box-shadow: 0 -3px 0 0 #ffffff, 0 10px 28px -8px rgba(0, 0, 0, 0.62) !important;
             border-top-color: #ffffff !important;
         }
         html.theme-mono .curated-drag-item.drag-over-bottom {
+            box-shadow: 0 3px 0 0 #ffffff, 0 10px 28px -8px rgba(0, 0, 0, 0.62) !important;
             border-bottom-color: #ffffff !important;
         }
         /* Sayfa içindeki tüm renkli Tailwind vurgularını siyah/beyaz/gri tonlarına dönüştür */
@@ -306,17 +305,24 @@
             background-color: rgba(255, 255, 255, 0.12) !important;
         }
         html.theme-mono button[class*="from-purple-"],
+        html.theme-mono button[class*="from-amber-"],
+        html.theme-mono button[class*="to-purple-"],
         html.theme-mono button[class*="bg-purple-600"],
-        html.theme-mono button[class*="bg-cyan-600"] {
+        html.theme-mono button[class*="bg-cyan-600"],
+        html.theme-mono button[class*="bg-amber-500"]:not([class*="/"]) {
             background-image: linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%) !important;
             background-color: #ffffff !important;
             color: #09090b !important;
             box-shadow: 0 8px 24px rgba(255, 255, 255, 0.14) !important;
         }
         html.theme-mono button[class*="from-purple-"] *,
+        html.theme-mono button[class*="from-amber-"] *,
+        html.theme-mono button[class*="to-purple-"] *,
         html.theme-mono button[class*="bg-purple-600"] *,
-        html.theme-mono button[class*="bg-cyan-600"] * {
+        html.theme-mono button[class*="bg-cyan-600"] *,
+        html.theme-mono button[class*="bg-amber-500"]:not([class*="/"]) * {
             color: #09090b !important;
+            stroke: #09090b !important;
         }
         html.theme-mono [class*="from-purple-"][class*="bg-clip-text"] {
             background-image: linear-gradient(90deg, #ffffff 0%, #d4d4d8 50%, #a1a1aa 100%) !important;
@@ -1758,15 +1764,20 @@
             }
         }
 
+        let archiveScrollTicking = false;
         window.addEventListener('scroll', () => {
-            if (state.activeTab !== 'archive') return;
-            const totalFiltered = getFilteredAndSortedRecords().length;
-            if (archiveVisibleCount >= totalFiltered) return;
+            if (archiveScrollTicking || state.activeTab !== 'archive') return;
+            archiveScrollTicking = true;
+            requestAnimationFrame(() => {
+                archiveScrollTicking = false;
+                const totalFiltered = getFilteredAndSortedRecords().length;
+                if (archiveVisibleCount >= totalFiltered) return;
 
-            const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 400);
-            if (nearBottom) {
-                loadNextArchiveBatch(totalFiltered);
-            }
+                const nearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 400);
+                if (nearBottom) {
+                    loadNextArchiveBatch(totalFiltered);
+                }
+            });
         }, { passive: true });
 
         let state = {
@@ -1945,24 +1956,30 @@
             }
         }
 
+        let firebasePushTimer = null;
         function pushStateToFirebase() {
             if (!dbRef || !isFirebaseReady || isApplyingRemoteUpdate) return;
-            const payload = JSON.parse(JSON.stringify({
-                records: state.records,
-                albumsEp: state.albumsEp || [],
-                unreleasedDemos: state.unreleasedDemos || [],
-                chronologyEntries: state.chronologyEntries || [],
-                        sampleEntries: state.sampleEntries || [],
-                releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
-                curatedLists: state.curatedLists,
-                artistPhotos: state.artistPhotos || {},
-                settings: state.settings,
-                updatedAt: Date.now()
-            }));
-            dbRef.set(payload).catch(err => {
-                console.error('Firebase yazma hatası:', err);
-                showToast('Buluta kaydedilirken hata oluştu.', 'error');
-            });
+            if (firebasePushTimer) clearTimeout(firebasePushTimer);
+            firebasePushTimer = setTimeout(() => {
+                firebasePushTimer = null;
+                if (!dbRef || !isFirebaseReady || isApplyingRemoteUpdate) return;
+                const payload = JSON.parse(JSON.stringify({
+                    records: state.records,
+                    albumsEp: state.albumsEp || [],
+                    unreleasedDemos: state.unreleasedDemos || [],
+                    chronologyEntries: state.chronologyEntries || [],
+                    sampleEntries: state.sampleEntries || [],
+                    releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
+                    curatedLists: state.curatedLists,
+                    artistPhotos: state.artistPhotos || {},
+                    settings: state.settings,
+                    updatedAt: Date.now()
+                }));
+                dbRef.set(payload).catch(err => {
+                    console.error('Firebase yazma hatası:', err);
+                    showToast('Buluta kaydedilirken hata oluştu.', 'error');
+                });
+            }, 220);
         }
 
         function normalizeRecordRatings(rec) {
@@ -3373,9 +3390,48 @@
         }
 
         function clearCuratedDragVisuals() {
+            const container = document.getElementById('curated-sortable-list');
+            if (container) container.classList.remove('is-sorting');
             document.querySelectorAll('.curated-drag-item').forEach(el => {
                 el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
             });
+        }
+
+        function updateCuratedDropIndicator(items, fromIndex, clientY) {
+            if (!items || items.length === 0) return;
+
+            // Sayfa kenarına yaklaşıldığında yumuşak otomatik kaydırma
+            const edgeThreshold = 90;
+            if (clientY < edgeThreshold) {
+                window.scrollBy(0, -14);
+            } else if (clientY > window.innerHeight - edgeThreshold) {
+                window.scrollBy(0, 14);
+            }
+
+            let closestItem = items[0];
+            let closestDist = Infinity;
+            let insertAfter = false;
+
+            for (const item of items) {
+                const rect = item.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                const dist = Math.abs(clientY - midY);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestItem = item;
+                    insertAfter = clientY > midY;
+                }
+            }
+
+            const overIdx = Number(closestItem.dataset.index);
+            items.forEach(item => item.classList.remove('drag-over-top', 'drag-over-bottom'));
+
+            if (overIdx !== fromIndex) {
+                closestItem.classList.add(insertAfter ? 'drag-over-bottom' : 'drag-over-top');
+            }
+
+            curatedDragState.toIndex = overIdx;
+            curatedDragState.insertAfter = insertAfter;
         }
 
         function initCuratedDragAndDrop(listKey) {
@@ -3384,44 +3440,26 @@
 
             const items = Array.from(container.querySelectorAll('.curated-drag-item'));
 
-            // Masaüstü HTML5 Drag & Drop
+            // Kart içindeki görsel ve linklerin tarayıcı tarafından ayrı sürüklenmesini engelle
+            container.querySelectorAll('img, a').forEach(child => {
+                child.setAttribute('draggable', 'false');
+            });
+
+            // Masaüstü HTML5 Drag & Drop (Konteyner bazlı kesintisiz takip)
             items.forEach((el) => {
                 el.addEventListener('dragstart', (e) => {
+                    if (e.target && e.target.closest('button, a, input, textarea')) {
+                        e.preventDefault();
+                        return;
+                    }
                     const idx = Number(el.dataset.index);
                     curatedDragState = { listKey, fromIndex: idx, toIndex: idx, insertAfter: false };
-                    el.classList.add('dragging');
+                    container.classList.add('is-sorting');
+                    requestAnimationFrame(() => el.classList.add('dragging'));
                     if (e.dataTransfer) {
                         e.dataTransfer.effectAllowed = 'move';
                         e.dataTransfer.setData('text/plain', String(idx));
                     }
-                });
-
-                el.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    if (curatedDragState.fromIndex === null) return;
-                    const overIdx = Number(el.dataset.index);
-                    const rect = el.getBoundingClientRect();
-                    const isAfter = (e.clientY - rect.top) > rect.height / 2;
-
-                    items.forEach(item => item.classList.remove('drag-over-top', 'drag-over-bottom'));
-                    if (overIdx !== curatedDragState.fromIndex) {
-                        el.classList.add(isAfter ? 'drag-over-bottom' : 'drag-over-top');
-                    }
-                    curatedDragState.toIndex = overIdx;
-                    curatedDragState.insertAfter = isAfter;
-                });
-
-                el.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    const { fromIndex, toIndex, insertAfter } = curatedDragState;
-                    clearCuratedDragVisuals();
-                    if (fromIndex === null || toIndex === null) return;
-
-                    let targetIndex = insertAfter ? toIndex + 1 : toIndex;
-                    if (fromIndex < targetIndex) targetIndex -= 1;
-
-                    curatedDragState = { listKey: null, fromIndex: null, toIndex: null, insertAfter: false };
-                    reorderCuratedItem(listKey, fromIndex, targetIndex);
                 });
 
                 el.addEventListener('dragend', () => {
@@ -3430,46 +3468,59 @@
                 });
             });
 
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (curatedDragState.fromIndex === null) return;
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                updateCuratedDropIndicator(items, curatedDragState.fromIndex, e.clientY);
+            });
+
+            container.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const { fromIndex, toIndex, insertAfter } = curatedDragState;
+                clearCuratedDragVisuals();
+                if (fromIndex === null || toIndex === null) return;
+
+                let targetIndex = insertAfter ? toIndex + 1 : toIndex;
+                if (fromIndex < targetIndex) targetIndex -= 1;
+
+                curatedDragState = { listKey: null, fromIndex: null, toIndex: null, insertAfter: false };
+                reorderCuratedItem(listKey, fromIndex, targetIndex);
+            });
+
             // Mobil & Dokunmatik (Pointer Events) Sürükle-Bırak
             const handles = Array.from(container.querySelectorAll('.drag-handle'));
             handles.forEach((handle) => {
                 handle.addEventListener('pointerdown', (e) => {
-                    if (e.pointerType === 'mouse') return; // Masaüstünde HTML5 DnD çalışır
+                    if (e.pointerType === 'mouse') return;
                     e.preventDefault();
                     const card = handle.closest('.curated-drag-item');
                     if (!card) return;
 
                     const fromIdx = Number(card.dataset.index);
-                    let currentOverIdx = fromIdx;
-                    let insertAfter = false;
+                    curatedDragState = { listKey, fromIndex: fromIdx, toIndex: fromIdx, insertAfter: false };
+                    container.classList.add('is-sorting');
                     card.classList.add('dragging');
 
                     const onPointerMove = (moveEv) => {
-                        const y = moveEv.clientY;
-                        items.forEach(item => item.classList.remove('drag-over-top', 'drag-over-bottom'));
-
-                        for (const item of items) {
-                            const rect = item.getBoundingClientRect();
-                            if (y >= rect.top && y <= rect.bottom) {
-                                currentOverIdx = Number(item.dataset.index);
-                                insertAfter = (y - rect.top) > rect.height / 2;
-                                if (currentOverIdx !== fromIdx) {
-                                    item.classList.add(insertAfter ? 'drag-over-bottom' : 'drag-over-top');
-                                }
-                                break;
-                            }
-                        }
+                        moveEv.preventDefault();
+                        updateCuratedDropIndicator(items, fromIdx, moveEv.clientY);
                     };
 
                     const onPointerUp = () => {
                         document.removeEventListener('pointermove', onPointerMove);
                         document.removeEventListener('pointerup', onPointerUp);
                         document.removeEventListener('pointercancel', onPointerUp);
-                        clearCuratedDragVisuals();
 
-                        let targetIdx = insertAfter ? currentOverIdx + 1 : currentOverIdx;
-                        if (fromIdx < targetIdx) targetIdx -= 1;
-                        reorderCuratedItem(listKey, fromIdx, targetIdx);
+                        const { toIndex, insertAfter } = curatedDragState;
+                        clearCuratedDragVisuals();
+                        curatedDragState = { listKey: null, fromIndex: null, toIndex: null, insertAfter: false };
+
+                        if (toIndex !== null) {
+                            let targetIdx = insertAfter ? toIndex + 1 : toIndex;
+                            if (fromIdx < targetIdx) targetIdx -= 1;
+                            reorderCuratedItem(listKey, fromIdx, targetIdx);
+                        }
                     };
 
                     document.addEventListener('pointermove', onPointerMove, { passive: false });
@@ -6542,9 +6593,11 @@
             let width = 0;
             let height = 0;
             let dpr = 1;
+            let lastFrameTime = 0;
+            const FRAME_INTERVAL = 1000 / 32; // 32 FPS akıcı ama düşük CPU/GPU yükü
 
             function resize() {
-                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
                 width = window.innerWidth;
                 height = window.innerHeight;
                 canvas.width = Math.floor(width * dpr);
@@ -6562,8 +6615,8 @@
                 { amp: 38, freq: 0.0027, speed: -0.00055, yRatio: 0.84, color: 'rgba(245, 158, 11, 0.13)', monoColor: 'rgba(161, 161, 170, 0.11)', width: 1.0 }
             ];
 
-            const nodes = Array.from({ length: 24 }, (_, i) => ({
-                phase: (i / 24) * Math.PI * 2,
+            const nodes = Array.from({ length: 18 }, (_, i) => ({
+                phase: (i / 18) * Math.PI * 2,
                 speed: 0.00035 + (i % 5) * 0.00009,
                 radiusX: 0.18 + (i % 4) * 0.09,
                 radiusY: 0.15 + (i % 3) * 0.11,
@@ -6574,10 +6627,15 @@
             }));
 
             function renderLoop(now) {
+                requestAnimationFrame(renderLoop);
+                if (document.hidden) return;
+                if (now - lastFrameTime < FRAME_INTERVAL) return;
+                lastFrameTime = now;
+
                 ctx.clearRect(0, 0, width, height);
 
                 // Hafif hareketli perspektif ızgara çizgileri
-                const gridSpacing = 72;
+                const gridSpacing = 76;
                 const driftX = (now * 0.014) % gridSpacing;
                 const driftY = (now * 0.009) % gridSpacing;
 
@@ -6606,7 +6664,7 @@
                     ctx.lineWidth = wave.width;
                     ctx.beginPath();
 
-                    for (let x = 0; x <= width; x += 14) {
+                    for (let x = 0; x <= width; x += 22) {
                         const y = baseY
                             + Math.sin(x * wave.freq + t) * wave.amp
                             + Math.cos(x * wave.freq * 0.55 - t * 1.3) * (wave.amp * 0.45);
@@ -6627,13 +6685,14 @@
                     };
                 });
 
+                const maxDistSq = 165 * 165;
                 for (let i = 0; i < pts.length; i++) {
                     for (let j = i + 1; j < pts.length; j++) {
                         const dx = pts[i].x - pts[j].x;
                         const dy = pts[i].y - pts[j].y;
-                        const dist = Math.hypot(dx, dy);
-                        if (dist < 165) {
-                            const alpha = (1 - dist / 165) * 0.14;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < maxDistSq) {
+                            const alpha = (1 - Math.sqrt(distSq) / 165) * 0.14;
                             ctx.strokeStyle = `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
                             ctx.lineWidth = 0.8;
                             ctx.beginPath();
@@ -6651,8 +6710,6 @@
                     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                     ctx.fill();
                 }
-
-                requestAnimationFrame(renderLoop);
             }
 
             requestAnimationFrame(renderLoop);
