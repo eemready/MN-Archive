@@ -295,12 +295,6 @@
         html.theme-mono [class*="text-yellow-"] {
             color: #f4f4f5 !important;
         }
-        html.theme-mono .main-tab-btn.text-zinc-400 [class*="text-purple-"],
-        html.theme-mono .main-tab-btn.text-zinc-400 [class*="text-cyan-"],
-        html.theme-mono .main-tab-btn.text-zinc-400 [class*="text-amber-"],
-        html.theme-mono .main-tab-btn.text-zinc-400 svg {
-            color: #a1a1aa !important;
-        }
         html.theme-mono [class*="bg-purple-"],
         html.theme-mono [class*="bg-cyan-"],
         html.theme-mono [class*="bg-amber-"],
@@ -355,6 +349,24 @@
         html.theme-mono #cloud-sync-dot {
             background-color: #ffffff !important;
             box-shadow: 0 0 6px rgba(255, 255, 255, 0.85) !important;
+        }
+        /* Siyah-beyaz temada seçili (aktif) sol menü listeleri tam beyaz olsun */
+        html.theme-mono .main-tab-btn[data-active="true"] {
+            background-color: #ffffff !important;
+            background-image: none !important;
+            color: #09090b !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.24) !important;
+        }
+        html.theme-mono .main-tab-btn[data-active="true"] *,
+        html.theme-mono .main-tab-btn[data-active="true"] span,
+        html.theme-mono .main-tab-btn[data-active="true"] svg {
+            color: #09090b !important;
+            stroke: #09090b !important;
+        }
+        html.theme-mono .main-tab-btn[data-active="true"] [id^="tab-badge-"] {
+            background-color: #09090b !important;
+            color: #ffffff !important;
         }
     </style>
 </head>
@@ -2070,11 +2082,15 @@
             if (goatBadge) goatBadge.innerText = (state.curatedLists.goat || []).length;
 
 
+            const isMonoTheme = document.documentElement.classList.contains('theme-mono');
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
                 const isActive = t === state.activeTab;
+                btn.dataset.active = isActive ? 'true' : 'false';
                 const baseBtn = 'main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition-all';
-                if (t === 'archive' || t === 'artists') {
+                if (isActive && isMonoTheme) {
+                    btn.className = `${baseBtn} font-bold bg-white text-zinc-950 border border-white shadow-md`;
+                } else if (t === 'archive' || t === 'artists') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-zinc-800 text-white border border-zinc-700 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent`;
@@ -6503,6 +6519,9 @@
                 try {
                     localStorage.setItem('mn_archive_theme', isMono ? 'mono' : 'neon');
                 } catch (e) {}
+            }
+            if (typeof updateTabNavigationUI === 'function') {
+                updateTabNavigationUI();
             }
         }
 
