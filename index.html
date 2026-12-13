@@ -7684,22 +7684,33 @@
         function openRapMapModal() {
             const modal = document.getElementById('rap-map-modal');
             const iframe = document.getElementById('rap-map-iframe');
-            if (!modal || !iframe) return;
-            if (!isRapMapLoaded) {
-                iframe.srcdoc = decodeBase64UTF8(EMBEDDED_RAP_MAP_B64);
-                isRapMapLoaded = true;
+            if (!modal) return;
+
+            if (iframe) iframe.src = 'map.html'; {
+                iframe.setAttribute('src', 'map.html');
             }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function closeRapMapModal() {
             const modal = document.getElementById('rap-map-modal');
             if (!modal) return;
+
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const mapModal = document.getElementById('rap-map-modal');
+                if (mapModal && !mapModal.classList.contains('hidden')) {
+                    closeRapMapModal();
+                }
+            }
+        });
 
         // ==========================================
         // 5. OYUNLAR MODALI (SANATÇI BUL & ŞARKI TAHMİNİ)
