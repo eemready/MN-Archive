@@ -225,7 +225,7 @@
             pointer-events: none;
             opacity: 0.72;
         }
-        body > *:not(#bg-loop-canvas):not(#toast-container):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal) {
+        body > *:not(#bg-loop-canvas):not(#toast-container):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal) {
             position: relative;
             z-index: 1;
         }
@@ -387,6 +387,11 @@
             position: fixed !important;
             inset: 0 !important;
             z-index: 9998 !important;
+        }
+        #mini-game-modal {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
         }
         #rap-map-modal > div {
             background: linear-gradient(145deg, rgba(16, 18, 28, 0.94) 0%, rgba(8, 9, 14, 0.98) 100%) !important;
@@ -3455,7 +3460,7 @@
             lucide.createIcons();
         }
 
-        async function playTrackFromCover(event, encodedTitle, encodedArtist, encodedCover) {
+        async function playTrackFromCover(event, encodedTitle, encodedArtist, encodedCover, hideTrackInfo = false) {
             if (event) event.stopPropagation();
             const title = decodeURIComponent(encodedTitle || '');
             const artist = decodeURIComponent(encodedArtist || '');
@@ -3477,19 +3482,19 @@
                 return;
             }
 
-            if (titleEl) titleEl.innerText = title || 'Parça';
+            if (titleEl) titleEl.innerText = hideTrackInfo ? 'Gizli Parça (Oyun)' : (title || 'Parça');
             if (artistEl) artistEl.innerText = artist || '-';
             if (coverBox) {
-                coverBox.innerHTML = cover
+                coverBox.innerHTML = (!hideTrackInfo && cover)
                     ? `<img src="${escapeHTML(cover)}" alt="" class="w-full h-full object-cover">`
-                    : `<i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>`;
+                    : `<i data-lucide="${hideTrackInfo ? 'help-circle' : 'disc-3'}" class="w-5 h-5 text-cyan-400"></i>`;
                 lucide.createIcons();
             }
 
             currentBgRecordId = null;
             activeCoverTrackKey = trackKey;
-            if (hintEl) hintEl.innerText = `"${title}" aranıyor...`;
-            showToast(`"${title}" önizlemesi yükleniyor...`, 'info');
+            if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme aranıyor...' : `"${title}" aranıyor...`;
+            showToast(hideTrackInfo ? 'Şarkı önizlemesi yükleniyor...' : `"${title}" önizlemesi yükleniyor...`, 'info');
 
             const previewUrl = await fetchDeezerPreviewOnly(title, artist);
             if (activeCoverTrackKey !== trackKey) return;
@@ -3498,20 +3503,20 @@
                 if (hintEl) hintEl.innerText = 'Deezer önizlemesi bulunamadı';
                 activeCoverTrackKey = null;
                 updateAllCoverPlayButtonsUI();
-                showToast(`"${title}" için önizleme bulunamadı.`, 'error');
+                showToast(hideTrackInfo ? 'Bu parça için ses önizlemesi bulunamadı.' : `"${title}" için önizleme bulunamadı.`, 'error');
                 return;
             }
 
-            if (typeof syncQueueOnTrackPlay === 'function') {
+            if (!hideTrackInfo && typeof syncQueueOnTrackPlay === 'function') {
                 syncQueueOnTrackPlay({ title, artist, cover });
             }
             audio.src = previewUrl;
             audio.volume = 0.25;
             audio.play().then(() => {
-                if (hintEl) hintEl.innerText = `Çalıyor: ${title}`;
+                if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme çalıyor' : `Çalıyor: ${title}`;
                 updatePlayerButtonUI(true);
                 updateAllCoverPlayButtonsUI();
-                if (typeof renderPlayerQueueUI === 'function') renderPlayerQueueUI();
+                if (!hideTrackInfo && typeof renderPlayerQueueUI === 'function') renderPlayerQueueUI();
             }).catch(() => {
                 if (hintEl) hintEl.innerText = 'Oynatılamadı';
                 activeCoverTrackKey = null;
@@ -7763,7 +7768,7 @@
                                                 ${t.note ? `<p class="text-xs text-zinc-400 leading-relaxed">${escapeHTML(t.note)}</p>` : ''}
                                             </div>
                                             <div class="flex items-center gap-1.5 shrink-0">
-                                                <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '')" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-cyan-500/20 text-zinc-300 hover:text-cyan-300 border border-zinc-800 text-xs flex items-center gap-1 transition-colors" title="Önizleme Çal">
+                                                <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '', true)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-cyan-500/20 text-zinc-300 hover:text-cyan-300 border border-zinc-800 text-xs flex items-center gap-1 transition-colors" title="Önizleme Çal">
                                                     <i data-lucide="play" class="w-3 h-3 fill-current"></i>
                                                     <span>Dinle</span>
                                                 </button>
@@ -7836,9 +7841,9 @@
         // Sanatçı Bul (Wordle) Durumu
         const WORDLE_MAX_TRIES = 6;
         const TURKISH_KEYBOARD_ROWS = [
-            ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
             ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
-            ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
+            ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
         ];
         let artistWordleState = {
             targetDisplay: '',
