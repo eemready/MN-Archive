@@ -415,6 +415,113 @@
         html.theme-mono .diss-timeline-line::before {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(161, 161, 170, 0.25));
         }
+    
+        /* ========================================== */
+        /* SANATÇI BUL (WORDLE) OYUN STİLLERİ         */
+        /* ========================================== */
+        .wordle-tile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 0.5rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            background: rgba(9, 9, 11, 0.85);
+            color: #fafafa;
+            user-select: none;
+            transition: transform 0.28s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        .wordle-tile.filled {
+            border-color: rgba(255, 255, 255, 0.42);
+            animation: wordlePop 0.14s ease-out;
+        }
+        .wordle-tile.correct {
+            background: #16a34a !important;
+            border-color: #22c55e !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+        }
+        .wordle-tile.present {
+            background: #ca8a04 !important;
+            border-color: #eab308 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 12px rgba(234, 179, 8, 0.3);
+        }
+        .wordle-tile.absent {
+            background: #27272a !important;
+            border-color: #3f3f46 !important;
+            color: #a1a1aa !important;
+        }
+        .wordle-tile.space-gap {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        @keyframes wordlePop {
+            0% { transform: scale(0.88); }
+            60% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        @keyframes wordleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .wordle-row-shake {
+            animation: wordleShake 0.32s ease-in-out;
+        }
+        .wordle-key {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            background: rgba(39, 39, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f4f4f5;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+        }
+        .wordle-key:hover {
+            background: rgba(63, 63, 70, 0.95);
+        }
+        .wordle-key:active {
+            transform: scale(0.95);
+        }
+        .wordle-key.correct {
+            background: #16a34a !important;
+            border-color: #22c55e !important;
+            color: #ffffff !important;
+        }
+        .wordle-key.present {
+            background: #ca8a04 !important;
+            border-color: #eab308 !important;
+            color: #ffffff !important;
+        }
+        .wordle-key.absent {
+            background: #18181b !important;
+            border-color: #27272a !important;
+            color: #71717a !important;
+        }
+        html.theme-mono .wordle-tile.correct,
+        html.theme-mono .wordle-key.correct {
+            background: #ffffff !important;
+            border-color: #ffffff !important;
+            color: #09090b !important;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        }
+        html.theme-mono .wordle-tile.present,
+        html.theme-mono .wordle-key.present {
+            background: #71717a !important;
+            border-color: #a1a1aa !important;
+            color: #ffffff !important;
+            box-shadow: none;
+        }
+        html.theme-mono .wordle-tile.absent,
+        html.theme-mono .wordle-key.absent {
+            background: #18181b !important;
+            border-color: #27272a !important;
+            color: #52525b !important;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200">
@@ -1291,8 +1398,8 @@
     <!-- ========================================== -->
     <!-- MODAL 7: MİNİ OYUNLAR (SANATÇI & ŞARKI)    -->
     <!-- ========================================== -->
-    <div id="mini-game-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeMiniGameModal()">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl relative my-auto space-y-4">
+    <div id="mini-game-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeMiniGameModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-xl p-4 sm:p-6 shadow-2xl relative my-auto space-y-3.5">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
                     <i id="mini-game-icon" data-lucide="gamepad-2" class="w-5 h-5 text-purple-400"></i>
@@ -7719,12 +7826,345 @@
         });
 
         // ==========================================
-        // 5. OYUNLAR MODALI (SANATÇI BUL & ŞARKI TAHMİNİ)
+        // 5. OYUNLAR MODALI (SANATÇI BUL [WORDLE] & ŞARKI TAHMİNİ)
         // ==========================================
         let currentMiniGameMode = null;
         let miniGameScore = 0;
         let miniGameStreak = 0;
         let miniGameAnswered = false;
+
+        // Sanatçı Bul (Wordle) Durumu
+        const WORDLE_MAX_TRIES = 6;
+        const TURKISH_KEYBOARD_ROWS = [
+            ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+            ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
+        ];
+        let artistWordleState = {
+            targetDisplay: '',
+            targetChars: [], // harf ve boşluk karakterleri (büyük Türkçe)
+            letterIndices: [], // boşluk olmayan indeksler
+            guesses: [], // [{ chars: [...], statuses: ['correct'|'present'|'absent'|'space'] }]
+            currentLetters: [], // kullanıcının yazdığı harfler (sadece harf slotları)
+            keyStatuses: {}, // 'A': 'correct' | 'present' | 'absent'
+            status: 'playing', // 'playing' | 'won' | 'lost'
+            lastTargetKey: ''
+        };
+
+        function toTrUpper(str) {
+            return String(str || '').toLocaleUpperCase('tr-TR');
+        }
+
+        function normalizeTrLetter(ch) {
+            const up = toTrUpper(ch);
+            // Standart Türkçe harf eşlemesi
+            if (/^[A-ZÇĞİÖŞÜ]$/.test(up)) return up;
+            return '';
+        }
+
+        function getArchiveArtistNamesForWordle() {
+            const names = new Set();
+            const addCleanName = (raw) => {
+                if (!raw) return;
+                splitArtists(raw).forEach(part => {
+                    const cleaned = String(part || '')
+                        .replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ\s]/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    const lettersOnly = cleaned.replace(/\s+/g, '');
+                    if (lettersOnly.length >= 2 && lettersOnly.length <= 16) {
+                        names.add(toTrUpper(cleaned));
+                    }
+                });
+            };
+
+            // 1. Ortak Arşiv sanatçıları
+            (state.records || []).forEach(r => addCleanName(r.artist));
+            // 2. Albüm / EP sanatçıları
+            (state.albumsEp || []).forEach(a => addCleanName(a.artist));
+            // 3. Kişisel listeler (Top 100, Rotasyon, GOAT)
+            if (state.curatedLists) {
+                Object.values(state.curatedLists).forEach(list => {
+                    if (Array.isArray(list)) list.forEach(item => addCleanName(item.artist));
+                });
+            }
+            // 4. Kolektiflerde kayıtlı sanatçılar
+            if (state.artistCollectives) {
+                Object.keys(state.artistCollectives).forEach(k => addCleanName(k));
+            }
+
+            const arr = [...names];
+            if (arr.length > 0) return arr;
+
+            // Arşiv tamamen boşsa yedek Türkçe Rap havuzu
+            return [
+                'CEZA', 'SAGOPA KAJMER', 'EZHEL', 'ŞEHİNŞAH', 'MOTİVE',
+                'HİDRA', 'PATRON', 'HAYKİ', 'JOKER', 'KHONTKAR',
+                'SANSAR SALVO', 'NORM ENDER', 'ALLAME', 'ROTA', 'UZİ',
+                'BLOK3', 'RECKOL', 'ALBA', 'CEG', 'NO1', 'KAYRA', 'FARAZİ', 'BETA'
+            ];
+        }
+
+        function startNewArtistWordleRound() {
+            const pool = getArchiveArtistNamesForWordle();
+            let candidates = pool;
+            if (pool.length > 1 && artistWordleState.lastTargetKey) {
+                const filtered = pool.filter(n => n !== artistWordleState.lastTargetKey);
+                if (filtered.length > 0) candidates = filtered;
+            }
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            const targetChars = Array.from(chosen);
+            const letterIndices = [];
+            targetChars.forEach((ch, idx) => {
+                if (ch !== ' ') letterIndices.push(idx);
+            });
+
+            artistWordleState = {
+                targetDisplay: chosen,
+                targetChars,
+                letterIndices,
+                guesses: [],
+                currentLetters: [],
+                keyStatuses: {},
+                status: 'playing',
+                lastTargetKey: chosen
+            };
+            renderArtistWordleUI();
+        }
+
+        function handleArtistWordleKey(key) {
+            if (currentMiniGameMode !== 'artist_guess') return;
+            if (artistWordleState.status !== 'playing') {
+                if (key === 'ENTER') startNewArtistWordleRound();
+                return;
+            }
+
+            const maxLen = artistWordleState.letterIndices.length;
+
+            if (key === 'BACK' || key === 'BACKSPACE') {
+                if (artistWordleState.currentLetters.length > 0) {
+                    artistWordleState.currentLetters.pop();
+                    renderArtistWordleUI();
+                }
+                return;
+            }
+
+            if (key === 'ENTER') {
+                if (artistWordleState.currentLetters.length < maxLen) {
+                    const activeRow = document.getElementById(`wordle-row-${artistWordleState.guesses.length}`);
+                    if (activeRow) {
+                        activeRow.classList.remove('wordle-row-shake');
+                        void activeRow.offsetWidth;
+                        activeRow.classList.add('wordle-row-shake');
+                    }
+                    showToast(`Sanatçı ismi ${maxLen} harfli, tüm kutuları doldur!`, 'info');
+                    return;
+                }
+                submitArtistWordleGuess();
+                return;
+            }
+
+            const validLetter = normalizeTrLetter(key);
+            if (validLetter && artistWordleState.currentLetters.length < maxLen) {
+                artistWordleState.currentLetters.push(validLetter);
+                renderArtistWordleUI();
+            }
+        }
+
+        function submitArtistWordleGuess() {
+            const { targetChars, letterIndices, currentLetters } = artistWordleState;
+            const targetLetters = letterIndices.map(i => targetChars[i]);
+            const len = targetLetters.length;
+
+            // Klasik Wordle 2 aşamalı harf değerlendirme algoritması (tekrarlayan harfleri doğru sayar)
+            const letterStatuses = new Array(len).fill('absent');
+            const remainingCounts = {};
+
+            for (let i = 0; i < len; i++) {
+                if (currentLetters[i] === targetLetters[i]) {
+                    letterStatuses[i] = 'correct';
+                } else {
+                    const tChar = targetLetters[i];
+                    remainingCounts[tChar] = (remainingCounts[tChar] || 0) + 1;
+                }
+            }
+
+            for (let i = 0; i < len; i++) {
+                if (letterStatuses[i] === 'correct') continue;
+                const gChar = currentLetters[i];
+                if (remainingCounts[gChar] > 0) {
+                    letterStatuses[i] = 'present';
+                    remainingCounts[gChar] -= 1;
+                }
+            }
+
+            // Klavye tuş renklerini güncelle (correct > present > absent önceliğiyle)
+            const priority = { correct: 3, present: 2, absent: 1 };
+            for (let i = 0; i < len; i++) {
+                const ch = currentLetters[i];
+                const st = letterStatuses[i];
+                const prev = artistWordleState.keyStatuses[ch];
+                if (!prev || priority[st] > priority[prev]) {
+                    artistWordleState.keyStatuses[ch] = st;
+                }
+            }
+
+            // Tam satır (boşluklar dahil) oluştur
+            const rowChars = [];
+            const rowStatuses = [];
+            let lPtr = 0;
+            for (let idx = 0; idx < targetChars.length; idx++) {
+                if (targetChars[idx] === ' ') {
+                    rowChars.push(' ');
+                    rowStatuses.push('space');
+                } else {
+                    rowChars.push(currentLetters[lPtr]);
+                    rowStatuses.push(letterStatuses[lPtr]);
+                    lPtr++;
+                }
+            }
+
+            artistWordleState.guesses.push({ chars: rowChars, statuses: rowStatuses });
+            artistWordleState.currentLetters = [];
+
+            const isWon = letterStatuses.every(s => s === 'correct');
+            if (isWon) {
+                artistWordleState.status = 'won';
+                const bonus = Math.max(10, (WORDLE_MAX_TRIES - artistWordleState.guesses.length + 1) * 10);
+                miniGameScore += bonus;
+                miniGameStreak += 1;
+            } else if (artistWordleState.guesses.length >= WORDLE_MAX_TRIES) {
+                artistWordleState.status = 'lost';
+                miniGameStreak = 0;
+            }
+
+            renderArtistWordleUI();
+        }
+
+        function renderArtistWordleUI() {
+            const body = document.getElementById('mini-game-body');
+            const scoreEl = document.getElementById('mini-game-score');
+            if (scoreEl) scoreEl.innerText = `Skor: ${miniGameScore} • Seri: ${miniGameStreak}`;
+            if (!body) return;
+
+            const { targetChars, targetDisplay, guesses, currentLetters, keyStatuses, status } = artistWordleState;
+            const totalSlots = targetChars.length;
+            const letterCount = artistWordleState.letterIndices.length;
+            const wordCount = targetDisplay.split(' ').filter(Boolean).length;
+            const archivePoolSize = getArchiveArtistNamesForWordle().length;
+
+            // Kutu boyutunu harf uzunluğuna göre dinamik ayarla
+            let tileSizeClass = 'w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-base';
+            let spaceWidthClass = 'w-2.5 sm:w-3.5';
+            if (totalSlots >= 13) {
+                tileSizeClass = 'w-6 h-7 sm:w-7 sm:h-8 text-xs sm:text-sm';
+                spaceWidthClass = 'w-1.5 sm:w-2';
+            } else if (totalSlots >= 10) {
+                tileSizeClass = 'w-7 h-8 sm:w-8 sm:h-9 text-xs sm:text-sm';
+                spaceWidthClass = 'w-2 sm:w-2.5';
+            }
+
+            let gridHTML = '';
+            for (let r = 0; r < WORDLE_MAX_TRIES; r++) {
+                let rowTilesHTML = '';
+                if (r < guesses.length) {
+                    const g = guesses[r];
+                    for (let c = 0; c < totalSlots; c++) {
+                        if (g.statuses[c] === 'space') {
+                            rowTilesHTML += `<div class="${spaceWidthClass} h-8 wordle-tile space-gap"></div>`;
+                        } else {
+                            rowTilesHTML += `<div class="${tileSizeClass} wordle-tile ${g.statuses[c]}">${escapeHTML(g.chars[c])}</div>`;
+                        }
+                    }
+                } else if (r === guesses.length && status === 'playing') {
+                    let lPtr = 0;
+                    for (let c = 0; c < totalSlots; c++) {
+                        if (targetChars[c] === ' ') {
+                            rowTilesHTML += `<div class="${spaceWidthClass} h-8 wordle-tile space-gap"></div>`;
+                        } else {
+                            const ch = currentLetters[lPtr] || '';
+                            const isCurrentCursor = lPtr === currentLetters.length;
+                            lPtr++;
+                            rowTilesHTML += `<div class="${tileSizeClass} wordle-tile ${ch ? 'filled' : ''} ${isCurrentCursor ? 'ring-1 ring-purple-400/70' : ''}">${escapeHTML(ch)}</div>`;
+                        }
+                    }
+                } else {
+                    for (let c = 0; c < totalSlots; c++) {
+                        if (targetChars[c] === ' ') {
+                            rowTilesHTML += `<div class="${spaceWidthClass} h-8 wordle-tile space-gap"></div>`;
+                        } else {
+                            rowTilesHTML += `<div class="${tileSizeClass} wordle-tile opacity-55"></div>`;
+                        }
+                    }
+                }
+                gridHTML += `<div id="wordle-row-${r}" class="flex items-center justify-center gap-1 sm:gap-1.5">${rowTilesHTML}</div>`;
+            }
+
+            const keyboardHTML = TURKISH_KEYBOARD_ROWS.map(row => `
+                <div class="flex items-center justify-center gap-1">
+                    ${row.map(k => {
+                        if (k === 'ENTER') {
+                            return `<button type="button" onclick="handleArtistWordleKey('ENTER')" class="wordle-key px-2 sm:px-3 h-9 sm:h-10 text-[10px] sm:text-xs bg-purple-600/25 border-purple-500/40 text-purple-200 hover:bg-purple-600/40">GİR</button>`;
+                        }
+                        if (k === 'BACK') {
+                            return `<button type="button" onclick="handleArtistWordleKey('BACK')" class="wordle-key px-2.5 sm:px-3 h-9 sm:h-10 text-xs flex items-center justify-center" title="Sil"><i data-lucide="delete" class="w-4 h-4"></i></button>`;
+                        }
+                        const stClass = keyStatuses[k] || '';
+                        return `<button type="button" onclick="handleArtistWordleKey('${k}')" class="wordle-key flex-1 max-w-[36px] h-9 sm:h-10 text-xs sm:text-sm ${stClass}">${k}</button>`;
+                    }).join('')}
+                </div>
+            `).join('');
+
+            let statusBannerHTML = '';
+            if (status === 'won') {
+                statusBannerHTML = `
+                    <div class="bg-emerald-950/70 border border-emerald-500/40 rounded-xl p-3 text-center space-y-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-emerald-300">
+                            Tebrikler! ${guesses.length}/${WORDLE_MAX_TRIES} denemede bildin: <span class="text-white underline">${escapeHTML(targetDisplay)}</span>
+                        </div>
+                        <button type="button" onclick="startNewArtistWordleRound()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-semibold shadow-md">
+                            Yeni Sanatçı →
+                        </button>
+                    </div>
+                `;
+            } else if (status === 'lost') {
+                statusBannerHTML = `
+                    <div class="bg-rose-950/70 border border-rose-500/40 rounded-xl p-3 text-center space-y-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-rose-300">
+                            Hakların bitti! Aranan sanatçı: <span class="text-white underline">${escapeHTML(targetDisplay)}</span>
+                        </div>
+                        <button type="button" onclick="startNewArtistWordleRound()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-semibold shadow-md">
+                            Tekrar Dene →
+                        </button>
+                    </div>
+                `;
+            }
+
+            body.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/85 border border-zinc-800/90 rounded-xl px-3 py-2 text-[11px] text-zinc-400">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-purple-300 font-bold">${letterCount} Harf${wordCount > 1 ? ` • ${wordCount} Kelime` : ''}</span>
+                        <span>•</span>
+                        <span>Arşiv Havuzu: <strong class="text-zinc-200">${archivePoolSize}</strong> sanatçı</span>
+                    </div>
+                    <div class="flex items-center gap-2 font-mono text-[10px]">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span>Doğru Yer</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Yanlış Yer</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 py-1">
+                    ${gridHTML}
+                </div>
+
+                ${statusBannerHTML}
+
+                <div class="space-y-1.5 pt-1 select-none">
+                    ${keyboardHTML}
+                </div>
+            `;
+            lucide.createIcons();
+        }
 
         function openMiniGameModal(mode) {
             currentMiniGameMode = mode;
@@ -7735,12 +8175,17 @@
             const iconEl = document.getElementById('mini-game-icon');
             if (!modal) return;
 
-            if (titleEl) titleEl.innerText = mode === 'artist_guess' ? 'Oyun: Sanatçı Bul' : 'Oyun: Şarkı Tahmini';
+            if (titleEl) titleEl.innerText = mode === 'artist_guess' ? 'Sanatçı Bul (Wordle)' : 'Oyun: Şarkı Tahmini';
             if (iconEl) iconEl.setAttribute('data-lucide', mode === 'artist_guess' ? 'user-search' : 'music-2');
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            renderNextMiniGameRound();
+
+            if (mode === 'artist_guess') {
+                startNewArtistWordleRound();
+            } else {
+                renderNextMiniGameRound();
+            }
             lucide.createIcons();
         }
 
@@ -7767,6 +8212,10 @@
         }
 
         function renderNextMiniGameRound() {
+            if (currentMiniGameMode === 'artist_guess') {
+                startNewArtistWordleRound();
+                return;
+            }
             miniGameAnswered = false;
             const body = document.getElementById('mini-game-body');
             const scoreEl = document.getElementById('mini-game-score');
@@ -7777,57 +8226,33 @@
             const shuffled = [...pool].sort(() => Math.random() - 0.5);
             const target = shuffled[0];
 
-            if (currentMiniGameMode === 'artist_guess') {
-                const uniqueArtists = [...new Set(pool.map(r => r.artist.trim()))];
-                const distractors = uniqueArtists.filter(a => a !== target.artist.trim()).sort(() => Math.random() - 0.5).slice(0, 3);
-                const options = [target.artist.trim(), ...distractors].sort(() => Math.random() - 0.5);
+            const uniqueTitles = [...new Set(pool.map(r => r.title.trim()))];
+            const distractors = uniqueTitles.filter(t => t !== target.title.trim()).sort(() => Math.random() - 0.5).slice(0, 3);
+            const options = [target.title.trim(), ...distractors].sort(() => Math.random() - 0.5);
+            const encTitle = encodeURIComponent(target.title || '').replace(/'/g, '%27');
+            const encArtist = encodeURIComponent(target.artist || '').replace(/'/g, '%27');
 
-                body.innerHTML = `
-                    <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4 space-y-2 text-center">
-                        <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                            Bu parça kime ait?
-                        </span>
-                        <h4 class="text-lg sm:text-xl font-black text-white pt-1">"${escapeHTML(target.title)}"</h4>
-                        <p class="text-xs text-zinc-400 font-mono">${target.year ? `Yıl: ${target.year}` : ''} ${target.vibe ? `• Mod: ${escapeHTML(target.vibe)}` : ''}</p>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2" id="mini-game-options">
-                        ${options.map(opt => `
-                            <button type="button" onclick="checkMiniGameAnswer(this, '${escapeHTML(opt).replace(/'/g, "\\'")}', '${escapeHTML(target.artist.trim()).replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800/90 border border-zinc-800 text-xs sm:text-sm font-semibold text-zinc-200 transition-all">
-                                ${escapeHTML(opt)}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div id="mini-game-feedback" class="hidden text-center space-y-2 pt-1"></div>
-                `;
-            } else {
-                const uniqueTitles = [...new Set(pool.map(r => r.title.trim()))];
-                const distractors = uniqueTitles.filter(t => t !== target.title.trim()).sort(() => Math.random() - 0.5).slice(0, 3);
-                const options = [target.title.trim(), ...distractors].sort(() => Math.random() - 0.5);
-                const encTitle = encodeURIComponent(target.title || '').replace(/'/g, '%27');
-                const encArtist = encodeURIComponent(target.artist || '').replace(/'/g, '%27');
-
-                body.innerHTML = `
-                    <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-center">
-                        <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                            İpuçlarından veya önizlemeden şarkıyı tahmin et
-                        </span>
-                        <div class="text-sm font-bold text-white">Sanatçı: <span class="text-cyan-300">${escapeHTML(target.artist)}</span></div>
-                        <p class="text-xs text-zinc-400 font-mono">${target.year ? `Çıkış Yılı: ${target.year}` : 'Yıl: Bilinmiyor'} ${target.vibe ? `• Mod: ${escapeHTML(target.vibe)}` : ''}</p>
-                        <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 text-xs font-semibold transition-colors">
-                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-                            <span>Ses Önizlemesini Dinle</span>
+            body.innerHTML = `
+                <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-center">
+                    <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        İpuçlarından veya önizlemeden şarkıyı tahmin et
+                    </span>
+                    <div class="text-sm font-bold text-white">Sanatçı: <span class="text-cyan-300">${escapeHTML(target.artist)}</span></div>
+                    <p class="text-xs text-zinc-400 font-mono">${target.year ? `Çıkış Yılı: ${target.year}` : 'Yıl: Bilinmiyor'} ${target.vibe ? `• Mod: ${escapeHTML(target.vibe)}` : ''}</p>
+                    <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 text-xs font-semibold transition-colors">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        <span>Ses Önizlemesini Dinle</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 gap-2" id="mini-game-options">
+                    ${options.map(opt => `
+                        <button type="button" onclick="checkMiniGameAnswer(this, '${escapeHTML(opt).replace(/'/g, "\'")}', '${escapeHTML(target.title.trim()).replace(/'/g, "\'")}')" class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800/90 border border-zinc-800 text-xs sm:text-sm font-semibold text-zinc-200 transition-all">
+                            ${escapeHTML(opt)}
                         </button>
-                    </div>
-                    <div class="grid grid-cols-1 gap-2" id="mini-game-options">
-                        ${options.map(opt => `
-                            <button type="button" onclick="checkMiniGameAnswer(this, '${escapeHTML(opt).replace(/'/g, "\\'")}', '${escapeHTML(target.title.trim()).replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800/90 border border-zinc-800 text-xs sm:text-sm font-semibold text-zinc-200 transition-all">
-                                ${escapeHTML(opt)}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div id="mini-game-feedback" class="hidden text-center space-y-2 pt-1"></div>
-                `;
-            }
+                    `).join('')}
+                </div>
+                <div id="mini-game-feedback" class="hidden text-center space-y-2 pt-1"></div>
+            `;
             lucide.createIcons();
         }
 
@@ -7869,7 +8294,7 @@
             }
         }
 
-        // Global ESC Kısayolu (Harita, Oyunlar ve Açık Modallar için)
+        // Global Klavye Dinleyicisi (ESC Kısayolu + Sanatçı Bul Fiziksel Klavye Desteği)
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 const mapModal = document.getElementById('rap-map-modal');
@@ -7883,6 +8308,25 @@
                     return;
                 }
                 closePlayerQueueDrawer();
+                return;
+            }
+
+            const gameModal = document.getElementById('mini-game-modal');
+            if (gameModal && !gameModal.classList.contains('hidden') && currentMiniGameMode === 'artist_guess') {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleArtistWordleKey('ENTER');
+                } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                    e.preventDefault();
+                    handleArtistWordleKey('BACK');
+                } else if (e.key.length === 1) {
+                    const ch = normalizeTrLetter(e.key);
+                    if (ch) {
+                        e.preventDefault();
+                        handleArtistWordleKey(ch);
+                    }
+                }
             }
         });
     </script>
