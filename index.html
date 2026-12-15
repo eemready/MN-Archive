@@ -2315,6 +2315,7 @@
                     sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
                         artistCollectives: state.artistCollectives || {},
+                    femaleArtists: state.femaleArtists || [],
                     releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                     curatedLists: state.curatedLists,
                     artistPhotos: state.artistPhotos || {},
@@ -5886,8 +5887,7 @@
                 btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 border border-pink-500/40 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
                 label.innerText = 'Kadın Sanatçılar Listesinde ✓';
             } else if (isAuto) {
-                btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/15 text-pink-200 border border-pink-500/30 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
-                label.innerText = 'Kadın Sanatçı (Otomatik Tanımlı)';
+                
             } else {
                 btn.className = 'w-full py-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-pink-500/15 text-zinc-300 hover:text-pink-200 border border-zinc-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
                 label.innerText = 'Kadın Sanatçılar Listesine Ekle';
