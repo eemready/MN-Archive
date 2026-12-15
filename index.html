@@ -4169,16 +4169,29 @@
         }
 
         function setCardRating(id, userKey, value) {
-            const record = state.records.find(r => r.id === id);
+            let record = state.records.find(r => r.id === id);
+            let isAlbumEp = false;
+            if (!record && Array.isArray(state.albumsEp)) {
+                record = state.albumsEp.find(r => r.id === id);
+                isAlbumEp = !!record;
+            }
             if (!record) return;
             normalizeRecordRatings(record);
 
             const field = userKey === 'user1' ? 'rating1' : 'rating2';
             record[field] = record[field] === value ? 0 : value;
-            record.isSample = false;
+            if (!isAlbumEp) record.isSample = false;
 
             saveToStorage();
             renderApp();
+
+            const noteModal = document.getElementById('track-note-modal');
+            if (noteModal && !noteModal.classList.contains('hidden')) {
+                const ratingsContainer = document.getElementById('note-modal-ratings');
+                if (ratingsContainer) {
+                    ratingsContainer.innerHTML = getDualRatingHTML(record);
+                }
+            }
 
             const userName = userKey === 'user1' ? state.settings.user1Name : state.settings.user2Name;
             showToast(
@@ -4609,7 +4622,8 @@
             return list;
         }
 
-        function getExternalLinksHTML(record) {
+        function getExternalLinksHTML(record, options = {}) {
+            const includeLyrics = options.includeLyrics !== false;
             const query = encodeURIComponent(`${record.artist} ${record.title}`);
             const encTitle = encodeURIComponent(record.title || '').replace(/'/g, '%27');
             const encArtist = encodeURIComponent(record.artist || '').replace(/'/g, '%27');
@@ -4622,6 +4636,7 @@
                     <a href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 text-zinc-400 hover:text-emerald-400 border border-zinc-800 transition-colors" title="Spotify'da Ara & Dinle">
                         <i data-lucide="music" class="w-3.5 h-3.5"></i>
                     </a>
+                    ${includeLyrics ? `
                     <button type="button"
                         data-enc-title="${encTitle}"
                         data-enc-artist="${encArtist}"
@@ -4632,6 +4647,7 @@
                         <i data-lucide="mic" class="w-3 h-3"></i>
                         <span>Sözler</span>
                     </button>
+                    ` : ''}
                 </div>
             `;
         }
@@ -5116,7 +5132,7 @@
                 ? `<p class="italic text-zinc-200">"${escapeHTML(item.note.trim())}"</p>`
                 : `<p class="text-zinc-500 italic">Bu ${escapeHTML(item.format || 'Albüm/EP')} için henüz not eklenmemiş.</p>`;
 
-            document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(item);
+            document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(item, { includeLyrics: false });
             document.getElementById('note-modal-edit-btn').onclick = () => {
                 closeTrackNoteModal();
                 openAlbumEpModal(item.id);
@@ -5183,9 +5199,13 @@
                                                 ${trackCount > 0 ? `<span class="inline-block mt-1.5 text-[11px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded-md border border-zinc-800">${trackCount} parça</span>` : ''}
                                             </div>
                                         </div>
+
+                                        <div class="mt-3">
+                                            ${getDualRatingHTML(item)}
+                                        </div>
                                     </div>
                                     <div onclick="event.stopPropagation()" class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-zinc-800/70">
-                                        ${getExternalLinksHTML(item)}
+                                        ${getExternalLinksHTML(item, { includeLyrics: false })}
                                         <div class="flex items-center gap-1">
                                             <button type="button" onclick="openAlbumEpModal('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800" title="Düzenle"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                                             <button type="button" onclick="deleteAlbumEp('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
