@@ -225,7 +225,7 @@
             pointer-events: none;
             opacity: 0.72;
         }
-        body > *:not(#bg-loop-canvas):not(#toast-container):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal) {
+        body > *:not(#bg-loop-canvas):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal) {
             position: relative;
             z-index: 1;
         }
@@ -538,6 +538,24 @@
     <!-- Arka Plan Ses Elementi -->
     <audio id="bg-audio-element" preload="none"></audio>
 
+    <!-- Açılır Kuyruk (Queue) Paneli (Header'dan bağımsız en üst katman) -->
+    <div id="player-queue-popover" style="position: fixed; z-index: 9995;" class="hidden w-[94vw] max-w-md bg-zinc-950/95 border border-zinc-700/80 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.9)] p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/90">
+            <div class="flex items-center gap-2">
+                <i data-lucide="list-music" class="w-4 h-4 text-purple-400"></i>
+                <span class="text-xs font-bold text-white">Çalma Kuyruğu</span>
+                <span id="queue-drawer-mode-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Sıralı</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="syncQueueFromCurrentView(true)" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors" title="Mevcut görünümdeki parçaları kuyruğa aktar">Listeyi Yükle</button>
+                <button type="button" onclick="closePlayerQueueDrawer()" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+        <div id="player-queue-list" class="max-h-72 overflow-y-auto space-y-1 pr-0.5"></div>
+    </div>
+
     <!-- ÜST BAR (HEADER) -->
     <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
         <div class="w-full px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -601,23 +619,7 @@
                     <span>Sözler</span>
                 </button>
 
-                <!-- Açılır Kuyruk (Queue) Paneli -->
-                <div id="player-queue-popover" class="hidden absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[94vw] max-w-md bg-zinc-950/95 border border-zinc-800 rounded-2xl shadow-2xl p-3.5 z-50 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/90">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="list-music" class="w-4 h-4 text-purple-400"></i>
-                            <span class="text-xs font-bold text-white">Çalma Kuyruğu</span>
-                            <span id="queue-drawer-mode-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Sıralı</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="syncQueueFromCurrentView(true)" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors" title="Mevcut görünümdeki parçaları kuyruğa aktar">Listeyi Yükle</button>
-                            <button type="button" onclick="closePlayerQueueDrawer()" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="player-queue-list" class="max-h-64 overflow-y-auto space-y-1 pr-0.5"></div>
-                </div>
+
             </div>
 
             <!-- Sağ: Aksiyon Butonları -->
@@ -707,6 +709,11 @@
                 <button type="button" data-tab="diss" onclick="setMainTab('diss')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-rose-200 hover:bg-rose-500/10 border border-transparent">
                     <span class="flex items-center gap-2 truncate"><i data-lucide="swords" class="w-4 h-4 text-rose-400 shrink-0"></i> <span class="truncate">Diss</span></span>
                     <span id="tab-badge-diss" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-rose-300">0</span>
+                </button>
+
+                <button type="button" data-tab="female_artists" onclick="setMainTab('female_artists')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-pink-200 hover:bg-pink-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="sparkles" class="w-4 h-4 text-pink-400 shrink-0"></i> <span class="truncate">Kadın Sanatçılar</span></span>
+                    <span id="tab-badge-female_artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-pink-300">0</span>
                 </button>
             </nav>
 
@@ -814,6 +821,9 @@
 
             <!-- SEKME 9: DISS -->
             <section id="diss-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 10: KADIN SANATÇILAR -->
+            <section id="female-artists-main-section" class="hidden space-y-4"></section>
         </main>
 
         <!-- SAĞ PANEL (RELEASE NIGHT & ARŞİV ÖZETİ) -->
@@ -1342,6 +1352,14 @@
                         </div>
 
                         <p id="artist-page-stats" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+
+                        <!-- Kadın Sanatçı Etiketi -->
+                        <div class="pt-1">
+                            <button type="button" id="artist-page-female-toggle" onclick="toggleCurrentArtistFemaleStatus()" class="w-full py-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-pink-500/15 text-zinc-300 hover:text-pink-200 border border-zinc-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-400"></i>
+                                <span id="artist-page-female-toggle-label">Kadın Sanatçılar Listesine Ekle</span>
+                            </button>
+                        </div>
 
                         <!-- Kolektifler / Ekipler Bölümü -->
                         <div class="pt-2 border-t border-zinc-800/90 space-y-2">
@@ -2094,6 +2112,7 @@
             sampleEntries: [],
             dissEntries: [],
             artistCollectives: {},
+            femaleArtists: [],
             releaseNightTracks: ['', '', ''],
             artistPhotos: {},
             curatedLists: {
@@ -2223,6 +2242,7 @@
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.dissEntries = sanitizeDissList(remoteData.dissEntries);
                     state.artistCollectives = (remoteData.artistCollectives && typeof remoteData.artistCollectives === 'object') ? remoteData.artistCollectives : {};
+                    state.femaleArtists = sanitizeFemaleArtistsList(remoteData.femaleArtists);
                     const activeRnEl = document.activeElement;
                     const isActivelyEditingRn = !!(activeRnEl && activeRnEl.dataset && activeRnEl.dataset.rnIdx !== undefined) || (Date.now() - rnLastLocalEditAt < 1500);
                     if (!isActivelyEditingRn) {
@@ -2243,6 +2263,9 @@
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
                         artistCollectives: state.artistCollectives || {},
+                        femaleArtists: state.femaleArtists || [],
+                        femaleArtists: state.femaleArtists || [],
+                        femaleArtists: state.femaleArtists || [],
                         releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
@@ -2250,7 +2273,17 @@
                     }));
 
                     applySettingsToUI();
-                    renderApp();
+                    const demoSectionEl = document.getElementById('unreleased-demo-main-section');
+                    const activeDemoAudio = demoSectionEl
+                        ? Array.from(demoSectionEl.querySelectorAll('audio')).find(a => !a.paused && !a.ended)
+                        : null;
+                    if (state.activeTab === 'unreleased_demo' && activeDemoAudio) {
+                        updateTabNavigationUI();
+                        updateStats();
+                        renderReleaseNightTracks();
+                    } else {
+                        renderApp();
+                    }
                     const latestAfterSync = getLatestAddedRecord();
                     if (latestAfterSync && latestAfterSync.id !== currentBgRecordId && !activeCoverTrackKey) {
                         syncBackgroundPlayerWithLatest(true);
@@ -2319,6 +2352,7 @@
                     state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
                     state.dissEntries = sanitizeDissList(parsed.dissEntries);
                     state.artistCollectives = (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') ? parsed.artistCollectives : {};
+                    state.femaleArtists = sanitizeFemaleArtistsList(parsed.femaleArtists);
                     state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
 
                     if (parsed.curatedLists) {
@@ -2416,6 +2450,8 @@
             if (goatBadge) goatBadge.innerText = (state.curatedLists.goat || []).length;
             const dissBadge = document.getElementById('tab-badge-diss');
             if (dissBadge) dissBadge.innerText = (state.dissEntries || []).length;
+            const femaleArtistsBadge = document.getElementById('tab-badge-female_artists');
+            if (femaleArtistsBadge) femaleArtistsBadge.innerText = getFemaleArtistsList().length;
 
 
             const isMonoTheme = document.documentElement.classList.contains('theme-mono');
@@ -2426,7 +2462,7 @@
                 const baseBtn = 'main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition-all';
                 if (isActive && isMonoTheme) {
                     btn.className = `${baseBtn} font-bold bg-white text-zinc-950 border border-white shadow-md`;
-                } else if (t === 'archive' || t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat' || t === 'diss') {
+                } else if (t === 'archive' || t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat' || t === 'diss' || t === 'female_artists') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
@@ -2450,6 +2486,7 @@
             const samplesMain = document.getElementById('samples-main-section');
             const goatMain = document.getElementById('goat-main-section');
             const dissMain = document.getElementById('diss-main-section');
+            const femaleArtistsMain = document.getElementById('female-artists-main-section');
 
             if (archiveMain) archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
@@ -2459,6 +2496,7 @@
             if (samplesMain) samplesMain.classList.toggle('hidden', state.activeTab !== 'samples');
             if (goatMain) goatMain.classList.toggle('hidden', state.activeTab !== 'goat');
             if (dissMain) dissMain.classList.toggle('hidden', state.activeTab !== 'diss');
+            if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
             curatedMain.classList.toggle(
                 'hidden',
                 state.activeTab === 'archive' ||
@@ -2468,7 +2506,8 @@
                 state.activeTab === 'chronology' ||
                 state.activeTab === 'samples' ||
                 state.activeTab === 'goat' ||
-                state.activeTab === 'diss'
+                state.activeTab === 'diss' ||
+                state.activeTab === 'female_artists'
             );
         }
 
@@ -2957,6 +2996,9 @@
             document.getElementById('artist-page-stats').innerText = metaParts.join(' • ');
             if (typeof renderArtistCollectivesUI === 'function') {
                 renderArtistCollectivesUI(cleanName);
+            }
+            if (typeof updateArtistFemaleToggleUI === 'function') {
+                updateArtistFemaleToggleUI(cleanName);
             }
 
             const tracksContainer = document.getElementById('artist-page-tracks');
@@ -4359,6 +4401,12 @@
                 return;
             }
 
+            if (state.activeTab === 'female_artists') {
+                renderFemaleArtistsPanelView();
+                lucide.createIcons();
+                return;
+            }
+
             if (state.activeTab !== 'archive') {
                 renderCuratedListView();
                 lucide.createIcons();
@@ -5526,6 +5574,15 @@
                             }
                         });
                     }
+                    if (parsed.femaleArtists) {
+                        if (!Array.isArray(state.femaleArtists)) state.femaleArtists = [];
+                        sanitizeFemaleArtistsList(parsed.femaleArtists).forEach(incFa => {
+                            const norm = normalizeCompareString(incFa);
+                            if (norm && !state.femaleArtists.some(ex => normalizeCompareString(ex) === norm)) {
+                                state.femaleArtists.push(incFa);
+                            }
+                        });
+                    }
 
                     if (parsed.releaseNightTracks) {
                         const existingNonEmpty = normalizeReleaseNightTracks(state.releaseNightTracks).filter(t => t.trim() !== '');
@@ -5693,6 +5750,224 @@
             `;
         }
 
+
+        // ==========================================
+        // KADIN SANATÇILAR ÖZEL BÖLÜMÜ (9:16 POSTERLER)
+        // ==========================================
+        const DEFAULT_FEMALE_ARTISTS = [
+            'Lil Zey', 'Kolera', 'Ayben', 'Rozz Kalliope', 'Alizade',
+            'Güneş', 'Melis Kar', 'Sena Şener', 'Nova Norda', 'Selin',
+            'Tuana', 'Berna', 'Kardelen', 'Derya Uluğ', 'Zeynep Bastık',
+            'Melike Şahin', 'Simge', 'Edis', 'Nilüfer', 'Sezen Aksu',
+            'Sefo', 'Aleyna Tilki', 'Hande Yener', 'Hadise', 'Gülşen'
+        ].filter(n => ['Lil Zey', 'Kolera', 'Ayben', 'Rozz Kalliope', 'Alizade', 'Güneş', 'Kardelen', 'Aleyna Tilki'].includes(n));
+
+        function sanitizeFemaleArtistsList(raw) {
+            if (!raw) return [];
+            const arr = Array.isArray(raw) ? raw : Object.values(raw);
+            const seen = new Set();
+            const clean = [];
+            arr.forEach(item => {
+                const name = String(item || '').trim();
+                const norm = normalizeCompareString(name);
+                if (!name || !norm || seen.has(norm)) return;
+                seen.add(norm);
+                clean.push(name);
+            });
+            return clean;
+        }
+
+        function isKnownFemaleArtist(name) {
+            const norm = normalizeCompareString(name);
+            if (!norm) return false;
+            const customList = Array.isArray(state.femaleArtists) ? state.femaleArtists : [];
+            if (customList.some(n => normalizeCompareString(n) === norm)) return true;
+            return DEFAULT_FEMALE_ARTISTS.some(n => normalizeCompareString(n) === norm);
+        }
+
+        function getFemaleArtistsList() {
+            const artistMap = new Map();
+
+            // Önce state.femaleArtists içindeki özel eklenenleri kaydet
+            (state.femaleArtists || []).forEach(name => {
+                const key = normalizeCompareString(name);
+                if (!key) return;
+                if (!artistMap.has(key)) {
+                    artistMap.set(key, { name: name.trim(), count: 0, cover: '' });
+                }
+            });
+
+            // Arşivdeki kayıtlardan eşleşen kadın sanatçıları ve parça sayılarını topla
+            (state.records || []).forEach(r => {
+                const parts = splitArtists(r.artist);
+                parts.forEach(name => {
+                    const key = normalizeCompareString(name);
+                    if (!key) return;
+                    if (isKnownFemaleArtist(name)) {
+                        if (!artistMap.has(key)) {
+                            artistMap.set(key, { name, count: 0, cover: r.cover || '' });
+                        }
+                        const entry = artistMap.get(key);
+                        entry.count += 1;
+                        if (!entry.cover && r.cover) entry.cover = r.cover;
+                    }
+                });
+            });
+
+            // Albüm/EP kayıtlarından da kadın sanatçıları kontrol et
+            (state.albumsEp || []).forEach(a => {
+                const parts = splitArtists(a.artist);
+                parts.forEach(name => {
+                    const key = normalizeCompareString(name);
+                    if (!key) return;
+                    if (isKnownFemaleArtist(name) && !artistMap.has(key)) {
+                        artistMap.set(key, { name, count: 0, cover: a.cover || '' });
+                    }
+                });
+            });
+
+            return [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+        }
+
+        function addFemaleArtistFromForm(event) {
+            event.preventDefault();
+            const inp = document.getElementById('female-artist-add-input');
+            const name = (inp?.value || '').trim();
+            if (!name) return;
+            const norm = normalizeCompareString(name);
+            if (!norm) return;
+
+            if (!Array.isArray(state.femaleArtists)) state.femaleArtists = [];
+            if (!state.femaleArtists.some(n => normalizeCompareString(n) === norm)) {
+                state.femaleArtists.push(name);
+                saveToStorage();
+            }
+            if (inp) inp.value = '';
+            renderApp();
+            showToast(`"${name}" Kadın Sanatçılar bölümüne eklendi!`, 'success');
+        }
+
+        function removeFemaleArtistEntry(name, e) {
+            if (e) e.stopPropagation();
+            const norm = normalizeCompareString(name);
+            if (!Array.isArray(state.femaleArtists)) state.femaleArtists = [];
+            state.femaleArtists = state.femaleArtists.filter(n => normalizeCompareString(n) !== norm);
+            saveToStorage();
+            renderApp();
+            showToast(`"${name}" özel listeden çıkarıldı.`, 'info');
+        }
+
+        function toggleCurrentArtistFemaleStatus() {
+            if (!currentOpenedArtistName) return;
+            const norm = normalizeCompareString(currentOpenedArtistName);
+            if (!Array.isArray(state.femaleArtists)) state.femaleArtists = [];
+            const idx = state.femaleArtists.findIndex(n => normalizeCompareString(n) === norm);
+            if (idx >= 0) {
+                state.femaleArtists.splice(idx, 1);
+                showToast(`${currentOpenedArtistName} Kadın Sanatçılar listesinden çıkarıldı.`, 'info');
+            } else {
+                state.femaleArtists.push(currentOpenedArtistName);
+                showToast(`${currentOpenedArtistName} Kadın Sanatçılar listesine eklendi!`, 'success');
+            }
+            saveToStorage();
+            updateArtistFemaleToggleUI(currentOpenedArtistName);
+            updateTabNavigationUI();
+            if (state.activeTab === 'female_artists') renderFemaleArtistsPanelView();
+        }
+
+        function updateArtistFemaleToggleUI(artistName) {
+            const btn = document.getElementById('artist-page-female-toggle');
+            const label = document.getElementById('artist-page-female-toggle-label');
+            if (!btn || !label) return;
+            const norm = normalizeCompareString(artistName);
+            const inCustom = (state.femaleArtists || []).some(n => normalizeCompareString(n) === norm);
+            const isAuto = DEFAULT_FEMALE_ARTISTS.some(n => normalizeCompareString(n) === norm);
+            if (inCustom) {
+                btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 border border-pink-500/40 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
+                label.innerText = 'Kadın Sanatçılar Listesinde ✓';
+            } else if (isAuto) {
+                btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/15 text-pink-200 border border-pink-500/30 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
+                label.innerText = 'Kadın Sanatçı (Otomatik Tanımlı)';
+            } else {
+                btn.className = 'w-full py-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-pink-500/15 text-zinc-300 hover:text-pink-200 border border-zinc-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
+                label.innerText = 'Kadın Sanatçılar Listesine Ekle';
+            }
+        }
+
+        function renderFemaleArtistsPanelView() {
+            const container = document.getElementById('female-artists-main-section');
+            if (!container) return;
+
+            const artists = getFemaleArtistsList();
+            const allArchiveArtists = getUniqueArtistsList().map(a => a.name);
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-zinc-800/90">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-pink-500/15 text-pink-300 border-pink-500/30">
+                                ${artists.length} Kadın Sanatçı
+                            </span>
+                            <span class="text-xs text-zinc-500 font-mono">Diğer Listeler • 9:16 Poster</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-pink-400"></i>
+                            <span>Kadın Sanatçılar</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Arşivdeki kadın sanatçıların 9:16 dikey poster vitrini ve şarkı koleksiyonları.</p>
+                    </div>
+
+                    <form onsubmit="addFemaleArtistFromForm(event)" class="flex items-center gap-2 w-full lg:w-auto">
+                        <input id="female-artist-add-input" list="female-artist-suggestions" type="text" required placeholder="Sanatçı adı ekle..." class="flex-1 lg:w-56 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-pink-500">
+                        <datalist id="female-artist-suggestions">
+                            ${allArchiveArtists.map(n => `<option value="${escapeHTML(n)}"></option>`).join('')}
+                        </datalist>
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-xs font-semibold shrink-0 flex items-center gap-1.5 shadow-md">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Ekle</span>
+                        </button>
+                    </form>
+                </div>
+
+                ${artists.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-2 border border-zinc-800/80">
+                        <h3 class="text-base font-semibold text-zinc-200">Henüz kadın sanatçı bulunmuyor</h3>
+                        <p class="text-xs text-zinc-400">Sağ üstteki kutudan sanatçı ekleyebilir veya arşivdeki bir sanatçının profilinden ekleyebilirsin.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+                        ${artists.map(a => {
+                            const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
+                            const imgSrc = customPhoto || a.cover || '';
+                            const isCustomRemovable = (state.femaleArtists || []).some(n => normalizeCompareString(n) === normalizeCompareString(a.name));
+                            return `
+                                <article onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-pink-500/45 transition-all group cursor-pointer relative flex flex-col">
+                                    <div class="relative w-full aspect-[9/16] bg-zinc-950 overflow-hidden">
+                                        ${imgSrc
+                                            ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">`
+                                            : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-pink-950/35 via-zinc-900 to-zinc-950 gap-2 p-4">
+                                                    <i data-lucide="mic-2" class="w-11 h-11 text-pink-400/80"></i>
+                                                    <span class="text-[11px] font-mono text-zinc-500 text-center">9:16 Poster Yok</span>
+                                               </div>`
+                                        }
+                                        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+                                        ${isCustomRemovable ? `
+                                            <button type="button" onclick="removeFemaleArtistEntry('${escapeHTML(a.name).replace(/'/g, "\'")}', event)" class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 hover:bg-rose-600 text-zinc-300 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity border border-white/15" title="Listeden Çıkar">
+                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        ` : ''}
+                                        <div class="absolute inset-x-0 bottom-0 p-3.5 text-left">
+                                            <div class="font-extrabold text-sm sm:text-base text-white group-hover:text-pink-300 truncate drop-shadow">${escapeHTML(a.name)}</div>
+                                            <div class="text-[11px] font-mono text-zinc-300/90 mt-0.5">${a.count} parça</div>
+                                        </div>
+                                    </div>
+                                </article>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
 
         // ==========================================
         // RELEASE NIGHT GERİ SAYIM (HER CUMA 00:00)
@@ -7236,6 +7511,22 @@
             }
         }
 
+        function positionPlayerQueuePopover() {
+            const pop = document.getElementById('player-queue-popover');
+            const btn = document.getElementById('player-queue-btn');
+            if (!pop || !btn || pop.classList.contains('hidden')) return;
+            const rect = btn.getBoundingClientRect();
+            const popWidth = Math.min(window.innerWidth * 0.94, 448);
+            const topPos = Math.round(rect.bottom + 10);
+            let leftPos = Math.round(rect.right - popWidth);
+            if (leftPos < 12) leftPos = Math.max(12, Math.round((window.innerWidth - popWidth) / 2));
+            if (leftPos + popWidth > window.innerWidth - 12) {
+                leftPos = Math.max(12, window.innerWidth - popWidth - 12);
+            }
+            pop.style.top = `${topPos}px`;
+            pop.style.left = `${leftPos}px`;
+        }
+
         function togglePlayerQueueDrawer(e) {
             if (e) e.stopPropagation();
             const pop = document.getElementById('player-queue-popover');
@@ -7245,11 +7536,15 @@
                 if (!playerQueue.length) syncQueueFromCurrentView(false);
                 renderPlayerQueueUI();
                 pop.classList.remove('hidden');
+                positionPlayerQueuePopover();
                 lucide.createIcons();
             } else {
                 pop.classList.add('hidden');
             }
         }
+
+        window.addEventListener('resize', positionPlayerQueuePopover);
+        window.addEventListener('scroll', positionPlayerQueuePopover, { passive: true });
 
         function closePlayerQueueDrawer() {
             const pop = document.getElementById('player-queue-popover');
@@ -7841,6 +8136,7 @@
         // Sanatçı Bul (Wordle) Durumu
         const WORDLE_MAX_TRIES = 6;
         const TURKISH_KEYBOARD_ROWS = [
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
             ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
             ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
             ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
@@ -7862,8 +8158,8 @@
 
         function normalizeTrLetter(ch) {
             const up = toTrUpper(ch);
-            // Standart Türkçe harf eşlemesi
-            if (/^[A-ZÇĞİÖŞÜ]$/.test(up)) return up;
+            // Standart Türkçe harf ve rakam eşlemesi
+            if (/^[A-ZÇĞİÖŞÜ0-9]$/.test(up)) return up;
             return '';
         }
 
@@ -7873,7 +8169,7 @@
                 if (!raw) return;
                 splitArtists(raw).forEach(part => {
                     const cleaned = String(part || '')
-                        .replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ\s]/g, ' ')
+                        .replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ\s]/g, ' ')
                         .replace(/\s+/g, ' ')
                         .trim();
                     const lettersOnly = cleaned.replace(/\s+/g, '');
@@ -7962,7 +8258,7 @@
                         void activeRow.offsetWidth;
                         activeRow.classList.add('wordle-row-shake');
                     }
-                    showToast(`Sanatçı ismi ${maxLen} harfli, tüm kutuları doldur!`, 'info');
+                    showToast(`Sanatçı ismi ${maxLen} karakterli, tüm kutuları doldur!`, 'info');
                     return;
                 }
                 submitArtistWordleGuess();
@@ -8148,7 +8444,7 @@
             body.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/85 border border-zinc-800/90 rounded-xl px-3 py-2 text-[11px] text-zinc-400">
                     <div class="flex items-center gap-2">
-                        <span class="font-mono text-purple-300 font-bold">${letterCount} Harf${wordCount > 1 ? ` • ${wordCount} Kelime` : ''}</span>
+                        <span class="font-mono text-purple-300 font-bold">${letterCount} Karakter${wordCount > 1 ? ` • ${wordCount} Kelime` : ''}</span>
                         <span>•</span>
                         <span>Arşiv Havuzu: <strong class="text-zinc-200">${archivePoolSize}</strong> sanatçı</span>
                     </div>
