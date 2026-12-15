@@ -1298,11 +1298,11 @@
     <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeArtistPageModal()">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl relative my-auto overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
             
-            <aside class="w-full md:w-72 lg:w-80 bg-zinc-950/95 border-b md:border-b-0 md:border-r border-zinc-800/90 p-5 flex flex-col justify-between shrink-0">
+            <aside class="w-full md:w-72 lg:w-80 bg-zinc-950/95 border-b md:border-b-0 md:border-r border-zinc-800/90 p-5 flex flex-col justify-between shrink-0 overflow-y-auto">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between md:hidden">
                         <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Sanatçı Profili</span>
-                        <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800">
+                        <button type="button" onclick="closeArtistPageModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0">
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
                     </div>
@@ -1383,13 +1383,13 @@
                 </div>
             </aside>
 
-            <div class="flex-1 flex flex-col min-h-0 bg-zinc-900/60">
-                <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="disc-3" class="w-4 h-4 text-cyan-400"></i>
-                        <h3 class="text-sm font-bold text-zinc-200">Arşivdeki Şarkılar</h3>
+            <div class="flex-1 flex flex-col min-w-0 min-h-0 bg-zinc-900/60">
+                <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-zinc-800 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="disc-3" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                        <h3 class="text-sm font-bold text-zinc-200 truncate">Arşivdeki Şarkılar</h3>
                     </div>
-                    <button type="button" onclick="closeArtistPageModal()" class="hidden md:flex text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors" title="Kapat">
+                    <button type="button" onclick="closeArtistPageModal()" class="hidden md:flex items-center justify-center shrink-0 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors" title="Kapat">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -2264,6 +2264,8 @@
                         dissEntries: state.dissEntries || [],
                         artistCollectives: state.artistCollectives || {},
                         femaleArtists: state.femaleArtists || [],
+                        femaleArtists: state.femaleArtists || [],
+                        femaleArtists: state.femaleArtists || [],
                         releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
@@ -2390,7 +2392,6 @@
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
                         artistCollectives: state.artistCollectives || {},
-                        femaleArtists: state.femaleArtists || [],
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
@@ -5415,7 +5416,6 @@
                 sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
                         artistCollectives: state.artistCollectives || {},
-                        femaleArtists: state.femaleArtists || [],
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 artistPhotos: state.artistPhotos || {},
                 curatedLists: state.curatedLists
@@ -5486,9 +5486,6 @@
                     }
                     if (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') {
                         state.artistCollectives = parsed.artistCollectives;
-                    }
-                    if (parsed.femaleArtists) {
-                        state.femaleArtists = sanitizeFemaleArtistsList(parsed.femaleArtists);
                     }
                     if (parsed.releaseNightTracks) {
                         state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
@@ -5890,8 +5887,7 @@
                 btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 border border-pink-500/40 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
                 label.innerText = 'Kadın Sanatçılar Listesinde ✓';
             } else if (isAuto) {
-                btn.className = 'w-full py-1.5 px-3 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 text-pink-200 border border-pink-500/35 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
-                label.innerText = 'Kadın Sanatçılar Listesinde ✓';
+                
             } else {
                 btn.className = 'w-full py-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-pink-500/15 text-zinc-300 hover:text-pink-200 border border-zinc-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors';
                 label.innerText = 'Kadın Sanatçılar Listesine Ekle';
