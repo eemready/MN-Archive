@@ -737,6 +737,8 @@
                             <select id="status-filter" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-purple-500">
                                 <option value="all">Durum: Tümü</option>
                                 <option value="unheard">Sırada (Puansız)</option>
+                                <option id="status-opt-u1-unrated" value="u1_unrated">Marwin Puansız</option>
+                                <option id="status-opt-u2-unrated" value="u2_unrated">Ruans Puansız</option>
                                 <option value="listened">Puanlanmış</option>
                                 <option value="legends">Çift 5★ Efsaneler</option>
                             </select>
@@ -4250,6 +4252,11 @@
             
             document.getElementById('option-user1').innerText = state.settings.user1Name;
             document.getElementById('option-user2').innerText = state.settings.user2Name;
+
+            const u1UnratedOpt = document.getElementById('status-opt-u1-unrated');
+            const u2UnratedOpt = document.getElementById('status-opt-u2-unrated');
+            if (u1UnratedOpt) u1UnratedOpt.innerText = `${state.settings.user1Name} Puansız`;
+            if (u2UnratedOpt) u2UnratedOpt.innerText = `${state.settings.user2Name} Puansız`;
         }
 
         function updateUserNames() {
@@ -4579,6 +4586,8 @@
                 if (state.filters.vibe !== 'all' && (r.vibe || '') !== state.filters.vibe) return false;
 
                 if (statusFilter === 'unheard' && (r.rating1 !== 0 || r.rating2 !== 0)) return false;
+                if (statusFilter === 'u1_unrated' && r.rating1 !== 0) return false;
+                if (statusFilter === 'u2_unrated' && r.rating2 !== 0) return false;
                 if (statusFilter === 'legends' && (r.rating1 !== 5 || r.rating2 !== 5)) return false;
                 if (statusFilter === 'both5' && (r.rating1 !== 5 || r.rating2 !== 5)) return false;
                 if (statusFilter === 'listened' && (r.rating1 === 0 && r.rating2 === 0)) return false;
