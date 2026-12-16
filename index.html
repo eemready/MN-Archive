@@ -4520,19 +4520,18 @@
                 state.records.forEach(r => {
                     const y = Number(r.year);
                     if (y) {
-                        let eraLabel;
-                        if (y === 2020) eraLabel = '2020';
-                            else if (y === 2021) eraLabel = '2021';
-                            else if (y === 2022) eraLabel = '2022';
-                            else if (y === 2023) eraLabel = '2023';
-                        else if (y === 2024) eraLabel = '2024';
-                        else if (y === 2025) eraLabel = '2025';
-                        else if (y === 2026) eraLabel = '2026';
-                        else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
-                        else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
-                        else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
-                        else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
-
+                       let eraLabel;
+if (y === 2020) eraLabel = '2020';
+else if (y === 2021) eraLabel = '2021';
+else if (y === 2022) eraLabel = '2022';
+else if (y === 2023) eraLabel = '2023';
+else if (y === 2024) eraLabel = '2024';
+else if (y === 2025) eraLabel = '2025';
+else if (y === 2026) eraLabel = '2026';
+else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
+else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
+else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
+else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
                         eraCounts[eraLabel] = (eraCounts[eraLabel] || 0) + 1;
                     }
                     if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
