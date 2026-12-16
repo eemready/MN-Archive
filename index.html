@@ -4521,7 +4521,10 @@
                     const y = Number(r.year);
                     if (y) {
                         let eraLabel;
-                        if (y >= 2020 && y <= 2023) eraLabel = '2020–2023';
+                        if (y === 2020) eraLabel = '2020';
+                            else if (y === 2021) eraLabel = '2021';
+                            else if (y === 2022) eraLabel = '2022';
+                            else if (y === 2023) eraLabel = '2023';
                         else if (y === 2024) eraLabel = '2024';
                         else if (y === 2025) eraLabel = '2025';
                         else if (y === 2026) eraLabel = '2026';
