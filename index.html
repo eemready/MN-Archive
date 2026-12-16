@@ -4594,10 +4594,13 @@ else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
                     if (state.filters.era === '2000s' && (y < 2000 || y > 2009)) return false;
                     if (state.filters.era === '2010s' && (y < 2010 || y > 2014)) return false;
                     if (state.filters.era === '2015s' && (y < 2015 || y > 2019)) return false;
-                    if (state.filters.era === '2020s' && (y < 2020 || y > 2023)) return false;
-                    if (state.filters.era === '2024' && y !== 2024) return false;
-                    if (state.filters.era === '2025' && y !== 2025) return false;
-                    if (state.filters.era === '2026' && y !== 2026) return false;
+                    if (state.filters.era === '2020' && y !== 2020) return false;
+if (state.filters.era === '2021' && y !== 2021) return false;
+if (state.filters.era === '2022' && y !== 2022) return false;
+if (state.filters.era === '2023' && y !== 2023) return false;
+if (state.filters.era === '2024' && y !== 2024) return false;
+if (state.filters.era === '2025' && y !== 2025) return false;
+if (state.filters.era === '2026' && y !== 2026) return false;
                 }
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
