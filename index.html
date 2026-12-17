@@ -6,7 +6,6 @@
     <title>MN Archive</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://www.youtube.com/iframe_api"></script>
     <!-- Firebase SDK (Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -538,8 +537,6 @@
 
     <!-- Arka Plan Ses Elementi -->
     <audio id="bg-audio-element" preload="none"></audio>
-    <!-- Gizli YouTube IFrame Oynatıcı -->
-    <div id="yt-hidden-player-wrap" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none;opacity:0;"><div id="yt-hidden-player"></div></div>
 
     <!-- Açılır Kuyruk (Queue) Paneli (Header'dan bağımsız en üst katman) -->
     <div id="player-queue-popover" style="position: fixed; z-index: 9995;" class="hidden w-[94vw] max-w-md bg-zinc-950/95 border border-zinc-700/80 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.9)] p-3.5 space-y-2.5">
@@ -1611,152 +1608,95 @@
             return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
         }
 
-        // ==========================================
-        // YOUTUBE ARKA PLAN OYNATICI (DEEzer YERİNE)
-        // ==========================================
-        let ytPlayer = null;
-        let ytApiReady = false;
-        let ytPlayerReady = false;
-        let ytIsPlaying = false;
-        let currentYtVideoId = null;
-        let pendingYtLoad = null;
-        const ytVideoCache = new Map();
+        function queryDeezerOnce(query) {
+            return new Promise((resolve) => {
+                if (!query) return resolve(null);
+                const cbName = 'bg_dz_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    resolve(null);
+                }, 4500);
 
-        window.onYouTubeIframeAPIReady = function() {
-            ytApiReady = true;
-            initHiddenYouTubePlayer();
-        };
-
-        function initHiddenYouTubePlayer() {
-            if (!ytApiReady || ytPlayer) return;
-            const holder = document.getElementById('yt-hidden-player');
-            if (!holder || typeof YT === 'undefined' || !YT.Player) return;
-            ytPlayer = new YT.Player('yt-hidden-player', {
-                height: '1',
-                width: '1',
-                playerVars: {
-                    autoplay: 0,
-                    controls: 0,
-                    disablekb: 1,
-                    fs: 0,
-                    modestbranding: 1,
-                    rel: 0,
-                    playsinline: 1
-                },
-                events: {
-                    onReady: () => {
-                        ytPlayerReady = true;
-                        try { ytPlayer.setVolume(25); } catch (e) {}
-                        if (pendingYtLoad) {
-                            const { videoId, autoPlay } = pendingYtLoad;
-                            pendingYtLoad = null;
-                            loadYouTubeVideoById(videoId, autoPlay);
-                        }
-                    },
-                    onStateChange: (ev) => {
-                        const hintEl = document.getElementById('player-status-hint');
-                        if (ev.data === YT.PlayerState.PLAYING) {
-                            ytIsPlaying = true;
-                            updatePlayerButtonUI(true);
-                            updateAllCoverPlayButtonsUI();
-                        } else if (ev.data === YT.PlayerState.PAUSED) {
-                            ytIsPlaying = false;
-                            if (hintEl && hintEl.innerText.startsWith('Çalıyor')) {
-                                hintEl.innerText = 'Duraklatıldı';
-                            }
-                            updatePlayerButtonUI(false);
-                            updateAllCoverPlayButtonsUI();
-                        } else if (ev.data === YT.PlayerState.ENDED) {
-                            ytIsPlaying = false;
-                            if (typeof handleTrackEndedQueue === 'function' && handleTrackEndedQueue()) {
-                                return;
-                            }
-                            if (hintEl) hintEl.innerText = 'Tamamlandı';
-                            activeCoverTrackKey = null;
-                            updatePlayerButtonUI(false);
-                            updateAllCoverPlayButtonsUI();
-                        }
-                    },
-                    onError: () => {
-                        ytIsPlaying = false;
-                        const hintEl = document.getElementById('player-status-hint');
-                        if (hintEl) hintEl.innerText = 'YouTube videosu oynatılamadı';
-                        updatePlayerButtonUI(false);
-                        updateAllCoverPlayButtonsUI();
-                    }
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
                 }
+
+                window[cbName] = function(res) {
+                    cleanup();
+                    const item = res && Array.isArray(res.data) ? res.data.find(d => d.preview) : null;
+                    resolve(item ? item.preview : null);
+                };
+
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=8&output=jsonp&callback=${cbName}`;
+                script.onerror = () => {
+                    cleanup();
+                    resolve(null);
+                };
+                document.body.appendChild(script);
             });
         }
 
-        function loadYouTubeVideoById(videoId, autoPlay = true) {
-            currentYtVideoId = videoId;
-            if (!ytPlayerReady || !ytPlayer) {
-                pendingYtLoad = { videoId, autoPlay };
-                initHiddenYouTubePlayer();
-                return;
-            }
-            const audio = document.getElementById('bg-audio-element');
-            if (audio && !audio.paused) audio.pause();
-            if (autoPlay) {
-                ytPlayer.loadVideoById(videoId);
-                try { ytPlayer.playVideo(); } catch (e) {}
-            } else {
-                ytPlayer.cueVideoById(videoId);
-            }
+        function queryItunesOnce(query) {
+            return new Promise((resolve) => {
+                if (!query) return resolve(null);
+                const cbName = 'bg_it_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    resolve(null);
+                }, 4500);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(res) {
+                    cleanup();
+                    const item = res && Array.isArray(res.results) ? res.results.find(r => r.previewUrl) : null;
+                    resolve(item ? item.previewUrl : null);
+                };
+
+                script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=8&callback=${cbName}`;
+                script.onerror = () => {
+                    cleanup();
+                    resolve(null);
+                };
+                document.body.appendChild(script);
+            });
         }
 
-        async function fetchYouTubeVideoId(title, artist) {
-            const { cleanTitle, cleanArtist } = normalizeMusicQuery(title, artist);
-            const cacheKey = `${normalizeCompareString(cleanArtist)}__${normalizeCompareString(cleanTitle)}`;
-            if (!cleanTitle && !cleanArtist) return null;
-            if (ytVideoCache.has(cacheKey)) return ytVideoCache.get(cacheKey);
+        async function fetchDeezerPreviewOnly(title, artist) {
+            const {
+                cleanTitle,
+                cleanArtist,
+                noApostropheTitle,
+                spacedApostropheTitle,
+                noApostropheArtist
+            } = normalizeMusicQuery(title, artist);
 
-            const q = `${cleanArtist} ${cleanTitle} official audio`.trim();
-            const pipedEndpoints = [
-                'https://pipedapi.kavin.rocks/search?filter=music_songs&q=',
-                'https://pipedapi.adminforge.de/search?filter=music_songs&q='
+            const candidates = [
+                `${cleanArtist} ${cleanTitle}`.trim(),
+                `${noApostropheArtist} ${noApostropheTitle}`.trim(),
+                `${noApostropheArtist} ${spacedApostropheTitle}`.trim(),
+                noApostropheTitle
             ];
-            for (const base of pipedEndpoints) {
-                try {
-                    const controller = new AbortController();
-                    const t = setTimeout(() => controller.abort(), 5000);
-                    const res = await fetch(base + encodeURIComponent(q), { signal: controller.signal });
-                    clearTimeout(t);
-                    if (!res.ok) continue;
-                    const data = await res.json();
-                    const items = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
-                    const hit = items.find(it => it && typeof it.url === 'string' && it.url.includes('v='));
-                    if (hit) {
-                        const match = hit.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-                        if (match && match[1]) {
-                            ytVideoCache.set(cacheKey, match[1]);
-                            return match[1];
-                        }
-                    }
-                } catch (e) {}
+
+            const uniqueQueries = [...new Set(candidates.filter(Boolean))];
+            for (const q of uniqueQueries) {
+                const dzPreview = await queryDeezerOnce(q);
+                if (dzPreview) return dzPreview;
             }
 
-            const invidiousEndpoints = [
-                'https://inv.nadeko.net/api/v1/search?type=video&q=',
-                'https://invidious.nerdvpn.de/api/v1/search?type=video&q='
-            ];
-            for (const base of invidiousEndpoints) {
-                try {
-                    const controller = new AbortController();
-                    const t = setTimeout(() => controller.abort(), 5000);
-                    const res = await fetch(base + encodeURIComponent(`${cleanArtist} ${cleanTitle}`.trim()), { signal: controller.signal });
-                    clearTimeout(t);
-                    if (!res.ok) continue;
-                    const items = await res.json();
-                    const hit = Array.isArray(items) ? items.find(it => it && it.videoId) : null;
-                    if (hit && hit.videoId) {
-                        ytVideoCache.set(cacheKey, hit.videoId);
-                        return hit.videoId;
-                    }
-                } catch (e) {}
+            for (const q of uniqueQueries) {
+                const itPreview = await queryItunesOnce(q);
+                if (itPreview) return itPreview;
             }
 
-            ytVideoCache.set(cacheKey, null);
             return null;
         }
 
@@ -1771,20 +1711,18 @@
         }
 
         async function syncBackgroundPlayerWithLatest(shouldAutoPlay = true) {
+            const audio = document.getElementById('bg-audio-element');
             const titleEl = document.getElementById('player-track-title');
             const artistEl = document.getElementById('player-track-artist');
             const coverBox = document.getElementById('player-cover-box');
             const hintEl = document.getElementById('player-status-hint');
-            if (!titleEl || !artistEl) return;
+            if (!audio || !titleEl || !artistEl) return;
 
             const latest = getLatestAddedRecord();
             if (!latest) {
                 currentBgRecordId = null;
-                currentYtVideoId = null;
-                if (ytPlayerReady && ytPlayer) {
-                    try { ytPlayer.stopVideo(); } catch (e) {}
-                }
-                ytIsPlaying = false;
+                audio.pause();
+                audio.removeAttribute('src');
                 titleEl.innerText = 'Henüz şarkı yok';
                 artistEl.innerText = '-';
                 if (hintEl) hintEl.innerText = 'Arşiv boş';
@@ -1801,57 +1739,71 @@
                 lucide.createIcons();
             }
 
-            if (currentBgRecordId === latest.id && currentYtVideoId) {
-                if (shouldAutoPlay && !ytIsPlaying) {
-                    loadYouTubeVideoById(currentYtVideoId, true);
-                    if (hintEl) hintEl.innerText = 'YouTubeda çalıyor';
+            if (currentBgRecordId === latest.id && audio.src) {
+                if (shouldAutoPlay && audio.paused) {
+                    audio.play().then(() => {
+                        if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                        updatePlayerButtonUI(true);
+                    }).catch(() => {
+                        if (hintEl) hintEl.innerText = 'İlk tıkta oto başlar';
+                        armBgAutoPlayOnFirstGesture();
+                        updatePlayerButtonUI(false);
+                    });
                 }
                 return;
             }
 
             currentBgRecordId = latest.id;
-            if (hintEl) hintEl.innerText = 'YouTubeda aranıyor...';
+            if (hintEl) hintEl.innerText = 'Deezer önizlemesi aranıyor...';
 
-            const videoId = await fetchYouTubeVideoId(latest.title, latest.artist);
+            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist);
             if (currentBgRecordId !== latest.id) return;
 
-            if (!videoId) {
-                currentYtVideoId = null;
-                ytIsPlaying = false;
-                if (hintEl) hintEl.innerText = 'YouTube kaydı bulunamadı';
+            if (!previewUrl) {
+                audio.pause();
+                audio.removeAttribute('src');
+                if (hintEl) hintEl.innerText = 'Deezer önizlemesi bulunamadı';
                 updatePlayerButtonUI(false);
                 return;
             }
 
-            loadYouTubeVideoById(videoId, shouldAutoPlay);
-            if (shouldAutoPlay && hintEl) hintEl.innerText = 'YouTubeda çalıyor';
+            audio.src = previewUrl;
+            audio.volume = 0.18;
+            audio.loop = false;
+
+            if (shouldAutoPlay) {
+                audio.play().then(() => {
+                    if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                    updatePlayerButtonUI(true);
+                }).catch(() => {
+                    if (hintEl) hintEl.innerText = 'İlk tıkta oto başlar';
+                    armBgAutoPlayOnFirstGesture();
+                    updatePlayerButtonUI(false);
+                });
+            }
         }
 
         function toggleBackgroundAudio() {
+            const audio = document.getElementById('bg-audio-element');
             const hintEl = document.getElementById('player-status-hint');
+            if (!audio) return;
 
-            if (!currentYtVideoId) {
+            if (!audio.src) {
                 syncBackgroundPlayerWithLatest(true);
                 return;
             }
 
-            if (!ytPlayerReady || !ytPlayer) {
-                loadYouTubeVideoById(currentYtVideoId, true);
-                return;
-            }
-
-            if (ytIsPlaying) {
-                try { ytPlayer.pauseVideo(); } catch (e) {}
-                ytIsPlaying = false;
+            if (audio.paused) {
+                audio.play().then(() => {
+                    if (hintEl) hintEl.innerText = 'Arka planda çalıyor';
+                    updatePlayerButtonUI(true);
+                }).catch(() => {
+                    showToast('Ses çalınamadı.', 'error');
+                });
+            } else {
+                audio.pause();
                 if (hintEl) hintEl.innerText = 'Duraklatıldı';
                 updatePlayerButtonUI(false);
-                updateAllCoverPlayButtonsUI();
-            } else {
-                try { ytPlayer.playVideo(); } catch (e) {}
-                ytIsPlaying = true;
-                if (hintEl) hintEl.innerText = 'YouTubeda çalıyor';
-                updatePlayerButtonUI(true);
-                updateAllCoverPlayButtonsUI();
             }
         }
 
@@ -3591,7 +3543,8 @@
         }
 
         function updateAllCoverPlayButtonsUI() {
-            const isActuallyPlaying = !!ytIsPlaying;
+            const audio = document.getElementById('bg-audio-element');
+            const isActuallyPlaying = !!(audio && audio.src && !audio.paused);
 
             document.querySelectorAll('.cover-play-btn').forEach(btn => {
                 const key = btn.dataset.trackKey;
@@ -3602,7 +3555,7 @@
                 btn.classList.toggle('bg-black/65', !isThisTrack);
                 btn.classList.toggle('text-white', !isThisTrack);
                 btn.classList.toggle('opacity-0', !isThisTrack);
-                btn.title = isThisTrack ? 'Duraklat' : 'YouTubeda Çal';
+                btn.title = isThisTrack ? 'Duraklat' : 'Önizleme Çal';
                 btn.innerHTML = `<i data-lucide="${isThisTrack ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>`;
             });
             lucide.createIcons();
@@ -3615,14 +3568,15 @@
             const cover = decodeURIComponent(encodedCover || '');
             const trackKey = getTrackPlayKey(title, artist);
 
+            const audio = document.getElementById('bg-audio-element');
             const titleEl = document.getElementById('player-track-title');
             const artistEl = document.getElementById('player-track-artist');
             const coverBox = document.getElementById('player-cover-box');
             const hintEl = document.getElementById('player-status-hint');
+            if (!audio) return;
 
-            if (activeCoverTrackKey === trackKey && currentYtVideoId && ytIsPlaying) {
-                try { ytPlayer && ytPlayer.pauseVideo(); } catch (e) {}
-                ytIsPlaying = false;
+            if (activeCoverTrackKey === trackKey && audio.src && !audio.paused) {
+                audio.pause();
                 if (hintEl) hintEl.innerText = 'Duraklatıldı';
                 updatePlayerButtonUI(false);
                 updateAllCoverPlayButtonsUI();
@@ -3640,29 +3594,36 @@
 
             currentBgRecordId = null;
             activeCoverTrackKey = trackKey;
-            if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli parça YouTubeda aranıyor...' : `"${title}" YouTubeda aranıyor...`;
-            showToast(hideTrackInfo ? 'Şarkı YouTubedan yükleniyor...' : `"${title}" YouTubedan yükleniyor...`, 'info');
+            if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme aranıyor...' : `"${title}" aranıyor...`;
+            showToast(hideTrackInfo ? 'Şarkı önizlemesi yükleniyor...' : `"${title}" önizlemesi yükleniyor...`, 'info');
 
-            const videoId = await fetchYouTubeVideoId(title, artist);
+            const previewUrl = await fetchDeezerPreviewOnly(title, artist);
             if (activeCoverTrackKey !== trackKey) return;
 
-            if (!videoId) {
-                if (hintEl) hintEl.innerText = 'YouTube kaydı bulunamadı';
+            if (!previewUrl) {
+                if (hintEl) hintEl.innerText = 'Deezer önizlemesi bulunamadı';
                 activeCoverTrackKey = null;
                 updateAllCoverPlayButtonsUI();
-                showToast(hideTrackInfo ? 'Bu parça için YouTube kaydı bulunamadı.' : `"${title}" için YouTube kaydı bulunamadı.`, 'error');
+                showToast(hideTrackInfo ? 'Bu parça için ses önizlemesi bulunamadı.' : `"${title}" için önizleme bulunamadı.`, 'error');
                 return;
             }
 
             if (!hideTrackInfo && typeof syncQueueOnTrackPlay === 'function') {
                 syncQueueOnTrackPlay({ title, artist, cover });
             }
-            loadYouTubeVideoById(videoId, true);
-            ytIsPlaying = true;
-            if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli parça çalıyor (YouTube)' : `Çalıyor: ${title} (YouTube)`;
-            updatePlayerButtonUI(true);
-            updateAllCoverPlayButtonsUI();
-            if (!hideTrackInfo && typeof renderPlayerQueueUI === 'function') renderPlayerQueueUI();
+            audio.src = previewUrl;
+            audio.volume = 0.25;
+            audio.play().then(() => {
+                if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme çalıyor' : `Çalıyor: ${title}`;
+                updatePlayerButtonUI(true);
+                updateAllCoverPlayButtonsUI();
+                if (!hideTrackInfo && typeof renderPlayerQueueUI === 'function') renderPlayerQueueUI();
+            }).catch(() => {
+                if (hintEl) hintEl.innerText = 'Oynatılamadı';
+                activeCoverTrackKey = null;
+                updatePlayerButtonUI(false);
+                updateAllCoverPlayButtonsUI();
+            });
         }
 
         function getCoverThumbnailHTML(record, sizeClass = 'w-16 h-16') {
@@ -6943,7 +6904,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors" title="YouTubeda Dinle">
+                        <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors" title="YouTube'da Dinle">
                             <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
                         </a>
                         <a href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 text-zinc-400 hover:text-emerald-400 border border-zinc-800 transition-colors" title="Spotify'da Dinle">
