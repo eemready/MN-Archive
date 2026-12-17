@@ -715,6 +715,11 @@
                     <span class="flex items-center gap-2 truncate"><i data-lucide="sparkles" class="w-4 h-4 text-pink-400 shrink-0"></i> <span class="truncate">Kadın Sanatçılar</span></span>
                     <span id="tab-badge-female_artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-pink-300">0</span>
                 </button>
+
+                <button type="button" data-tab="featurings" onclick="setMainTab('featurings')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="users" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span class="truncate">Featurings</span></span>
+                    <span id="tab-badge-featurings" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-cyan-300">0</span>
+                </button>
             </nav>
 
         </aside>
@@ -2042,6 +2047,15 @@
                 getTitle: () => 'G.O.A.T',
                 subtitle: 'Sayı sınırı olmayan, sanatçı adına göre alfabetik sıralı efsaneler listesi.',
                 icon: 'crown'
+            },
+            featurings: {
+                key: 'featurings',
+                userKey: 'user1',
+                max: Infinity,
+                theme: 'cyan',
+                getTitle: () => 'Featurings',
+                subtitle: 'Popçularla feat atarım develer hendek atlarsa.',
+                icon: 'users'
             }
         };
 
@@ -2125,7 +2139,8 @@
                 u1_recent15: [],
                 u2_top100: [],
                 u2_recent15: [],
-                goat: []
+                goat: [],
+                featurings: []
             },
             settings: {
                 title: 'MN Archive',
@@ -2178,7 +2193,7 @@
         }
 
         function sanitizeCuratedLists(rawLists) {
-            const clean = { u1_top100: [], u1_recent15: [], u2_top100: [], u2_recent15: [], goat: [] };
+            const clean = { u1_top100: [], u1_recent15: [], u2_top100: [], u2_recent15: [], goat: [], featurings: [] };
             if (!rawLists) return clean;
             Object.keys(clean).forEach(k => {
                 const val = rawLists[k];
@@ -2367,7 +2382,8 @@
                             u1_recent15: Array.isArray(parsed.curatedLists.u1_recent15) ? parsed.curatedLists.u1_recent15 : [],
                             u2_top100: Array.isArray(parsed.curatedLists.u2_top100) ? parsed.curatedLists.u2_top100 : [],
                             u2_recent15: Array.isArray(parsed.curatedLists.u2_recent15) ? parsed.curatedLists.u2_recent15 : [],
-                            goat: Array.isArray(parsed.curatedLists.goat) ? parsed.curatedLists.goat : []
+                            goat: Array.isArray(parsed.curatedLists.goat) ? parsed.curatedLists.goat : [],
+                            featurings: Array.isArray(parsed.curatedLists.featurings) ? parsed.curatedLists.featurings : []
                         };
                     }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
@@ -2458,6 +2474,8 @@
             if (dissBadge) dissBadge.innerText = (state.dissEntries || []).length;
             const femaleArtistsBadge = document.getElementById('tab-badge-female_artists');
             if (femaleArtistsBadge) femaleArtistsBadge.innerText = getFemaleArtistsList().length;
+            const featuringsBadge = document.getElementById('tab-badge-featurings');
+            if (featuringsBadge) featuringsBadge.innerText = (state.curatedLists.featurings || []).length;
 
 
             const isMonoTheme = document.documentElement.classList.contains('theme-mono');
@@ -3962,7 +3980,7 @@
                     <div class="space-y-1">
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${accentBadge}">
-                                ${list.length} / ${cfg.max} Şarkı
+                                ${Number.isFinite(cfg.max) ? `${list.length} / ${cfg.max}` : list.length} Şarkı
                             </span>
                             <span class="text-xs text-zinc-500 font-mono uppercase">Sürükle &amp; Bırak ile Sırala</span>
                         </div>
@@ -5581,7 +5599,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                             u1_recent15: parsed.curatedLists.u1_recent15 || [],
                             u2_top100: parsed.curatedLists.u2_top100 || [],
                             u2_recent15: parsed.curatedLists.u2_recent15 || [],
-                            goat: parsed.curatedLists.goat || []
+                            goat: parsed.curatedLists.goat || [],
+                            featurings: parsed.curatedLists.featurings || []
                         };
                     }
                     showToast('Veritabanı ve tüm listeler güncellendi!', 'success');
