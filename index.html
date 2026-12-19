@@ -5039,6 +5039,19 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
         function closeAddModal() {
             clearTimeout(coverSearchTimer);
+            editingAlbumEpId = null;
+            const editIdEl = document.getElementById('edit-id');
+            if (editIdEl) editIdEl.value = '';
+            const warningBox = document.getElementById('duplicate-warning');
+            if (warningBox) {
+                warningBox.classList.add('hidden');
+                warningBox.classList.remove('flex');
+            }
+            const submitBtn = document.getElementById('modal-submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
             const modal = document.getElementById('record-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -5109,9 +5122,9 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 normalizeRecordRatings(item);
                 document.getElementById('modal-title').innerHTML = `<i data-lucide="disc-album" class="w-5 h-5 text-amber-400"></i> Albüm / EP Düzenle`;
                 document.getElementById('modal-submit-btn').innerText = 'Güncelle';
-                setAlbumEpFormat(item.format || 'Albüm');
                 document.getElementById('input-title').value = item.title;
                 document.getElementById('input-artist').value = item.artist;
+                setAlbumEpFormat(item.format || 'Albüm');
                 const yearInput = document.getElementById('input-year');
                 yearInput.value = item.year || new Date().getFullYear();
                 yearInput.dataset.autoFilled = 'false';
