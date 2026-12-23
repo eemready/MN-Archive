@@ -4560,7 +4560,12 @@
 
             if (state.activeTab === 'diss') {
                 renderDissView();
-            if (typeof renderFreestyleView === 'function') renderFreestyleView();
+                lucide.createIcons();
+                return;
+            }
+
+            if (state.activeTab === 'freestyle') {
+                if (typeof renderFreestyleView === 'function') renderFreestyleView();
                 lucide.createIcons();
                 return;
             }
