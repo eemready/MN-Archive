@@ -711,6 +711,11 @@
                     <span id="tab-badge-diss" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-rose-300">0</span>
                 </button>
 
+                <button type="button" data-tab="freestyle" onclick="setMainTab('freestyle')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-emerald-200 hover:bg-emerald-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span class="truncate">Freestyle</span></span>
+                    <span id="tab-badge-freestyle" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-emerald-300">0</span>
+                </button>
+
                 <button type="button" data-tab="female_artists" onclick="setMainTab('female_artists')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-pink-200 hover:bg-pink-500/10 border border-transparent">
                     <span class="flex items-center gap-2 truncate"><i data-lucide="sparkles" class="w-4 h-4 text-pink-400 shrink-0"></i> <span class="truncate">Kadın Sanatçılar</span></span>
                     <span id="tab-badge-female_artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-pink-300">0</span>
@@ -831,6 +836,9 @@
 
             <!-- SEKME 9: DISS -->
             <section id="diss-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 9B: FREESTYLE -->
+            <section id="freestyle-main-section" class="hidden space-y-4"></section>
 
             <!-- SEKME 10: KADIN SANATÇILAR -->
             <section id="female-artists-main-section" class="hidden space-y-4"></section>
@@ -2130,6 +2138,7 @@
             chronologyEntries: [],
             sampleEntries: [],
             dissEntries: [],
+            freestyleTournaments: [],
             artistCollectives: {},
             femaleArtists: [],
             releaseNightTracks: ['', '', ''],
@@ -2261,6 +2270,7 @@
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.dissEntries = sanitizeDissList(remoteData.dissEntries);
+                        if (remoteData.freestyleTournaments !== undefined) state.freestyleTournaments = sanitizeFreestyleList(remoteData.freestyleTournaments);
                     state.artistCollectives = (remoteData.artistCollectives && typeof remoteData.artistCollectives === 'object') ? remoteData.artistCollectives : {};
                     state.femaleArtists = sanitizeFemaleArtistsList(remoteData.femaleArtists);
                     const activeRnEl = document.activeElement;
@@ -2282,6 +2292,7 @@
                         chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                         femaleArtists: state.femaleArtists || [],
                         releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
@@ -2332,6 +2343,7 @@
                     chronologyEntries: state.chronologyEntries || [],
                     sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                     femaleArtists: state.femaleArtists || [],
                     releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
@@ -2370,6 +2382,7 @@
                     state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
                     state.dissEntries = sanitizeDissList(parsed.dissEntries);
+                    if (parsed.freestyleTournaments !== undefined) state.freestyleTournaments = sanitizeFreestyleList(parsed.freestyleTournaments);
                     state.artistCollectives = (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') ? parsed.artistCollectives : {};
                     state.femaleArtists = sanitizeFemaleArtistsList(parsed.femaleArtists);
                     state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
@@ -2410,6 +2423,7 @@
                 chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 curatedLists: state.curatedLists,
@@ -2473,6 +2487,8 @@
             if (goatBadge) goatBadge.innerText = (state.curatedLists.goat || []).length;
             const dissBadge = document.getElementById('tab-badge-diss');
             if (dissBadge) dissBadge.innerText = (state.dissEntries || []).length;
+            const freestyleBadge = document.getElementById('tab-badge-freestyle');
+            if (freestyleBadge) freestyleBadge.innerText = (state.freestyleTournaments || []).length;
             const femaleArtistsBadge = document.getElementById('tab-badge-female_artists');
             if (femaleArtistsBadge) femaleArtistsBadge.innerText = getFemaleArtistsList().length;
             const featuringsBadge = document.getElementById('tab-badge-featurings');
@@ -2511,6 +2527,7 @@
             const samplesMain = document.getElementById('samples-main-section');
             const goatMain = document.getElementById('goat-main-section');
             const dissMain = document.getElementById('diss-main-section');
+            const freestyleMain = document.getElementById('freestyle-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
 
             if (archiveMain) archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
@@ -2521,6 +2538,7 @@
             if (samplesMain) samplesMain.classList.toggle('hidden', state.activeTab !== 'samples');
             if (goatMain) goatMain.classList.toggle('hidden', state.activeTab !== 'goat');
             if (dissMain) dissMain.classList.toggle('hidden', state.activeTab !== 'diss');
+            if (freestyleMain) freestyleMain.classList.toggle('hidden', state.activeTab !== 'freestyle');
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
             curatedMain.classList.toggle(
                 'hidden',
@@ -2532,6 +2550,7 @@
                 state.activeTab === 'samples' ||
                 state.activeTab === 'goat' ||
                 state.activeTab === 'diss' ||
+                state.activeTab === 'freestyle' ||
                 state.activeTab === 'female_artists'
             );
         }
@@ -4527,6 +4546,7 @@
 
             if (state.activeTab === 'diss') {
                 renderDissView();
+            if (typeof renderFreestyleView === 'function') renderFreestyleView();
                 lucide.createIcons();
                 return;
             }
@@ -5580,6 +5600,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 chronologyEntries: state.chronologyEntries || [],
                 sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 artistPhotos: state.artistPhotos || {},
@@ -5646,6 +5667,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     if (parsed.sampleEntries) {
                         state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
                     }
+                    if (parsed.freestyleTournaments) state.freestyleTournaments = sanitizeFreestyleList(parsed.freestyleTournaments);
                     if (parsed.dissEntries) {
                         state.dissEntries = sanitizeDissList(parsed.dissEntries);
                     }
@@ -5725,6 +5747,12 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         });
                     }
 
+                    if (parsed.freestyleTournaments) {
+                        if (!Array.isArray(state.freestyleTournaments)) state.freestyleTournaments = [];
+                        sanitizeFreestyleList(parsed.freestyleTournaments).forEach(incT => {
+                            if (!state.freestyleTournaments.some(ex => ex.id === incT.id)) state.freestyleTournaments.unshift(incT);
+                        });
+                    }
                     if (parsed.dissEntries) {
                         if (!Array.isArray(state.dissEntries)) state.dissEntries = [];
                         sanitizeDissList(parsed.dissEntries).forEach(incDiss => {
@@ -7899,65 +7927,26 @@ if (state.filters.era === '2026' && y !== 2026) return false;
         let selectedDissBattleId = null;
         let dissSearchQuery = '';
         let editingDissBattleId = null;
+        let editingDissTrackId = null;
+        let dissDraftPhotoA = '';
+        let dissDraftPhotoB = '';
+        let isEditingDissModal = false;
 
+        // Varsayılan olarak hiçbir dissleşme eklenmez (kullanıcı kendisi ekler).
         function getDefaultDissEntries() {
-            return [
-                {
-                    id: 'diss_rota_joker',
-                    sideA: 'Rota',
-                    sideB: 'Joker',
-                    era: '2016 – 2021',
-                    originTitle: 'Nasıl ve Nerede Başladı?',
-                    originStory: 'Gerilim, 2016 döneminde Eskişehir  İstanbul hattındaki röportaj göndermeleri ve Batarya  bağımsız sahne ayrışmalarıyla başladı. Jokerin Jokzilla serisindeki sert göndermeleri ve Rotanın direkt isim vererek çıkardığı ağır diss parçalarıyla Türkçe rap tarihinin en uzun soluklu ve sert atışmalarından birine dönüştü.',
-                    tracks: [
-                        { id: 'dt_1', side: 'B', artist: 'Joker', title: 'Jokzilla P5', year: '2016', note: 'Sert punchlinelar ve sahne eleştirileriyle fitili ateşleyen hamle.' },
-                        { id: 'dt_2', side: 'A', artist: 'Rota', title: 'Kukla', year: '2017', note: 'Rotanın doğrudan Jokeri hedef aldığı ve gerilimi zirveye taşıyan diss.' },
-                        { id: 'dt_3', side: 'B', artist: 'Joker', title: 'Parola', year: '2017', note: 'Jokerin "Kukla"ya hızlı ve teknik flowlarla verdiği karşılık.' },
-                        { id: 'dt_4', side: 'A', artist: 'Rota', title: 'Ruh', year: '2018', note: 'Kişisel göndermeler ve karanlık atmosferle süren cevap.' },
-                        { id: 'dt_5', side: 'B', artist: 'Joker', title: 'Jokzilla P6', year: '2021', note: 'Yıllar sonra gelen seri devamıyla defteri yeniden açan parça.' }
-                    ],
-                    createdAt: 1700000001000
-                },
-                {
-                    id: 'diss_patron_hayki',
-                    sideA: 'Patron',
-                    sideB: 'Hayki',
-                    era: '2019',
-                    originTitle: 'PMC Ayrılığı ve 2019 Diss Zinciri',
-                    originStory: 'Yıllarca PMC (Patron & Hayki) çatısı altında birlikte üreten ikili, 2019 yılında yaşanan yönetim ve kişisel anlaşmazlıkların ardından yollarını ayırdı. Sosyal medya açıklamalarının ardından peş peşe yayınlanan diss parçaları 2019 Türkçe rap gündeminin merkezine oturdu.',
-                    tracks: [
-                        { id: 'dt_ph1', side: 'A', artist: 'Patron', title: 'Kaybedecek Ne Kaldı', year: '2019', note: 'Ayrılık sonrası fitili ateşleyen ilk parça.' },
-                        { id: 'dt_ph2', side: 'B', artist: 'Hayki', title: 'Katliam 3 (Verse)', year: '2019', note: 'Haykinin sert göndermeler içeren çıkışı.' },
-                        { id: 'dt_ph3', side: 'A', artist: 'Patron', title: 'Manita', year: '2019', note: 'Patronun doğrudan hedef alan cevabı.' },
-                        { id: 'dt_ph4', side: 'B', artist: 'Hayki', title: 'Olmasaydın', year: '2019', note: 'Haykinin duygusal ve sert tonlu karşılığı.' }
-                    ],
-                    createdAt: 1700000000500
-                },
-                {
-                    id: 'diss_norm_ceza_sago',
-                    sideA: 'Norm Ender',
-                    sideB: 'Ceza & Sagopa & Piyasa',
-                    era: '2010 – 2019',
-                    originTitle: 'İzmir Yeraltından Ana Akım Çıkışlarına',
-                    originStory: '2010da Eksik Etek ve Sözler Şerefsiz Olmuş döneminde yeraltı  ana akım tartışmalarıyla başlayan gerilim, 2019 yazında Mekanın Sahibi ile yeni nesil trap sahnesine ve eski isimlere yönelik büyük bir tartışmaya dönüştü.',
-                    tracks: [
-                        { id: 'dt_ne1', side: 'A', artist: 'Norm Ender', title: 'Sözler Şerefsiz Olmuş', year: '2010', note: 'Dönemin popüler rap isimlerine yönelik sert eleştiri.' },
-                        { id: 'dt_ne2', side: 'A', artist: 'Norm Ender', title: 'Mekanın Sahibi', year: '2019', note: '2019 yazında tüm piyasayı sallayan geri dönüş dissi.' },
-                        { id: 'dt_ne3', side: 'B', artist: 'Killa Hakan, Ceza, Ezhel, Ben Fero', title: 'Fight Kulüp', year: '2019', note: 'Aynı dönemde yayınlanan ve karşı cephe tartışmalarıyla anılan kolektif parça.' }
-                    ],
-                    createdAt: 1700000000200
-                }
-            ];
+            return [];
         }
 
         function sanitizeDissList(rawList) {
-            if (!rawList) return getDefaultDissEntries();
+            if (!rawList) return [];
             const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
-            const clean = arr.filter(Boolean).map(item => ({
+            return arr.filter(Boolean).map(item => ({
                 id: item.id || ('diss_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                 sideA: String(item.sideA || '').trim(),
                 sideB: String(item.sideB || '').trim(),
                 era: String(item.era || '').trim(),
+                photoA: String(item.photoA || '').trim(),
+                photoB: String(item.photoB || '').trim(),
                 originTitle: String(item.originTitle || 'Nasıl ve Nerede Başladı?').trim(),
                 originStory: String(item.originStory || '').trim(),
                 tracks: Array.isArray(item.tracks) ? item.tracks.filter(Boolean).map(t => ({
@@ -7965,12 +7954,78 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     side: t.side === 'B' ? 'B' : 'A',
                     artist: String(t.artist || '').trim(),
                     title: String(t.title || '').trim(),
-                    year: String(t.year || '').trim(),
+                    year: String(t.year || t.date || '').trim(),
                     note: String(t.note || '').trim()
                 })) : [],
                 createdAt: Number(item.createdAt) || Date.now()
             })).filter(x => x.sideA && x.sideB);
-            return clean.length ? clean : getDefaultDissEntries();
+        }
+
+        function readImageAsCompressedDataUrl(file, maxDim = 700, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                if (!file) return resolve('');
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                            else { w = Math.round(w * maxDim / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => reject(new Error('Görsel okunamadı'));
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => reject(new Error('Dosya okunamadı'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function onDissDraftPhotoFile(side, inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readImageAsCompressedDataUrl(file, 700, 0.78);
+                if (side === 'A') {
+                    dissDraftPhotoA = dataUrl;
+                    const prev = document.getElementById('diss-photo-a-preview');
+                    if (prev) prev.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover">`;
+                } else {
+                    dissDraftPhotoB = dataUrl;
+                    const prev = document.getElementById('diss-photo-b-preview');
+                    if (prev) prev.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover">`;
+                }
+            } catch (err) {
+                showToast('Fotoğraf yüklenemedi.', 'error');
+            }
+        }
+
+        async function onDissEditPhotoFile(battleId, side, inputEl) {
+            const file = inputEl?.files?.[0];
+            if (!file) return;
+            const battle = (state.dissEntries || []).find(x => x.id === battleId);
+            if (!battle) return;
+            try {
+                const dataUrl = await readImageAsCompressedDataUrl(file, 700, 0.78);
+                if (side === 'A') {
+                    const inp = document.getElementById('diss-edit-photo-a-url');
+                    if (inp) inp.value = dataUrl;
+                } else {
+                    const inp = document.getElementById('diss-edit-photo-b-url');
+                    if (inp) inp.value = dataUrl;
+                }
+                showToast(`${side === 'A' ? '1. Taraf' : '2. Taraf'} fotoğrafı hazır (Kaydet'e bas).`, 'success');
+            } catch (err) {
+                showToast('Fotoğraf yüklenemedi.', 'error');
+            }
         }
 
         function onDissSearchInput(val) {
@@ -7986,6 +8041,14 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
         function selectDissBattle(id) {
             selectedDissBattleId = id;
+            isEditingDissModal = false;
+            editingDissTrackId = null;
+            renderDissView();
+            lucide.createIcons();
+        }
+
+        function toggleEditDissModal(forceVal) {
+            isEditingDissModal = typeof forceVal === 'boolean' ? forceVal : !isEditingDissModal;
             renderDissView();
             lucide.createIcons();
         }
@@ -7996,28 +8059,64 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             const sideB = (document.getElementById('diss-side-b')?.value || '').trim();
             const era = (document.getElementById('diss-era')?.value || '').trim();
             const originStory = (document.getElementById('diss-origin-story')?.value || '').trim();
+            const photoAUrl = (document.getElementById('diss-photo-a-url')?.value || '').trim();
+            const photoBUrl = (document.getElementById('diss-photo-b-url')?.value || '').trim();
             if (!sideA || !sideB) {
                 showToast('İki tarafın adını da girmelisin.', 'error');
                 return;
             }
-            if (!Array.isArray(state.dissEntries)) state.dissEntries = getDefaultDissEntries();
+            if (!Array.isArray(state.dissEntries)) state.dissEntries = [];
             const newId = 'diss_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             state.dissEntries.unshift({
                 id: newId,
                 sideA,
                 sideB,
                 era: era || 'Belirtilmedi',
+                photoA: photoAUrl || dissDraftPhotoA || '',
+                photoB: photoBUrl || dissDraftPhotoB || '',
                 originTitle: 'Nasıl ve Nerede Başladı?',
                 originStory: originStory || 'Başlangıç hikayesi henüz eklenmedi.',
                 tracks: [],
                 createdAt: Date.now()
             });
-            selectedDissBattleId = newId;
+            dissDraftPhotoA = '';
+            dissDraftPhotoB = '';
+            selectedDissBattleId = null;
             saveToStorage();
             renderDissView();
             updateTabNavigationUI();
             lucide.createIcons();
-            showToast(`${sideA} & ${sideB} diss dosyası oluşturuldu!`, 'success');
+            showToast(`${sideA} Vs. ${sideB} diss dosyası oluşturuldu!`, 'success');
+        }
+
+        function handleUpdateDissBattle(e, battleId) {
+            e.preventDefault();
+            const battle = (state.dissEntries || []).find(x => x.id === battleId);
+            if (!battle) return;
+            const sideA = (document.getElementById('diss-edit-side-a')?.value || '').trim();
+            const sideB = (document.getElementById('diss-edit-side-b')?.value || '').trim();
+            const era = (document.getElementById('diss-edit-era')?.value || '').trim();
+            const originStory = (document.getElementById('diss-edit-origin-story')?.value || '').trim();
+            const photoA = (document.getElementById('diss-edit-photo-a-url')?.value || '').trim();
+            const photoB = (document.getElementById('diss-edit-photo-b-url')?.value || '').trim();
+            if (!sideA || !sideB) {
+                showToast('İki tarafın adını da girmelisin.', 'error');
+                return;
+            }
+            battle.sideA = sideA;
+            battle.sideB = sideB;
+            battle.era = era || 'Belirtilmedi';
+            battle.originStory = originStory || 'Başlangıç hikayesi henüz eklenmedi.';
+            battle.photoA = photoA;
+            battle.photoB = photoB;
+            (battle.tracks || []).forEach(t => {
+                t.artist = t.side === 'A' ? sideA : sideB;
+            });
+            isEditingDissModal = false;
+            saveToStorage();
+            renderDissView();
+            lucide.createIcons();
+            showToast(`${sideA} Vs. ${sideB} güncellendi!`, 'success');
         }
 
         function handleAddDissTrack(e, battleId) {
@@ -8048,10 +8147,49 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             showToast(`"${title}" diss akışına eklendi!`, 'success');
         }
 
+        function startEditDissTrack(trackId) {
+            editingDissTrackId = trackId;
+            renderDissView();
+            lucide.createIcons();
+        }
+
+        function cancelEditDissTrack() {
+            editingDissTrackId = null;
+            renderDissView();
+            lucide.createIcons();
+        }
+
+        function handleUpdateDissTrack(e, battleId, trackId) {
+            e.preventDefault();
+            const battle = (state.dissEntries || []).find(x => x.id === battleId);
+            if (!battle) return;
+            const track = (battle.tracks || []).find(t => t.id === trackId);
+            if (!track) return;
+            const side = document.getElementById('diss-edit-track-side')?.value === 'B' ? 'B' : 'A';
+            const title = (document.getElementById('diss-edit-track-title')?.value || '').trim();
+            const year = (document.getElementById('diss-edit-track-year')?.value || '').trim();
+            const note = (document.getElementById('diss-edit-track-note')?.value || '').trim();
+            if (!title) {
+                showToast('Şarkı adı boş olamaz.', 'error');
+                return;
+            }
+            track.side = side;
+            track.artist = side === 'A' ? battle.sideA : battle.sideB;
+            track.title = title;
+            track.year = year;
+            track.note = note;
+            editingDissTrackId = null;
+            saveToStorage();
+            renderDissView();
+            lucide.createIcons();
+            showToast(`"${title}" güncellendi!`, 'success');
+        }
+
         function deleteDissTrack(battleId, trackId) {
             const battle = (state.dissEntries || []).find(x => x.id === battleId);
             if (!battle) return;
             battle.tracks = (battle.tracks || []).filter(t => t.id !== trackId);
+            if (editingDissTrackId === trackId) editingDissTrackId = null;
             saveToStorage();
             renderDissView();
             lucide.createIcons();
@@ -8059,7 +8197,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
         function deleteDissBattle(battleId) {
             state.dissEntries = (state.dissEntries || []).filter(x => x.id !== battleId);
-            if (selectedDissBattleId === battleId) selectedDissBattleId = null;
+            if (selectedDissBattleId === battleId) {
+                selectedDissBattleId = null;
+                isEditingDissModal = false;
+                editingDissTrackId = null;
+            }
             saveToStorage();
             renderDissView();
             updateTabNavigationUI();
@@ -8071,15 +8213,13 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             const container = document.getElementById('diss-main-section');
             if (!container) return;
 
-            if (!Array.isArray(state.dissEntries) || state.dissEntries.length === 0) {
-                state.dissEntries = getDefaultDissEntries();
-            }
+            if (!Array.isArray(state.dissEntries)) state.dissEntries = [];
 
             const q = dissSearchQuery.toLowerCase().trim();
             const filtered = state.dissEntries.filter(b => {
                 if (!q) return true;
                 const inSides = `${b.sideA} ${b.sideB} ${b.era} ${b.originStory}`.toLowerCase().includes(q);
-                const inTracks = (b.tracks || []).some(t => `${t.title} ${t.artist} ${t.note}`.toLowerCase().includes(q));
+                const inTracks = (b.tracks || []).some(t => `${t.title} ${t.artist} ${t.year} ${t.note}`.toLowerCase().includes(q));
                 return inSides || inTracks;
             });
 
@@ -8110,127 +8250,600 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         </div>
                     </div>
 
-                    <!-- Yeni Diss Dosyası Ekle Formu -->
-                    <form onsubmit="handleAddDissBattle(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-zinc-800/80">
-                        <input id="diss-side-a" type="text" placeholder="1. Taraf (Örn: Rota)" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
-                        <input id="diss-side-b" type="text" placeholder="2. Taraf (Örn: Joker)" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
-                        <input id="diss-era" type="text" placeholder="Dönem / Yıl (Örn: 2016–2021)" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
-                        <input id="diss-origin-story" type="text" placeholder="Nerede ve nasıl başladı? (Kısa özet)" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
-                        <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors">
+                    <!-- Yeni Diss Dosyası Ekle Formu (2 Fotoğraflı) -->
+                    <form onsubmit="handleAddDissBattle(event)" class="space-y-2.5 pt-3 border-t border-zinc-800/80">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <input id="diss-side-a" type="text" placeholder="1. Taraf" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                            <input id="diss-side-b" type="text" placeholder="2. Taraf" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                            <input id="diss-era" type="text" placeholder="Dönem / Tarih (Örn: 2016–2021)" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                            <input id="diss-origin-story" type="text" placeholder="Açıklama (Nerede ve nasıl başladı?)" class="sm:col-span-4 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                            <div class="sm:col-span-5 flex items-center gap-2">
+                                <div id="diss-photo-a-preview" class="w-9 h-12 rounded-lg bg-zinc-900 border border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center text-[10px] text-zinc-500">
+                                    ${dissDraftPhotoA ? `<img src="${dissDraftPhotoA}" class="w-full h-full object-cover">` : '1'}
+                                </div>
+                                <input id="diss-photo-a-url" type="text" placeholder="1. Taraf Fotoğraf URL (opsiyonel)" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                <label class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] text-zinc-200 cursor-pointer shrink-0">
+                                    Seç
+                                    <input type="file" accept="image/*" class="hidden" onchange="onDissDraftPhotoFile('A', this)">
+                                </label>
+                            </div>
+                            <div class="sm:col-span-5 flex items-center gap-2">
+                                <div id="diss-photo-b-preview" class="w-9 h-12 rounded-lg bg-zinc-900 border border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center text-[10px] text-zinc-500">
+                                    ${dissDraftPhotoB ? `<img src="${dissDraftPhotoB}" class="w-full h-full object-cover">` : '2'}
+                                </div>
+                                <input id="diss-photo-b-url" type="text" placeholder="2. Taraf Fotoğraf URL (opsiyonel)" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                <label class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] text-zinc-200 cursor-pointer shrink-0">
+                                    Seç
+                                    <input type="file" accept="image/*" class="hidden" onchange="onDissDraftPhotoFile('B', this)">
+                                </label>
+                            </div>
+                            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Diss Ekle</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Dikey Diss Başlık Kartları (Poster Grid) -->
+                ${filtered.length === 0 ? `
+                    <div class="glass-panel rounded-2xl p-10 border border-zinc-800/80 text-center space-y-2">
+                        <i data-lucide="swords" class="w-8 h-8 text-zinc-600 mx-auto"></i>
+                        <p class="text-sm text-zinc-300 font-semibold">${q ? 'Aramana uygun diss dosyası bulunamadı.' : 'Henüz diss dosyası eklenmedi.'}</p>
+                        <p class="text-xs text-zinc-500">Yukarıdaki formdan taraf isimleri ve 2 fotoğraf ekleyerek başlayabilirsin.</p>
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5">
+                        ${filtered.map(b => {
+                            const trackCount = (b.tracks || []).length;
+                            return `
+                                <div onclick="selectDissBattle('${b.id}')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-rose-500/60 cursor-pointer transition-all shadow-lg bg-zinc-950">
+                                    <!-- 2'li Dikey Fotoğraf Arkaplan -->
+                                    <div class="absolute inset-0 grid grid-cols-2 gap-[1px] bg-zinc-900">
+                                        <div class="relative overflow-hidden bg-gradient-to-br from-purple-950/90 via-zinc-900 to-zinc-950">
+                                            ${b.photoA ? `<img src="${escapeHTML(b.photoA)}" alt="${escapeHTML(b.sideA)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` : `<div class="w-full h-full flex items-center justify-center text-2xl font-black text-purple-300/30 select-none">${escapeHTML((b.sideA || '?').charAt(0).toUpperCase())}</div>`}
+                                        </div>
+                                        <div class="relative overflow-hidden bg-gradient-to-bl from-cyan-950/90 via-zinc-900 to-zinc-950">
+                                            ${b.photoB ? `<img src="${escapeHTML(b.photoB)}" alt="${escapeHTML(b.sideB)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` : `<div class="w-full h-full flex items-center justify-center text-2xl font-black text-cyan-300/30 select-none">${escapeHTML((b.sideB || '?').charAt(0).toUpperCase())}</div>`}
+                                        </div>
+                                    </div>
+                                    <!-- Karartma Gradient -->
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/15"></div>
+
+                                    <!-- Üst Rozetler -->
+                                    <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1">
+                                        <span class="text-[9px] font-mono px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-amber-300 border border-white/10 truncate">${escapeHTML(b.era || 'Arşiv')}</span>
+                                        <span class="text-[9px] font-mono px-2 py-0.5 rounded-full bg-rose-500/25 backdrop-blur-md text-rose-200 border border-rose-400/30 shrink-0">${trackCount}</span>
+                                    </div>
+
+                                    <!-- Orta Vs. Rozeti -->
+                                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-black tracking-wider bg-black/70 border border-rose-500/50 text-rose-300 shadow">Vs.</span>
+                                    </div>
+
+                                    <!-- Alt Başlık -->
+                                    <div class="absolute bottom-0 left-0 right-0 p-3 space-y-1">
+                                        <h3 class="text-xs sm:text-sm font-black text-white leading-tight text-center drop-shadow">
+                                            <span class="text-purple-200">${escapeHTML(b.sideA)}</span>
+                                            <span class="text-rose-400 font-mono text-[11px] mx-1">Vs.</span>
+                                            <span class="text-cyan-200">${escapeHTML(b.sideB)}</span>
+                                        </h3>
+                                        <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[10px] text-zinc-300">
+                                            <span class="text-rose-300 font-medium">Aç</span>
+                                            <button type="button" onclick="event.stopPropagation(); deleteDissBattle('${b.id}')" class="p-1 rounded hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition-colors" title="Dosyayı Sil">
+                                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+
+                <!-- Tıklandığında Açılan Diss Penceresi (Sanatçı Arşivi Tarzı Modal) -->
+                ${activeBattle ? `
+                    <div id="diss-detail-modal" onclick="if(event.target===this) selectDissBattle(null)" class="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+                        <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto glass-panel rounded-3xl border border-rose-500/40 shadow-2xl p-5 sm:p-6 space-y-5 my-auto">
+                            <!-- Modal Üst Bar -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/90">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                        ${escapeHTML(activeBattle.era || 'Diss Kronolojisi')}
+                                    </span>
+                                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1.5">
+                                        <span class="text-purple-200">${escapeHTML(activeBattle.sideA)}</span>
+                                        <span class="text-rose-400 font-mono text-lg mx-1.5">Vs.</span>
+                                        <span class="text-cyan-200">${escapeHTML(activeBattle.sideB)}</span>
+                                    </h3>
+                                </div>
+                                <div class="flex items-center gap-2 self-start sm:self-auto">
+                                    <button type="button" onclick="toggleEditDissModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors ${isEditingDissModal ? 'bg-amber-500/20 text-amber-200 border-amber-500/40' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700'}">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        <span>${isEditingDissModal ? 'Düzenlemeyi Kapat' : 'Başlığı Güncelle'}</span>
+                                    </button>
+                                    <button type="button" onclick="selectDissBattle(null)" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-300 border border-zinc-800 flex items-center gap-1.5">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i> Kapat
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 2'li Fotoğraf Banner -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="relative aspect-[4/3] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-purple-500/30 bg-zinc-950">
+                                    ${activeBattle.photoA ? `<img src="${escapeHTML(activeBattle.photoA)}" alt="${escapeHTML(activeBattle.sideA)}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-sm font-bold text-purple-300/50">${escapeHTML(activeBattle.sideA)}</div>`}
+                                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur text-[11px] font-bold text-purple-200 border border-purple-400/30">${escapeHTML(activeBattle.sideA)}</span>
+                                </div>
+                                <div class="relative aspect-[4/3] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-cyan-500/30 bg-zinc-950">
+                                    ${activeBattle.photoB ? `<img src="${escapeHTML(activeBattle.photoB)}" alt="${escapeHTML(activeBattle.sideB)}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-sm font-bold text-cyan-300/50">${escapeHTML(activeBattle.sideB)}</div>`}
+                                    <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur text-[11px] font-bold text-cyan-200 border border-cyan-400/30">${escapeHTML(activeBattle.sideB)}</span>
+                                </div>
+                            </div>
+
+                            <!-- Diss Başlığı Güncelleme Formu -->
+                            ${isEditingDissModal ? `
+                                <form onsubmit="handleUpdateDissBattle(event, '${activeBattle.id}')" class="bg-zinc-950/90 border border-amber-500/35 rounded-2xl p-4 space-y-3">
+                                    <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                        <span>Diss Başlığını ve Fotoğrafları Güncelle</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                        <input id="diss-edit-side-a" type="text" value="${escapeHTML(activeBattle.sideA)}" placeholder="1. Taraf" class="px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                        <input id="diss-edit-side-b" type="text" value="${escapeHTML(activeBattle.sideB)}" placeholder="2. Taraf" class="px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                        <input id="diss-edit-era" type="text" value="${escapeHTML(activeBattle.era || '')}" placeholder="Dönem / Tarih" class="px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                    </div>
+                                    <textarea id="diss-edit-origin-story" rows="3" placeholder="Açıklama (Nerede ve nasıl başladı?)" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none resize-y">${escapeHTML(activeBattle.originStory || '')}</textarea>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <div class="flex items-center gap-2">
+                                            <input id="diss-edit-photo-a-url" type="text" value="${escapeHTML(activeBattle.photoA || '')}" placeholder="1. Taraf Fotoğraf URL" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                            <label class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] text-zinc-200 cursor-pointer shrink-0">
+                                                Dosya
+                                                <input type="file" accept="image/*" class="hidden" onchange="onDissEditPhotoFile('${activeBattle.id}', 'A', this)">
+                                            </label>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <input id="diss-edit-photo-b-url" type="text" value="${escapeHTML(activeBattle.photoB || '')}" placeholder="2. Taraf Fotoğraf URL" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                            <label class="px-2.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] text-zinc-200 cursor-pointer shrink-0">
+                                                Dosya
+                                                <input type="file" accept="image/*" class="hidden" onchange="onDissEditPhotoFile('${activeBattle.id}', 'B', this)">
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" onclick="toggleEditDissModal(false)" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-300 border border-zinc-800">Vazgeç</button>
+                                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Kaydet</button>
+                                    </div>
+                                </form>
+                            ` : `
+                                <!-- Açıklama -->
+                                <div class="bg-zinc-950/85 border border-zinc-800/90 rounded-2xl p-4 space-y-1.5">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                        <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                                        <span>${escapeHTML(activeBattle.originTitle || 'Nasıl ve Nerede Başladı?')}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHTML(activeBattle.originStory)}</p>
+                                </div>
+                            `}
+
+                            <!-- Yeni Diss Parçası Ekleme Formu -->
+                            <form onsubmit="handleAddDissTrack(event, '${activeBattle.id}')" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800/80">
+                                <select id="diss-track-side" class="sm:col-span-3 px-2.5 py-2 rounded-lg text-xs border border-zinc-800">
+                                    <option value="A">${escapeHTML(activeBattle.sideA)}</option>
+                                    <option value="B">${escapeHTML(activeBattle.sideB)}</option>
+                                </select>
+                                <input id="diss-track-title" type="text" placeholder="Diss Şarkı Adı" class="sm:col-span-3 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                <input id="diss-track-year" type="text" placeholder="Tarih / Yıl (Örn: 12.05.2017)" class="sm:col-span-2 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                <input id="diss-track-note" type="text" placeholder="Ayrıntı / bağlam..." class="sm:col-span-3 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center" title="Parça Ekle">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+
+                            <!-- Karşılıklı Diss Parçaları Akışı (Düzenleme Destekli) -->
+                            <div class="space-y-3 diss-timeline-line pl-1">
+                                ${(activeBattle.tracks || []).length === 0 ? `
+                                    <p class="text-xs text-zinc-500 pl-8 py-3">Bu dosyaya henüz diss şarkısı eklenmemiş.</p>
+                                ` : (activeBattle.tracks || []).map((t, i) => {
+                                    const isSideA = t.side === 'A';
+                                    const isEditingTrack = editingDissTrackId === t.id;
+                                    const encTitle = encodeURIComponent(t.title || '').replace(/'/g, '%27');
+                                    const encArtist = encodeURIComponent(t.artist || '').replace(/'/g, '%27');
+                                    return `
+                                        <div class="relative pl-9">
+                                            <span class="absolute left-2 top-3.5 w-3.5 h-3.5 rounded-full border-2 ${isSideA ? 'bg-purple-500 border-purple-200' : 'bg-cyan-400 border-cyan-100'}"></span>
+                                            ${isEditingTrack ? `
+                                                <form onsubmit="handleUpdateDissTrack(event, '${activeBattle.id}', '${t.id}')" class="bg-zinc-950/95 border border-amber-500/45 rounded-xl p-3 space-y-2">
+                                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                                        <select id="diss-edit-track-side" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg text-xs border border-zinc-800">
+                                                            <option value="A" ${isSideA ? 'selected' : ''}>${escapeHTML(activeBattle.sideA)}</option>
+                                                            <option value="B" ${!isSideA ? 'selected' : ''}>${escapeHTML(activeBattle.sideB)}</option>
+                                                        </select>
+                                                        <input id="diss-edit-track-title" type="text" value="${escapeHTML(t.title)}" placeholder="Şarkı Adı" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                                        <input id="diss-edit-track-year" type="text" value="${escapeHTML(t.year || '')}" placeholder="Tarih / Yıl" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                                    </div>
+                                                    <input id="diss-edit-track-note" type="text" value="${escapeHTML(t.note || '')}" placeholder="Ayrıntı / Not" class="w-full px-2.5 py-1.5 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
+                                                    <div class="flex justify-end gap-2">
+                                                        <button type="button" onclick="cancelEditDissTrack()" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-xs text-zinc-300 border border-zinc-800">Vazgeç</button>
+                                                        <button type="submit" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Güncelle</button>
+                                                    </div>
+                                                </form>
+                                            ` : `
+                                                <div class="bg-zinc-950/90 border border-zinc-800/90 hover:border-zinc-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                    <div class="space-y-1 min-w-0 flex-1">
+                                                        <div class="flex items-center gap-2 flex-wrap">
+                                                            <span class="font-mono text-[10px] text-zinc-500">#${i + 1}</span>
+                                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${isSideA ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}">${escapeHTML(t.artist)}</span>
+                                                            <h4 class="font-bold text-white text-sm">${escapeHTML(t.title)}</h4>
+                                                            ${t.year ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-900 text-amber-400 border border-zinc-800">${escapeHTML(t.year)}</span>` : ''}
+                                                        </div>
+                                                        ${t.note ? `<p class="text-xs text-zinc-400 leading-relaxed">${escapeHTML(t.note)}</p>` : ''}
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5 shrink-0">
+                                                        <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '', true)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-cyan-500/20 text-zinc-300 hover:text-cyan-300 border border-zinc-800 text-xs flex items-center gap-1 transition-colors" title="Önizleme Çal">
+                                                            <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                                                            <span>Dinle</span>
+                                                        </button>
+                                                        <button type="button" onclick="startEditDissTrack('${t.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-zinc-900 border border-transparent hover:border-zinc-800" title="Parçayı Güncelle">
+                                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                                        </button>
+                                                        <button type="button" onclick="deleteDissTrack('${activeBattle.id}', '${t.id}')" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-300 hover:bg-zinc-900" title="Sil">
+                                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            `}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // ==========================================
+        // 3B. FREESTYLE TURNUVA AĞACI
+        // ==========================================
+        let selectedFreestyleId = null;
+        let editingFreestyleMatchKey = null; // "roundIdx:matchIdx"
+
+        function buildFreestyleRounds(size) {
+            const count = [4, 8, 16].includes(Number(size)) ? Number(size) : 8;
+            const roundNamesMap = {
+                4: ['Yarı Final', 'Final'],
+                8: ['Çeyrek Final', 'Yarı Final', 'Final'],
+                16: ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final']
+            };
+            const names = roundNamesMap[count];
+            const rounds = [];
+            let matchesInRound = count / 2;
+            for (let r = 0; r < names.length; r++) {
+                const matches = [];
+                for (let m = 0; m < matchesInRound; m++) {
+                    matches.push({ p1: '', p2: '', winner: '', score: '', note: '' });
+                }
+                rounds.push({ name: names[r], matches });
+                matchesInRound = matchesInRound / 2;
+            }
+            return rounds;
+        }
+
+        function sanitizeFreestyleList(rawList) {
+            if (!rawList) return [];
+            const arr = Array.isArray(rawList) ? rawList : Object.values(rawList);
+            return arr.filter(Boolean).map(t => {
+                const size = [4, 8, 16].includes(Number(t.size)) ? Number(t.size) : 8;
+                const rounds = Array.isArray(t.rounds) && t.rounds.length
+                    ? t.rounds.map(r => ({
+                        name: String(r.name || 'Tur'),
+                        matches: Array.isArray(r.matches) ? r.matches.map(m => ({
+                            p1: String(m.p1 || '').trim(),
+                            p2: String(m.p2 || '').trim(),
+                            winner: m.winner === 'p1' || m.winner === 'p2' ? m.winner : '',
+                            score: String(m.score || '').trim(),
+                            note: String(m.note || '').trim()
+                        })) : []
+                    }))
+                    : buildFreestyleRounds(size);
+                return {
+                    id: t.id || ('fs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                    title: String(t.title || 'Freestyle Turnuvası').trim(),
+                    date: String(t.date || '').trim(),
+                    note: String(t.note || '').trim(),
+                    size,
+                    rounds,
+                    createdAt: Number(t.createdAt) || Date.now()
+                };
+            });
+        }
+
+        function handleAddFreestyleTournament(e) {
+            e.preventDefault();
+            const title = (document.getElementById('fs-title')?.value || '').trim();
+            const date = (document.getElementById('fs-date')?.value || '').trim();
+            const size = Number(document.getElementById('fs-size')?.value || 8);
+            const note = (document.getElementById('fs-note')?.value || '').trim();
+            if (!title) {
+                showToast('Turnuva / yarışma adını girmelisin.', 'error');
+                return;
+            }
+            if (!Array.isArray(state.freestyleTournaments)) state.freestyleTournaments = [];
+            const newId = 'fs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            state.freestyleTournaments.unshift({
+                id: newId,
+                title,
+                date,
+                note,
+                size,
+                rounds: buildFreestyleRounds(size),
+                createdAt: Date.now()
+            });
+            selectedFreestyleId = newId;
+            editingFreestyleMatchKey = null;
+            saveToStorage();
+            renderFreestyleView();
+            updateTabNavigationUI();
+            lucide.createIcons();
+            showToast(`"${title}" turnuva ağacı oluşturuldu!`, 'success');
+        }
+
+        function selectFreestyleTournament(id) {
+            selectedFreestyleId = id;
+            editingFreestyleMatchKey = null;
+            renderFreestyleView();
+            lucide.createIcons();
+        }
+
+        function deleteFreestyleTournament(id) {
+            state.freestyleTournaments = (state.freestyleTournaments || []).filter(x => x.id !== id);
+            if (selectedFreestyleId === id) {
+                selectedFreestyleId = state.freestyleTournaments[0]?.id || null;
+                editingFreestyleMatchKey = null;
+            }
+            saveToStorage();
+            renderFreestyleView();
+            updateTabNavigationUI();
+            lucide.createIcons();
+            showToast('Freestyle turnuvası silindi.', 'info');
+        }
+
+        function openFreestyleMatchEditor(rIdx, mIdx) {
+            editingFreestyleMatchKey = `${rIdx}:${mIdx}`;
+            renderFreestyleView();
+            lucide.createIcons();
+        }
+
+        function closeFreestyleMatchEditor() {
+            editingFreestyleMatchKey = null;
+            renderFreestyleView();
+            lucide.createIcons();
+        }
+
+        function handleSaveFreestyleMatch(e, tId, rIdx, mIdx) {
+            e.preventDefault();
+            const tour = (state.freestyleTournaments || []).find(x => x.id === tId);
+            if (!tour || !tour.rounds?.[rIdx]?.matches?.[mIdx]) return;
+            const match = tour.rounds[rIdx].matches[mIdx];
+            const p1 = (document.getElementById('fs-match-p1')?.value || '').trim();
+            const p2 = (document.getElementById('fs-match-p2')?.value || '').trim();
+            const winnerVal = document.getElementById('fs-match-winner')?.value || '';
+            const score = (document.getElementById('fs-match-score')?.value || '').trim();
+            const note = (document.getElementById('fs-match-note')?.value || '').trim();
+
+            match.p1 = p1;
+            match.p2 = p2;
+            match.winner = (winnerVal === 'p1' || winnerVal === 'p2') ? winnerVal : '';
+            match.score = score;
+            match.note = note;
+
+            // Kazananı otomatik bir sonraki tura taşı
+            const nextRound = tour.rounds[rIdx + 1];
+            if (nextRound) {
+                const nextMatchIdx = Math.floor(mIdx / 2);
+                const slot = mIdx % 2 === 0 ? 'p1' : 'p2';
+                const winnerName = match.winner === 'p1' ? p1 : (match.winner === 'p2' ? p2 : '');
+                if (nextRound.matches[nextMatchIdx]) {
+                    nextRound.matches[nextMatchIdx][slot] = winnerName;
+                }
+            }
+
+            editingFreestyleMatchKey = null;
+            saveToStorage();
+            renderFreestyleView();
+            lucide.createIcons();
+            showToast('Eşleşme güncellendi!', 'success');
+        }
+
+        function renderFreestyleView() {
+            const container = document.getElementById('freestyle-main-section');
+            if (!container) return;
+
+            if (!Array.isArray(state.freestyleTournaments)) state.freestyleTournaments = [];
+            if (!selectedFreestyleId && state.freestyleTournaments.length > 0) {
+                selectedFreestyleId = state.freestyleTournaments[0].id;
+            }
+            const activeTour = selectedFreestyleId
+                ? state.freestyleTournaments.find(x => x.id === selectedFreestyleId)
+                : null;
+
+            let editingMatchInfo = null;
+            if (activeTour && editingFreestyleMatchKey) {
+                const [rStr, mStr] = editingFreestyleMatchKey.split(':');
+                const rIdx = Number(rStr);
+                const mIdx = Number(mStr);
+                if (activeTour.rounds?.[rIdx]?.matches?.[mIdx]) {
+                    editingMatchInfo = {
+                        rIdx,
+                        mIdx,
+                        roundName: activeTour.rounds[rIdx].name,
+                        match: activeTour.rounds[rIdx].matches[mIdx]
+                    };
+                }
+            }
+
+            const finalRound = activeTour ? activeTour.rounds[activeTour.rounds.length - 1] : null;
+            const finalMatch = finalRound ? finalRound.matches[0] : null;
+            const championName = finalMatch
+                ? (finalMatch.winner === 'p1' ? finalMatch.p1 : (finalMatch.winner === 'p2' ? finalMatch.p2 : ''))
+                : '';
+
+            container.innerHTML = `
+                <!-- Üst Başlık & Turnuva Oluşturma -->
+                <div class="glass-panel rounded-2xl p-5 border border-zinc-800/90 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                                    ${state.freestyleTournaments.length} Turnuva
+                                </span>
+                                <span class="text-xs text-zinc-500">Freestyle Yarışmaları &amp; Turnuva Ağacı</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                                <i data-lucide="trophy" class="w-6 h-6 text-emerald-400"></i>
+                                <span>Freestyle</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAddFreestyleTournament(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-zinc-800/80">
+                        <input id="fs-title" type="text" placeholder="Yarışma Adı (Örn: Freestyle Turnuvası 2026)" class="sm:col-span-4 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                        <input id="fs-date" type="text" placeholder="Tarih / Yıl" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                        <select id="fs-size" class="sm:col-span-2 px-2.5 py-2 rounded-xl text-xs text-white border border-zinc-800 bg-zinc-950 focus:outline-none">
+                            <option value="4">4'lü (Yarı Final)</option>
+                            <option value="8" selected>8'li (Çeyrek Final)</option>
+                            <option value="16">16'lı (Son 16)</option>
+                        </select>
+                        <input id="fs-note" type="text" placeholder="Not / açıklama (opsiyonel)" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                        <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span class="sm:hidden">Ekle</span>
+                            <span>Turnuva Ekle</span>
                         </button>
                     </form>
                 </div>
 
-                <!-- Taraf Kartları Listesi (Örn: Rota & Joker) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                    ${filtered.map(b => {
-                        const isSelected = activeBattle && activeBattle.id === b.id;
-                        const trackCount = (b.tracks || []).length;
-                        return `
-                            <div onclick="selectDissBattle('${b.id}')" class="glass-panel rounded-2xl p-4 border cursor-pointer transition-all flex flex-col justify-between gap-3 ${isSelected ? 'border-rose-500/60 bg-rose-500/10 ring-1 ring-rose-500/35' : 'border-zinc-800/90 hover:border-rose-500/40'}">
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300 border border-zinc-800">${escapeHTML(b.era || 'Arşiv')}</span>
-                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${trackCount} Parça</span>
-                                    </div>
-                                    <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 flex-wrap">
-                                        <span class="text-purple-300">${escapeHTML(b.sideA)}</span>
-                                        <span class="text-rose-400 text-xs font-mono uppercase">&amp;</span>
-                                        <span class="text-cyan-300">${escapeHTML(b.sideB)}</span>
-                                    </h3>
-                                    <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${escapeHTML(b.originStory)}</p>
-                                </div>
-                                <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80 text-[11px]">
-                                    <span class="text-rose-300 font-semibold flex items-center gap-1">
-                                        <span>Hikaye &amp; Parçaları Aç</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                                    </span>
-                                    <button type="button" onclick="event.stopPropagation(); deleteDissBattle('${b.id}')" class="p-1 rounded text-zinc-500 hover:text-rose-300 hover:bg-zinc-900" title="Dosyayı Sil">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <!-- Turnuva Seçim Şeridi -->
+                ${state.freestyleTournaments.length > 0 ? `
+                    <div class="flex flex-wrap gap-2">
+                        ${state.freestyleTournaments.map(t => {
+                            const isActive = activeTour && activeTour.id === t.id;
+                            return `
+                                <div onclick="selectFreestyleTournament('${t.id}')" class="px-3.5 py-2 rounded-xl border cursor-pointer flex items-center gap-2 transition-all text-xs ${isActive ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200 font-bold' : 'bg-zinc-950/80 border-zinc-800 text-zinc-300 hover:border-emerald-500/30'}">
+                                    <i data-lucide="git-branch" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>${escapeHTML(t.title)}</span>
+                                    ${t.date ? `<span class="text-[10px] font-mono text-zinc-500">${escapeHTML(t.date)}</span>` : ''}
+                                    <button type="button" onclick="event.stopPropagation(); deleteFreestyleTournament('${t.id}')" class="ml-1 text-zinc-500 hover:text-rose-300" title="Turnuvayı Sil">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
                                     </button>
                                 </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : ''}
 
-                <!-- Seçili Diss Dosyası Detay Görünümü -->
-                ${activeBattle ? `
-                    <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-rose-500/35 space-y-5">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/90">
+                <!-- Seçili Turnuva Ağacı -->
+                ${!activeTour ? `
+                    <div class="glass-panel rounded-2xl p-10 border border-zinc-800/80 text-center space-y-2">
+                        <i data-lucide="trophy" class="w-8 h-8 text-zinc-600 mx-auto"></i>
+                        <p class="text-sm text-zinc-300 font-semibold">Henüz freestyle turnuvası eklenmedi.</p>
+                        <p class="text-xs text-zinc-500">Yukarıdan 4'lü, 8'li veya 16'lı bir yarışma oluşturduğunda turnuva ağacı burada açılır.</p>
+                    </div>
+                ` : `
+                    <div class="glass-panel rounded-2xl p-5 border border-emerald-500/25 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
                             <div>
-                                <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
-                                    ${escapeHTML(activeBattle.era || 'Diss Kronolojisi')}
-                                </span>
-                                <h3 class="text-xl sm:text-2xl font-black text-white mt-1.5">
-                                    ${escapeHTML(activeBattle.sideA)} <span class="text-rose-400">&amp;</span> ${escapeHTML(activeBattle.sideB)}
+                                <h3 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                                    <span>${escapeHTML(activeTour.title)}</span>
+                                    ${activeTour.date ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-zinc-900 text-amber-300 border border-zinc-800">${escapeHTML(activeTour.date)}</span>` : ''}
                                 </h3>
+                                ${activeTour.note ? `<p class="text-xs text-zinc-400 mt-1">${escapeHTML(activeTour.note)}</p>` : ''}
                             </div>
-                            <button type="button" onclick="selectDissBattle(null)" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-300 border border-zinc-800 flex items-center gap-1.5">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i> Detayı Kapat
-                            </button>
+                            <span class="text-[11px] text-zinc-500">Eşleşmelere tıklayarak yarışmacı ve kazanan girebilirsin.</span>
                         </div>
 
-                        <!-- Nerede ve Nasıl Başladı? -->
-                        <div class="bg-zinc-950/85 border border-zinc-800/90 rounded-2xl p-4 space-y-1.5">
-                            <div class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                                <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
-                                <span>${escapeHTML(activeBattle.originTitle || 'Nasıl ve Nerede Başladı?')}</span>
-                            </div>
-                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHTML(activeBattle.originStory)}</p>
-                        </div>
-
-                        <!-- Karşılıklı Diss Parçaları Ekleme Formu -->
-                        <form onsubmit="handleAddDissTrack(event, '${activeBattle.id}')" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800/80">
-                            <select id="diss-track-side" class="sm:col-span-3 px-2.5 py-2 rounded-lg text-xs border border-zinc-800">
-                                <option value="A">${escapeHTML(activeBattle.sideA)}</option>
-                                <option value="B">${escapeHTML(activeBattle.sideB)}</option>
-                            </select>
-                            <input id="diss-track-title" type="text" placeholder="Diss Şarkı Adı (Örn: Kukla)" class="sm:col-span-3 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
-                            <input id="diss-track-year" type="text" placeholder="Yıl (2017)" class="sm:col-span-2 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
-                            <input id="diss-track-note" type="text" placeholder="Kısa not / bağlam..." class="sm:col-span-3 px-3 py-2 rounded-lg text-xs text-white border border-zinc-800 focus:outline-none">
-                            <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center justify-center">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </form>
-
-                        <!-- Karşılıklı Diss Akışı -->
-                        <div class="space-y-3 diss-timeline-line pl-1">
-                            ${(activeBattle.tracks || []).length === 0 ? `
-                                <p class="text-xs text-zinc-500 pl-8 py-3">Bu dosyaya henüz diss şarkısı eklenmemiş.</p>
-                            ` : (activeBattle.tracks || []).map((t, i) => {
-                                const isSideA = t.side === 'A';
-                                const encTitle = encodeURIComponent(t.title || '').replace(/'/g, '%27');
-                                const encArtist = encodeURIComponent(t.artist || '').replace(/'/g, '%27');
-                                return `
-                                    <div class="relative pl-9">
-                                        <span class="absolute left-2 top-3.5 w-3.5 h-3.5 rounded-full border-2 ${isSideA ? 'bg-purple-500 border-purple-200' : 'bg-cyan-400 border-cyan-100'}"></span>
-                                        <div class="bg-zinc-950/90 border border-zinc-800/90 hover:border-zinc-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <div class="space-y-1 min-w-0 flex-1">
-                                                <div class="flex items-center gap-2 flex-wrap">
-                                                    <span class="font-mono text-[10px] text-zinc-500">#${i + 1}</span>
-                                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${isSideA ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'}">${escapeHTML(t.artist)}</span>
-                                                    <h4 class="font-bold text-white text-sm">${escapeHTML(t.title)}</h4>
-                                                    ${t.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-900 text-amber-400 border border-zinc-800">${escapeHTML(t.year)}</span>` : ''}
-                                                </div>
-                                                ${t.note ? `<p class="text-xs text-zinc-400 leading-relaxed">${escapeHTML(t.note)}</p>` : ''}
-                                            </div>
-                                            <div class="flex items-center gap-1.5 shrink-0">
-                                                <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '', true)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-cyan-500/20 text-zinc-300 hover:text-cyan-300 border border-zinc-800 text-xs flex items-center gap-1 transition-colors" title="Önizleme Çal">
-                                                    <i data-lucide="play" class="w-3 h-3 fill-current"></i>
-                                                    <span>Dinle</span>
-                                                </button>
-                                                <button type="button" onclick="deleteDissTrack('${activeBattle.id}', '${t.id}')" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-300 hover:bg-zinc-900" title="Sil">
-                                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                                </button>
-                                            </div>
+                        <!-- Yatay Kaydırılabilir Turnuva Ağacı -->
+                        <div class="overflow-x-auto pb-3">
+                            <div class="flex items-stretch gap-5 min-w-max py-2">
+                                ${activeTour.rounds.map((round, rIdx) => `
+                                    <div class="w-56 flex flex-col">
+                                        <div class="text-center text-[11px] font-mono uppercase tracking-wider font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg py-1.5 mb-3">
+                                            ${escapeHTML(round.name)}
+                                        </div>
+                                        <div class="flex-1 flex flex-col justify-around gap-3">
+                                            ${round.matches.map((m, mIdx) => {
+                                                const p1Win = m.winner === 'p1';
+                                                const p2Win = m.winner === 'p2';
+                                                return `
+                                                    <div onclick="openFreestyleMatchEditor(${rIdx}, ${mIdx})" class="rounded-xl border border-zinc-800 hover:border-emerald-500/60 bg-zinc-950/90 overflow-hidden cursor-pointer transition-all shadow-md">
+                                                        <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs border-b border-zinc-800/80 ${p1Win ? 'bg-emerald-500/15 text-emerald-200 font-bold' : 'text-zinc-200'}">
+                                                            <span class="truncate">${escapeHTML(m.p1 || '—')}</span>
+                                                            ${p1Win ? `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>` : ''}
+                                                        </div>
+                                                        <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs ${p2Win ? 'bg-emerald-500/15 text-emerald-200 font-bold' : 'text-zinc-200'}">
+                                                            <span class="truncate">${escapeHTML(m.p2 || '—')}</span>
+                                                            ${p2Win ? `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>` : ''}
+                                                        </div>
+                                                        ${(m.score || m.note) ? `
+                                                            <div class="px-2.5 py-1 bg-zinc-900/90 text-[10px] text-zinc-400 flex items-center justify-between gap-1 truncate">
+                                                                ${m.score ? `<span class="font-mono text-amber-300">${escapeHTML(m.score)}</span>` : '<span></span>'}
+                                                                ${m.note ? `<span class="truncate">${escapeHTML(m.note)}</span>` : ''}
+                                                            </div>
+                                                        ` : ''}
+                                                    </div>
+                                                `;
+                                            }).join('')}
                                         </div>
                                     </div>
-                                `;
-                            }).join('')}
+                                `).join('')}
+
+                                <!-- Şampiyon Kutusu -->
+                                <div class="w-48 flex flex-col justify-center">
+                                    <div class="text-center text-[11px] font-mono uppercase tracking-wider font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg py-1.5 mb-3">
+                                        Şampiyon
+                                    </div>
+                                    <div class="rounded-2xl border border-amber-500/40 bg-gradient-to-b from-amber-500/15 to-zinc-950 p-4 text-center space-y-2">
+                                        <i data-lucide="crown" class="w-7 h-7 text-amber-400 mx-auto"></i>
+                                        <div class="text-sm font-black ${championName ? 'text-amber-200' : 'text-zinc-500'}">
+                                            ${escapeHTML(championName || 'Belirlenmedi')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                    </div>
+                `}
+
+                <!-- Eşleşme Düzenleme Modalı -->
+                ${editingMatchInfo && activeTour ? `
+                    <div onclick="if(event.target===this) closeFreestyleMatchEditor()" class="fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+                        <form onsubmit="handleSaveFreestyleMatch(event, '${activeTour.id}', ${editingMatchInfo.rIdx}, ${editingMatchInfo.mIdx})" class="w-full max-w-md glass-panel rounded-2xl border border-emerald-500/40 p-5 space-y-4 shadow-2xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase text-emerald-300">${escapeHTML(editingMatchInfo.roundName)}</span>
+                                    <h4 class="text-base font-extrabold text-white">Eşleşmeyi Düzenle</h4>
+                                </div>
+                                <button type="button" onclick="closeFreestyleMatchEditor()" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-2.5">
+                                <input id="fs-match-p1" type="text" value="${escapeHTML(editingMatchInfo.match.p1)}" placeholder="1. Yarışmacı" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                <input id="fs-match-p2" type="text" value="${escapeHTML(editingMatchInfo.match.p2)}" placeholder="2. Yarışmacı" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                <select id="fs-match-winner" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 bg-zinc-950 focus:outline-none">
+                                    <option value="" ${!editingMatchInfo.match.winner ? 'selected' : ''}>Kazanan seçilmedi</option>
+                                    <option value="p1" ${editingMatchInfo.match.winner === 'p1' ? 'selected' : ''}>Kazanan: 1. Yarışmacı</option>
+                                    <option value="p2" ${editingMatchInfo.match.winner === 'p2' ? 'selected' : ''}>Kazanan: 2. Yarışmacı</option>
+                                </select>
+                                <input id="fs-match-score" type="text" value="${escapeHTML(editingMatchInfo.match.score)}" placeholder="Skor / Tarih (opsiyonel)" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                                <input id="fs-match-note" type="text" value="${escapeHTML(editingMatchInfo.match.note)}" placeholder="Kısa not / ayrıntı (opsiyonel)" class="w-full px-3 py-2 rounded-xl text-xs text-white border border-zinc-800 focus:outline-none">
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2">
+                                <button type="button" onclick="closeFreestyleMatchEditor()" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-zinc-300 border border-zinc-800">Vazgeç</button>
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Kaydet</button>
+                            </div>
+                        </form>
                     </div>
                 ` : ''}
             `;
