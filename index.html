@@ -527,11 +527,82 @@
             border-color: #27272a !important;
             color: #52525b !important;
         }
+    
+        /* ========================================== */
+        /* DİNAMİK KAPAK ARKA PLANI & GÖRSEL DUVARLAR */
+        /* ========================================== */
+        #dynamic-cover-bg {
+            position: fixed;
+            inset: -40px;
+            z-index: 0;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            filter: blur(52px) saturate(165%) brightness(0.42);
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 0.6s ease, background-image 0.6s ease;
+        }
+        #dynamic-cover-bg.active {
+            opacity: 0.42;
+        }
+        html.theme-mono #dynamic-cover-bg.active {
+            filter: blur(52px) grayscale(100%) brightness(0.32);
+            opacity: 0.28;
+        }
+        #filter-visual-wall {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.45s ease, background 0.45s ease;
+            overflow: hidden;
+        }
+        #filter-visual-wall.active {
+            opacity: 1;
+        }
+        #filter-visual-wall-label {
+            position: absolute;
+            right: -1%;
+            bottom: -3%;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 900;
+            font-size: clamp(5rem, 16vw, 13rem);
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+            color: rgba(255, 255, 255, 0.04);
+            user-select: none;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        body > *:not(#bg-loop-canvas):not(#dynamic-cover-bg):not(#filter-visual-wall):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root):not(#digital-ticket-modal) {
+            position: relative;
+            z-index: 1;
+        }
+        #digital-ticket-modal > div {
+            background: linear-gradient(145deg, rgba(22, 24, 36, 0.94) 0%, rgba(10, 11, 18, 0.98) 100%) !important;
+            backdrop-filter: blur(22px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        }
+        .ticket-preview-card {
+            position: relative;
+            background: linear-gradient(135deg, #13141f 0%, #1d1a31 55%, #0c1724 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+        }
+        .ticket-perforation {
+            border-top: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+
     </style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200">
     <!-- Arka Plan Sürekli Loop Çizgi Animasyonu -->
     <canvas id="bg-loop-canvas" aria-hidden="true"></canvas>
+    <div id="dynamic-cover-bg" aria-hidden="true"></div>
+    <div id="filter-visual-wall" aria-hidden="true"><div id="filter-visual-wall-label"></div></div>
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1227,45 +1298,78 @@
     <!-- ========================================== -->
     <!-- MODAL 3.5: PARÇA NOT & DETAY PANELİ         -->
     <!-- ========================================== -->
-    <div id="track-note-modal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeTrackNoteModal()">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl relative my-auto space-y-4">
-            <div class="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="note-modal-cover" class="w-12 h-12 rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0"></div>
-                    <div class="min-w-0">
-                        <h3 id="note-modal-title" class="text-base font-bold text-white truncate">Parça</h3>
-                        <p id="note-modal-artist" class="text-xs text-zinc-400 truncate">Sanatçı</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeTrackNoteModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 shrink-0">
+    <div id="track-note-modal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/82 backdrop-blur-md p-4 overflow-y-auto" onclick="if(event.target===this) closeTrackNoteModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl relative my-auto space-y-5 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
+                <span class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Arşiv Detay</span>
+                <button type="button" onclick="closeTrackNoteModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0 transition-colors">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span id="note-modal-year" class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-zinc-800 text-amber-400 border border-zinc-700/80">-</span>
-                <span id="note-modal-vibe" class="px-2.5 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">-</span>
-                <span id="note-modal-recommender" class="px-2.5 py-0.5 rounded-full border">-</span>
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                <div id="note-modal-cover" class="w-44 h-44 sm:w-48 sm:h-48 rounded-2xl bg-zinc-950 border border-zinc-700/80 overflow-hidden flex items-center justify-center shrink-0 shadow-[0_18px_45px_rgba(0,0,0,0.75)]"></div>
+                <div class="flex-1 min-w-0 text-center sm:text-left space-y-3 w-full">
+                    <div>
+                        <h3 id="note-modal-title" class="text-xl sm:text-2xl font-extrabold text-white leading-tight break-words">Parça</h3>
+                        <p id="note-modal-artist" class="text-sm sm:text-base text-zinc-300 mt-1 break-words">Sanatçı</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+                        <span id="note-modal-year" class="font-mono font-bold px-2.5 py-1 rounded-lg bg-zinc-800 text-amber-400 border border-zinc-700/80">-</span>
+                        <span id="note-modal-vibe" class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/20">-</span>
+                        <span id="note-modal-recommender" class="px-2.5 py-1 rounded-full border">-</span>
+                    </div>
+                    <div id="note-modal-ratings" class="flex justify-center sm:justify-start"></div>
+                </div>
             </div>
 
-            <div id="note-modal-ratings"></div>
-            <div id="note-modal-tracks-section" class="hidden space-y-1.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                    <i data-lucide="list-music" class="w-3.5 h-3.5 text-amber-400"></i> Parça Listesi
+            <div id="note-modal-tracks-section" class="hidden space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <i data-lucide="list-music" class="w-3.5 h-3.5 text-amber-400"></i> Albüm / EP Parça Listesi
                 </div>
-                <div id="note-modal-tracks-list" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3 text-xs font-mono text-zinc-300 space-y-1 max-h-36 overflow-y-auto"></div>
+                <div id="note-modal-tracks-list" class="bg-zinc-950/90 border border-zinc-800/90 rounded-2xl p-3 text-xs sm:text-sm font-mono text-zinc-200 space-y-1 max-h-56 overflow-y-auto divide-y divide-zinc-800/60"></div>
             </div>
+
             <div class="space-y-1.5">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                     <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-400"></i> Not / Hikaye
                 </div>
-                <div id="note-modal-body" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed min-h-[76px] whitespace-pre-wrap break-words h-auto overflow-visible"></div>
+                <div id="note-modal-body" class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-200 leading-relaxed min-h-[68px] whitespace-pre-wrap break-words h-auto overflow-visible"></div>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800">
                 <div id="note-modal-links"></div>
-                <button type="button" id="note-modal-edit-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-cyan-300 transition-colors flex items-center gap-1.5">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
+                <div class="flex items-center gap-2">
+                    <button type="button" id="note-modal-ticket-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="ticket" class="w-3.5 h-3.5 text-amber-400"></i> Bilet Kartı
+                    </button>
+                    <button type="button" id="note-modal-edit-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-cyan-300 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3.6: DİJİTAL BİLET KOLEKSİYON KARTI  -->
+    <!-- ========================================== -->
+    <div id="digital-ticket-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto" onclick="if(event.target===this) closeDigitalTicketModal()">
+        <div class="rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl relative my-auto space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="ticket" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="text-base font-extrabold text-white">Dijital Bilet Koleksiyon Kartı</h3>
+                </div>
+                <button type="button" onclick="closeDigitalTicketModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="ticket-card-preview" class="ticket-preview-card rounded-2xl overflow-hidden p-5 space-y-4"></div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeDigitalTicketModal()" class="px-3.5 py-2 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-zinc-800">Kapat</button>
+                <button type="button" onclick="downloadDigitalTicketCard()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white shadow-lg flex items-center gap-1.5 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i> PNG İndir
                 </button>
             </div>
         </div>
@@ -2694,7 +2798,15 @@
             showToast('Demo kaydı silindi.', 'info');
         }
 
-        function onDemoAudioPlay() {
+        function onDemoAudioPlay(currentAudio) {
+            const demoSectionEl = document.getElementById('unreleased-demo-main-section');
+            if (demoSectionEl) {
+                demoSectionEl.querySelectorAll('audio').forEach(a => {
+                    if (a !== currentAudio && !a.paused) {
+                        a.pause();
+                    }
+                });
+            }
             const bgAudio = document.getElementById('bg-audio-element');
             if (bgAudio && !bgAudio.paused) {
                 bgAudio.pause();
@@ -2812,7 +2924,7 @@
 
                         <div class="pt-2 border-t border-zinc-800/70">
                             ${audioUrl
-                                ? `<audio controls preload="metadata" onplay="onDemoAudioPlay()" src="${audioUrl}" class="w-full h-9 rounded-lg"></audio>`
+                                ? `<audio controls preload="metadata" onplay="onDemoAudioPlay(this)" src="${audioUrl}" class="w-full h-9 rounded-lg"></audio>`
                                 : `<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2">
                                     <span>Bu demo eski sürümle eklendiği için buluta aktarılmamış.</span>
                                     <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 font-semibold shrink-0">
@@ -3700,6 +3812,7 @@
             audio.src = previewUrl;
             audio.volume = 0.25;
             audio.play().then(() => {
+                if (!hideTrackInfo && cover) updateDynamicCoverBackground(cover);
                 if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme çalıyor' : `Çalıyor: ${title}`;
                 updatePlayerButtonUI(true);
                 updateAllCoverPlayButtonsUI();
@@ -4518,9 +4631,239 @@
             showToast('Örnek kayıtlar temizlendi. Artık tamamen sizin!', 'success');
         }
 
+
+        // ==========================================
+        // DİNAMİK KAPAK ARKA PLANI & FİLTRE DUVARLARI
+        // ==========================================
+        function updateDynamicCoverBackground(coverUrl) {
+            const bgEl = document.getElementById('dynamic-cover-bg');
+            if (!bgEl) return;
+            if (coverUrl && String(coverUrl).trim()) {
+                bgEl.style.backgroundImage = `url("${String(coverUrl).replace(/"/g, '%22')}")`;
+                bgEl.classList.add('active');
+            } else {
+                bgEl.classList.remove('active');
+            }
+        }
+
+        function updateFilterVisualWalls() {
+            const wallEl = document.getElementById('filter-visual-wall');
+            const labelEl = document.getElementById('filter-visual-wall-label');
+            if (!wallEl || !labelEl) return;
+
+            if (state.activeTab !== 'archive') {
+                wallEl.classList.remove('active');
+                labelEl.textContent = '';
+                return;
+            }
+
+            const era = state.filters?.era || 'all';
+            const vibe = state.filters?.vibe || 'all';
+
+            const eraStyles = {
+                '2000s': { bg: 'radial-gradient(circle at 18% 20%, rgba(217, 119, 6, 0.24), transparent 45%), radial-gradient(circle at 82% 80%, rgba(120, 53, 15, 0.30), transparent 50%), linear-gradient(160deg, #160e07 0%, #0d0b09 100%)', label: '2000–2009' },
+                '2010s': { bg: 'radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.20), transparent 44%), radial-gradient(circle at 80% 80%, rgba(63, 63, 70, 0.28), transparent 48%), linear-gradient(160deg, #07130f 0%, #090b0d 100%)', label: '2010–2014' },
+                '2015s': { bg: 'radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.26), transparent 44%), radial-gradient(circle at 84% 78%, rgba(236, 72, 153, 0.22), transparent 46%), linear-gradient(160deg, #12081b 0%, #070811 100%)', label: '2015–2019' },
+                '2020':  { bg: 'radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.22), transparent 45%), radial-gradient(circle at 80% 80%, rgba(30, 58, 138, 0.28), transparent 48%), linear-gradient(160deg, #060e1a 0%, #06070c 100%)', label: '2020' },
+                '2021':  { bg: 'radial-gradient(circle at 15% 25%, rgba(244, 63, 94, 0.22), transparent 44%), radial-gradient(circle at 85% 75%, rgba(168, 85, 247, 0.20), transparent 48%), linear-gradient(160deg, #16070e 0%, #07070c 100%)', label: '2021' },
+                '2022':  { bg: 'radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.22), transparent 44%), radial-gradient(circle at 80% 85%, rgba(139, 92, 246, 0.22), transparent 48%), linear-gradient(160deg, #150e05 0%, #07070c 100%)', label: '2022' },
+                '2023':  { bg: 'radial-gradient(circle at 22% 18%, rgba(34, 211, 238, 0.24), transparent 44%), radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.22), transparent 48%), linear-gradient(160deg, #051319 0%, #07070d 100%)', label: '2023' },
+                '2024':  { bg: 'radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.25), transparent 44%), radial-gradient(circle at 82% 78%, rgba(34, 211, 238, 0.22), transparent 46%), linear-gradient(160deg, #0f0719 0%, #06090f 100%)', label: '2024' },
+                '2025':  { bg: 'radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.22), transparent 44%), radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.24), transparent 48%), linear-gradient(160deg, #061310 0%, #060913 100%)', label: '2025' },
+                '2026':  { bg: 'radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16), transparent 42%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.22), transparent 48%), linear-gradient(160deg, #0d0d14 0%, #050508 100%)', label: '2026' }
+            };
+
+            const vibeStyles = {
+                'Gece':    { bg: 'radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.28), transparent 46%), radial-gradient(circle at 80% 82%, rgba(15, 23, 42, 0.45), transparent 52%), linear-gradient(160deg, #060714 0%, #03040a 100%)', label: 'GECE' },
+                'Efkar':   { bg: 'radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.20), transparent 46%), radial-gradient(circle at 78% 78%, rgba(71, 85, 105, 0.30), transparent 50%), linear-gradient(160deg, #070e16 0%, #080a0e 100%)', label: 'EFKAR' },
+                'Hype':    { bg: 'radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.26), transparent 44%), radial-gradient(circle at 82% 80%, rgba(244, 63, 94, 0.26), transparent 46%), linear-gradient(160deg, #190806 0%, #0c0508 100%)', label: 'HYPE' },
+                'Chill':   { bg: 'radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.24), transparent 44%), radial-gradient(circle at 82% 82%, rgba(34, 211, 238, 0.18), transparent 48%), linear-gradient(160deg, #061413 0%, #060b0d 100%)', label: 'CHILL' },
+                'Protest': { bg: 'radial-gradient(circle at 20% 20%, rgba(234, 179, 8, 0.18), transparent 44%), radial-gradient(circle at 80% 80%, rgba(63, 63, 70, 0.30), transparent 50%), linear-gradient(160deg, #141208 0%, #070707 100%)', label: 'PROTEST' },
+                'Diss':    { bg: 'radial-gradient(circle at 18% 18%, rgba(225, 29, 72, 0.28), transparent 44%), radial-gradient(circle at 84% 80%, rgba(0, 0, 0, 0.50), transparent 50%), linear-gradient(160deg, #18050a 0%, #050507 100%)', label: 'DISS' },
+                'Efsane':  { bg: 'radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.26), transparent 44%), radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.24), transparent 46%), linear-gradient(160deg, #161006 0%, #0d0714 100%)', label: 'EFSANE' }
+            };
+
+            if (vibe !== 'all' && vibeStyles[vibe]) {
+                wallEl.style.background = vibeStyles[vibe].bg;
+                labelEl.textContent = vibeStyles[vibe].label;
+                wallEl.classList.add('active');
+            } else if (era !== 'all' && eraStyles[era]) {
+                wallEl.style.background = eraStyles[era].bg;
+                labelEl.textContent = eraStyles[era].label;
+                wallEl.classList.add('active');
+            } else {
+                wallEl.classList.remove('active');
+                labelEl.textContent = '';
+            }
+        }
+
+        // ==========================================
+        // DİJİTAL BİLET KOLEKSİYON KARTI
+        // ==========================================
+        let activeTicketData = null;
+
+        function openDigitalTicketModal(item, isAlbumEp = false) {
+            if (!item) return;
+            activeTicketData = { item, isAlbumEp };
+            const preview = document.getElementById('ticket-card-preview');
+            if (!preview) return;
+            const serial = 'MN-' + String(item.year || '2026') + '-' + String(item.id || '0000').slice(-4).toUpperCase();
+            const r1 = Number(item.rating1 || 0);
+            const r2 = Number(item.rating2 || 0);
+            const stars = (n) => n > 0 ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'Puansız';
+            const badgeText = isAlbumEp ? (item.format || 'Albüm') : (item.vibe || 'Parça');
+            const recName = item.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
+
+            preview.innerHTML = `
+                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                    <span class="text-amber-400 font-bold">MN ARCHIVE PASS</span>
+                    <span>${escapeHTML(serial)}</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="w-24 h-24 rounded-xl bg-zinc-950 border border-zinc-700/80 overflow-hidden shrink-0 flex items-center justify-center shadow-lg">
+                        ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover">` : `<i data-lucide="disc-3" class="w-10 h-10 text-cyan-400"></i>`}
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <span class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-500/35">${escapeHTML(badgeText)}</span>
+                        <h4 class="text-lg font-extrabold text-white leading-tight break-words">${escapeHTML(item.title || '-')}</h4>
+                        <p class="text-xs text-zinc-300 truncate">${escapeHTML(item.artist || '-')}</p>
+                        <p class="text-[11px] font-mono text-amber-400">${escapeHTML(String(item.year || '-'))} • ${escapeHTML(recName)}</p>
+                    </div>
+                </div>
+                <div class="ticket-perforation pt-3 flex items-center justify-between text-[11px] font-mono">
+                    <div>
+                        <div class="text-purple-300">${escapeHTML(state.settings.user1Name)}: <span class="text-purple-400">${stars(r1)}</span></div>
+                        <div class="text-cyan-300">${escapeHTML(state.settings.user2Name)}: <span class="text-cyan-400">${stars(r2)}</span></div>
+                    </div>
+                    <div class="text-right">
+                        <div class="flex gap-[2px] h-7 items-end opacity-80">
+                            ${Array.from({length: 14}, (_, i) => `<span class="inline-block bg-zinc-200 rounded-[1px]" style="width:${(i%3===0?3:1.5)}px;height:${14 + (i*7)%14}px"></span>`).join('')}
+                        </div>
+                        <div class="text-[9px] text-zinc-500 mt-0.5">COLLECTOR EDITION</div>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('digital-ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDigitalTicketModal() {
+            const modal = document.getElementById('digital-ticket-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadDigitalTicketCard() {
+            if (!activeTicketData) return;
+            const { item, isAlbumEp } = activeTicketData;
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 500;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 900, 500);
+            grad.addColorStop(0, '#121320');
+            grad.addColorStop(0.55, '#1e1936');
+            grad.addColorStop(1, '#0b1826');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 900, 500);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(18, 18, 864, 464);
+
+            const drawText = () => {
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('MN ARCHIVE COLLECTOR PASS', 48, 66);
+
+                const serial = 'MN-' + String(item.year || '2026') + '-' + String(item.id || '0000').slice(-4).toUpperCase();
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = '18px monospace';
+                ctx.fillText(serial, 680, 66);
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText((isAlbumEp ? (item.format || 'Albüm') : (item.vibe || 'Parça')).toUpperCase(), 310, 150);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 38px sans-serif';
+                ctx.fillText(String(item.title || '-').slice(0, 26), 310, 200);
+
+                ctx.fillStyle = '#d4d4d8';
+                ctx.font = '24px sans-serif';
+                ctx.fillText(String(item.artist || '-').slice(0, 32), 310, 240);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 20px monospace';
+                const recName = item.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
+                ctx.fillText(`${item.year || '-'}  •  ${recName}`, 310, 282);
+
+                ctx.setLineDash([10, 8]);
+                ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(48, 355);
+                ctx.lineTo(852, 355);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const r1 = Number(item.rating1 || 0);
+                const r2 = Number(item.rating2 || 0);
+                const stars = (n) => n > 0 ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'Puansız';
+                ctx.fillStyle = '#d8b4fe';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText(`${state.settings.user1Name}: ${stars(r1)}`, 48, 405);
+                ctx.fillStyle = '#67e8f9';
+                ctx.fillText(`${state.settings.user2Name}: ${stars(r2)}`, 48, 440);
+
+                ctx.fillStyle = '#e4e4e7';
+                for (let i = 0; i < 22; i++) {
+                    const w = (i % 3 === 0) ? 5 : 2.5;
+                    const h = 36 + ((i * 11) % 24);
+                    ctx.fillRect(670 + i * 8, 440 - h, w, h);
+                }
+
+                const link = document.createElement('a');
+                link.download = `MN-Bilet-${(item.title || 'kart').replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ_-]/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Dijital bilet kartı PNG olarak indirildi!', 'success');
+            };
+
+            if (item.cover) {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(48, 108, 224, 224, 18) : ctx.rect(48, 108, 224, 224);
+                    ctx.clip();
+                    ctx.drawImage(img, 48, 108, 224, 224);
+                    ctx.restore();
+                    drawText();
+                };
+                img.onerror = () => {
+                    ctx.fillStyle = '#27272a';
+                    ctx.fillRect(48, 108, 224, 224);
+                    drawText();
+                };
+                img.src = item.cover;
+            } else {
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(48, 108, 224, 224);
+                drawText();
+            }
+        }
+
         function renderApp() {
             updateTabNavigationUI();
             updateStats();
+            updateFilterVisualWalls();
             renderReleaseNightTracks();
 
             if (state.activeTab === 'artists') {
@@ -4784,10 +5127,10 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             return `
                 <div class="flex items-center gap-1.5">
                     <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors" title="YouTubeda Ara & Dinle">
-                        <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                     </a>
-                    <a href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 text-zinc-400 hover:text-emerald-400 border border-zinc-800 transition-colors" title="Spotify'da Ara & Dinle">
-                        <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                    <a href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 text-emerald-500/90 hover:text-emerald-400 border border-zinc-800 transition-colors" title="Spotify'da Ara & Dinle">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
                     </a>
                     ${includeLyrics ? `
                     <button type="button"
@@ -5289,7 +5632,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             const tracks = Array.isArray(item.tracks) ? item.tracks : [];
             if (tracks.length > 0 && tracksSection && tracksList) {
                 tracksSection.classList.remove('hidden');
-                tracksList.innerHTML = tracks.map((t, i) => `<div class="truncate"><span class="text-amber-400/80">${String(i + 1).padStart(2, '0')}.</span> ${escapeHTML(t)}</div>`).join('');
+                tracksList.innerHTML = tracks.map((t, i) => `<div class="py-2 px-2 flex items-center gap-3 hover:bg-zinc-900/80 rounded-lg transition-colors"><span class="text-amber-400/90 font-bold w-6 shrink-0">${String(i + 1).padStart(2, '0')}.</span><span class="text-zinc-100 truncate">${escapeHTML(t)}</span></div>`).join('');
             } else if (tracksSection) {
                 tracksSection.classList.add('hidden');
             }
@@ -5300,6 +5643,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 : `<p class="text-zinc-500 italic">Bu ${escapeHTML(item.format || 'Albüm/EP')} için henüz not eklenmemiş.</p>`;
 
             document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(item, { includeLyrics: false });
+            updateDynamicCoverBackground(item.cover || '');
+            const _tbAlb = document.getElementById('note-modal-ticket-btn'); if (_tbAlb) _tbAlb.onclick = () => openDigitalTicketModal(item, true);
             document.getElementById('note-modal-edit-btn').onclick = () => {
                 closeTrackNoteModal();
                 openAlbumEpModal(item.id);
@@ -5868,6 +6213,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
             document.getElementById('note-modal-ratings').innerHTML = getDualRatingHTML(r);
 
+            updateDynamicCoverBackground(r.cover || '');
+            const _tbRec = document.getElementById('note-modal-ticket-btn'); if (_tbRec) _tbRec.onclick = () => openDigitalTicketModal(r, false);
             const tracksSection = document.getElementById('note-modal-tracks-section');
             if (tracksSection) tracksSection.classList.add('hidden');
 
