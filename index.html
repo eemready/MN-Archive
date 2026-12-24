@@ -865,7 +865,7 @@
                             <p class="text-[11px] text-zinc-400">Bir moda tıkla, arşiv o mod seçili açılsın</p>
                         </div>
                     </div>
-                    <div id="home-moods-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+                    <div id="home-moods-grid" class="flex flex-nowrap gap-2 overflow-x-auto pb-1"></div>
                 </div>
 
                 <!-- 4. Yıllar -->
@@ -5069,12 +5069,16 @@
                             ? `<img src="${escapeHTML(artistPhoto)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
                             : `<div class="w-full h-full flex items-center justify-center bg-zinc-900"><i data-lucide="mic-2" class="w-7 h-7 text-zinc-600"></i></div>`;
                         return `
-                        <button type="button" onclick="goToArchiveWithArtist('${safeName}')" class="group shrink-0 w-32 sm:w-36 text-center bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-cyan-500/40 rounded-2xl p-3 transition-all">
-                            <div class="w-20 h-20 mx-auto rounded-full overflow-hidden bg-zinc-900 border border-zinc-700/80 mb-2 shadow-md">
+                        <button type="button" onclick="goToArchiveWithArtist('${safeName}')" class="group shrink-0 w-36 sm:w-40 text-left bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-cyan-500/40 rounded-2xl p-2.5 transition-all">
+                            <div class="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-zinc-700/80 mb-2 shadow-md">
                                 ${coverHtml}
                             </div>
                             <div class="text-xs font-bold text-white truncate">${escapeHTML(a.name)}</div>
-                            <div class="text-[10px] text-cyan-400 font-mono mt-0.5">${a.count} parça</div>
+                            <div class="text-[11px] text-cyan-400 truncate font-mono">${a.count} parça</div>
+                            <div class="mt-1 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+                                <span>Sanatçı</span>
+                                <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Profil</span>
+                            </div>
                         </button>`;
                     }).join('');
                 }
@@ -5099,9 +5103,9 @@
                     const safeV = String(v).replace(/'/g, "\'");
                     const grad = moodGradients[idx % moodGradients.length];
                     return `
-                    <button type="button" onclick="goToArchiveWithMood('${safeV}')" class="group relative overflow-hidden rounded-2xl p-4 text-left bg-gradient-to-br ${grad} border transition-all active:scale-95">
-                        <div class="text-sm font-bold text-white truncate">${escapeHTML(v)}</div>
-                        <div class="text-[11px] text-zinc-300/80 font-mono mt-1">${count} parça</div>
+                    <button type="button" onclick="goToArchiveWithMood('${safeV}')" class="group relative overflow-hidden rounded-2xl px-2.5 py-4 flex-1 min-w-[82px] min-h-[108px] flex flex-col justify-between text-center bg-gradient-to-br ${grad} border transition-all active:scale-95">
+                        <div class="text-xs sm:text-sm font-bold text-white leading-tight break-words">${escapeHTML(v)}</div>
+                        <div class="text-[10px] sm:text-[11px] text-zinc-300/80 font-mono mt-2">${count} parça</div>
                     </button>`;
                 }).join('');
             }
