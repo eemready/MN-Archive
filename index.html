@@ -594,15 +594,53 @@
             border-top: 2px dashed rgba(255, 255, 255, 0.2);
         }
 
+    
+        /* === HOME & BOTTOM PLAYER STYLES === */
+        .home-h-scroll {
+            display: flex;
+            gap: 0.875rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding-bottom: 0.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(161, 161, 170, 0.35) transparent;
+        }
+        .home-h-scroll::-webkit-scrollbar { height: 6px; }
+        .home-h-scroll::-webkit-scrollbar-track { background: transparent; }
+        .home-h-scroll::-webkit-scrollbar-thumb {
+            background: rgba(161, 161, 170, 0.3);
+            border-radius: 9999px;
+        }
+        .home-h-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 85, 247, 0.55);
+        }
+        #bottom-floating-player {
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 9990 !important;
+            background: rgba(9, 9, 11, 0.92);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            border-top: 1px solid rgba(63, 63, 70, 0.8);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
+        }
+        html.theme-mono #bottom-floating-player {
+            background: rgba(10, 10, 10, 0.92);
+            border-top-color: rgba(255, 255, 255, 0.22);
+        }
+
     </style>
 </head>
-<body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200">
+<body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
     <!-- Arka Plan Sürekli Loop Çizgi Animasyonu -->
     <canvas id="bg-loop-canvas" aria-hidden="true"></canvas>
     <div id="dynamic-cover-bg" aria-hidden="true"></div>
     <div id="filter-visual-wall" aria-hidden="true"><div id="filter-visual-wall-label"></div></div>
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-24 right-4 z-[950] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Arka Plan Ses Elementi -->
     <audio id="bg-audio-element" preload="none"></audio>
@@ -643,52 +681,16 @@
                 </div>
             </div>
 
-            <!-- Orta: Mini Arka Plan Oynatıcı + Kuyruk + Shuffle/Sıralı + Sözler Butonu -->
-            <div class="flex flex-wrap items-center gap-2 flex-1 justify-center min-w-0 relative">
-                <div class="flex items-center gap-2 bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-1.5 w-full max-w-[440px] sm:max-w-[520px] xl:max-w-[580px] shrink-0">
-                    <div id="player-cover-box" class="w-8 h-8 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
-                        <i data-lucide="disc-3" class="w-4 h-4 text-cyan-400"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div id="player-track-title" class="text-xs font-bold text-white truncate">Henüz şarkı yok</div>
-                        <div class="flex items-center gap-1.5 text-[10px] text-zinc-400 truncate">
-                            <span id="player-track-artist" class="truncate">-</span>
-                            <span class="text-zinc-600">•</span>
-                            <span id="player-status-hint" class="text-cyan-400/90 truncate">Hazır</span>
-                        </div>
-                    </div>
-
-                    <!-- Oynatıcı Kontrolleri: Önceki, Çal/Duraklat, Sonraki, Shuffle, Sıralı Akış, Kuyruk -->
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="playPrevInQueue()" class="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors" title="Önceki Parça">
-                            <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="toggleBackgroundAudio()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center gap-1 shrink-0 transition-colors" title="Çal / Duraklat">
-                            <i id="player-toggle-icon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-                            <span id="player-toggle-label" class="hidden md:inline">Çal</span>
-                        </button>
-                        <button type="button" onclick="playNextInQueue(false)" class="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors" title="Sonraki Parça">
-                            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" id="player-shuffle-btn" onclick="togglePlayerShuffle()" class="p-1.5 rounded-lg bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-transparent transition-colors" title="Karışık Çal (Shuffle): Kapalı">
-                            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" id="player-autoplay-btn" onclick="togglePlayerAutoAdvance()" class="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition-colors" title="Sıralı Otomatik Geçiş: Açık">
-                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" id="player-queue-btn" onclick="togglePlayerQueueDrawer(event)" class="px-2 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-[11px] font-mono flex items-center gap-1 transition-colors" title="Çalma Kuyruğu">
-                            <i data-lucide="list-music" class="w-3.5 h-3.5 text-purple-300"></i>
-                            <span id="player-queue-count">0</span>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="button" onclick="openCurrentPlayingLyrics()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Çalan parçanın sözlerine bak">
-                    <i data-lucide="mic" class="w-3.5 h-3.5 text-purple-300"></i>
-                    <span>Sözler</span>
+            <!-- Orta: Ana Sayfa Butonu + Üst Arama Çubuğu -->
+            <div class="flex items-center gap-2.5 flex-1 justify-center min-w-0 max-w-2xl">
+                <button type="button" id="header-home-btn" onclick="setMainTab('home')" class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Ana Sayfa">
+                    <i data-lucide="home" class="w-4 h-4 text-purple-400"></i>
+                    <span class="hidden sm:inline">Ana Sayfa</span>
                 </button>
-
-
+                <div class="relative flex-1 min-w-[160px]">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="header-search-input" type="text" oninput="onHeaderSearchInput(this.value)" onkeydown="if(event.key==='Enter'){onHeaderSearchSubmit(this.value)}" placeholder="Parça, sanatçı, yıl veya mod ara..." class="w-full bg-zinc-900/90 border border-zinc-700/80 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 transition-colors">
+                </div>
             </div>
 
             <!-- Sağ: Aksiyon Butonları -->
@@ -711,10 +713,14 @@
     </header>
 
     <!-- ANA GÖVDE (SOL TABLO + ORTA İÇERİK + SAĞ PANEL) -->
-    <div class="w-full px-3 sm:px-5 py-5 flex flex-col lg:flex-row items-start gap-4 xl:gap-5">
+    <div class="w-full px-3 sm:px-5 py-5 pb-28 flex flex-col lg:flex-row items-start gap-4 xl:gap-5">
         <!-- SOL MENÜ (TABLO) -->
         <aside class="w-full lg:w-56 xl:w-60 shrink-0 space-y-4">
             <nav class="glass-panel rounded-2xl p-2.5 border border-zinc-800/90 flex lg:flex-col gap-1.5 overflow-x-auto">
+                                <button type="button" data-tab="home" onclick="setMainTab('home')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 text-white border border-zinc-700">
+                    <span class="flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 text-purple-400"></i> Ana Sayfa</span>
+                </button>
+
                 <button type="button" data-tab="archive" onclick="setMainTab('archive')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 text-white border border-zinc-700">
                     <span class="flex items-center gap-2"><i data-lucide="library" class="w-4 h-4 text-purple-400"></i> Ortak Arşiv</span>
                     <span id="tab-badge-archive" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-zinc-300">0</span>
@@ -800,6 +806,87 @@
 
         <!-- SAĞ ANA İÇERİK ALANI -->
         <main class="flex-1 min-w-0">
+                        <!-- SEKME 0: ANA SAYFA (KEŞİF) -->
+            <section id="home-main-section" class="space-y-6">
+                <!-- 1. Son Eklenen Parçalar -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Son Eklenen Parçalar</h2>
+                                <p class="text-[11px] text-zinc-400">Arşive en son düşen şarkılar — kaydırarak devam et</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="scrollHomeStrip('home-recent-tracks', -360)" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors" title="Sola Kaydır">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="scrollHomeStrip('home-recent-tracks', 360)" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors" title="Sağa Kaydır">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="setMainTab('archive')" class="ml-1 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 transition-colors">Tümü</button>
+                        </div>
+                    </div>
+                    <div id="home-recent-tracks" class="home-h-scroll"></div>
+                </div>
+
+                <!-- 2. En Popüler Sanatçılar -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
+                                <i data-lucide="flame" class="w-4 h-4 text-cyan-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-white leading-tight">En Popüler Sanatçılar</h2>
+                                <p class="text-[11px] text-zinc-400">Arşivde en çok parçası olan isimler</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="scrollHomeStrip('home-popular-artists', -360)" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors" title="Sola Kaydır">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="scrollHomeStrip('home-popular-artists', 360)" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors" title="Sağa Kaydır">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="setMainTab('artists')" class="ml-1 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 transition-colors">Tümü</button>
+                        </div>
+                    </div>
+                    <div id="home-popular-artists" class="home-h-scroll"></div>
+                </div>
+
+                <!-- 3. Müzik Keşfi (Modlar) -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center">
+                            <i data-lucide="compass" class="w-4 h-4 text-fuchsia-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Müzik Keşfi • Modlar</h2>
+                            <p class="text-[11px] text-zinc-400">Bir moda tıkla, arşiv o mod seçili açılsın</p>
+                        </div>
+                    </div>
+                    <div id="home-moods-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+                </div>
+
+                <!-- 4. Yıllar -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+                            <i data-lucide="calendar-range" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Yıllar</h2>
+                            <p class="text-[11px] text-zinc-400">Dönem veya yıl seç, arşiv doğrudan filtrelensin</p>
+                        </div>
+                    </div>
+                    <div id="home-years-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+                </div>
+            </section>
+
             <!-- SEKME 1: ORTAK ARŞİV -->
             <section id="archive-main-section" class="space-y-4">
                 <!-- Filtre & Arama Barı -->
@@ -2239,7 +2326,7 @@
         }, { passive: true });
 
         let state = {
-            activeTab: 'archive',
+            activeTab: 'home',
             records: [],
             albumsEp: [],
             unreleasedDemos: [],
@@ -2611,6 +2698,14 @@
             if (featuringsBadge) featuringsBadge.innerText = (state.curatedLists.featurings || []).length;
 
 
+            const headerHomeBtn = document.getElementById('header-home-btn');
+            if (headerHomeBtn) {
+                if (state.activeTab === 'home') {
+                    headerHomeBtn.className = 'px-3.5 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/35 border border-purple-500/50 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95';
+                } else {
+                    headerHomeBtn.className = 'px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 hover:text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95';
+                }
+            }
             const isMonoTheme = document.documentElement.classList.contains('theme-mono');
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
                 const t = btn.dataset.tab;
@@ -2634,6 +2729,7 @@
                 }
             });
 
+            const homeMain = document.getElementById('home-main-section');
             const archiveMain = document.getElementById('archive-main-section');
             const artistsMain = document.getElementById('artists-main-section');
             const albumsEpMain = document.getElementById('albums-ep-main-section');
@@ -2646,6 +2742,7 @@
             const freestyleMain = document.getElementById('freestyle-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
 
+            if (homeMain) homeMain.classList.toggle('hidden', state.activeTab !== 'home');
             if (archiveMain) archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
             if (artistsMain) artistsMain.classList.toggle('hidden', state.activeTab !== 'artists');
             if (albumsEpMain) albumsEpMain.classList.toggle('hidden', state.activeTab !== 'albums_ep');
@@ -4858,11 +4955,198 @@
             }
         }
 
+        
+        function scrollHomeStrip(elementId, delta) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.scrollBy({ left: delta, behavior: 'smooth' });
+        }
+
+        function onHeaderSearchInput(val) {
+            const archiveInput = document.getElementById('search-input');
+            if (archiveInput) archiveInput.value = val;
+            if (state.activeTab !== 'archive') {
+                state.activeTab = 'archive';
+                renderApp();
+                return;
+            }
+            if (typeof debouncedArchiveSearch === 'function') {
+                debouncedArchiveSearch();
+            } else {
+                resetArchivePagination();
+                renderApp();
+            }
+        }
+
+        function onHeaderSearchSubmit(val) {
+            const archiveInput = document.getElementById('search-input');
+            if (archiveInput) archiveInput.value = val;
+            state.activeTab = 'archive';
+            resetArchivePagination();
+            renderApp();
+        }
+
+        function goToArchiveWithMood(vibe) {
+            resetArchivePagination();
+            state.activeTab = 'archive';
+            state.filters.vibe = vibe;
+            state.filters.era = 'all';
+            const customY = document.getElementById('custom-year-input');
+            if (customY) customY.value = '';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToArchiveWithEra(era) {
+            resetArchivePagination();
+            state.activeTab = 'archive';
+            state.filters.era = era;
+            state.filters.vibe = 'all';
+            const customY = document.getElementById('custom-year-input');
+            if (customY) customY.value = '';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToArchiveWithArtist(artistName) {
+            resetArchivePagination();
+            state.activeTab = 'archive';
+            const archiveInput = document.getElementById('search-input');
+            const headerInput = document.getElementById('header-search-input');
+            if (archiveInput) archiveInput.value = artistName;
+            if (headerInput) headerInput.value = artistName;
+            state.filters.era = 'all';
+            state.filters.vibe = 'all';
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderHomeView() {
+            // 1. Son Eklenen Parçalar
+            const recentEl = document.getElementById('home-recent-tracks');
+            if (recentEl) {
+                const recent = [...state.records]
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                    .slice(0, 24);
+                if (recent.length === 0) {
+                    recentEl.innerHTML = `<div class="text-xs text-zinc-500 py-6">Henüz arşivde parça yok.</div>`;
+                } else {
+                    recentEl.innerHTML = recent.map(r => {
+                        const encTitle = encodeURIComponent(r.title || '');
+                        const encArtist = encodeURIComponent(r.artist || '');
+                        const encCover = encodeURIComponent(r.cover || '');
+                        const coverHtml = r.cover
+                            ? `<img src="${escapeHTML(r.cover)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            : `<div class="w-full h-full flex items-center justify-center bg-zinc-900"><i data-lucide="music-2" class="w-7 h-7 text-zinc-600"></i></div>`;
+                        return `
+                        <button type="button" onclick="playTrackFromCover(event, '${encTitle}', '${encArtist}', '${encCover}')" class="group shrink-0 w-36 sm:w-40 text-left bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-purple-500/40 rounded-2xl p-2.5 transition-all">
+                            <div class="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-2">
+                                ${coverHtml}
+                                <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <div class="w-9 h-9 rounded-full bg-purple-600/90 text-white flex items-center justify-center shadow-lg">
+                                        <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-xs font-bold text-white truncate">${escapeHTML(r.title || 'İsimsiz')}</div>
+                            <div class="text-[11px] text-zinc-400 truncate">${escapeHTML(r.artist || '-')}</div>
+                            <div class="mt-1 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+                                <span>${escapeHTML(String(r.year || ''))}</span>
+                                ${r.vibe ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 truncate max-w-[70px]">${escapeHTML(r.vibe)}</span>` : ''}
+                            </div>
+                        </button>`;
+                    }).join('');
+                }
+            }
+
+            // 2. En Popüler Sanatçılar
+            const artistsEl = document.getElementById('home-popular-artists');
+            if (artistsEl) {
+                const artists = getUniqueArtistsList().slice(0, 24);
+                if (artists.length === 0) {
+                    artistsEl.innerHTML = `<div class="text-xs text-zinc-500 py-6">Henüz sanatçı yok.</div>`;
+                } else {
+                    artistsEl.innerHTML = artists.map(a => {
+                        const safeName = String(a.name || '').replace(/'/g, "\'");
+                        const artistPhoto = (state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)]) || a.cover;
+                        const coverHtml = artistPhoto
+                            ? `<img src="${escapeHTML(artistPhoto)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            : `<div class="w-full h-full flex items-center justify-center bg-zinc-900"><i data-lucide="mic-2" class="w-7 h-7 text-zinc-600"></i></div>`;
+                        return `
+                        <button type="button" onclick="goToArchiveWithArtist('${safeName}')" class="group shrink-0 w-32 sm:w-36 text-center bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-cyan-500/40 rounded-2xl p-3 transition-all">
+                            <div class="w-20 h-20 mx-auto rounded-full overflow-hidden bg-zinc-900 border border-zinc-700/80 mb-2 shadow-md">
+                                ${coverHtml}
+                            </div>
+                            <div class="text-xs font-bold text-white truncate">${escapeHTML(a.name)}</div>
+                            <div class="text-[10px] text-cyan-400 font-mono mt-0.5">${a.count} parça</div>
+                        </button>`;
+                    }).join('');
+                }
+            }
+
+            // 3. Müzik Keşfi (Modlar)
+            const moodsEl = document.getElementById('home-moods-grid');
+            if (moodsEl) {
+                const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
+                const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
+                const vibes = [...new Set([...defaultVibes, ...extraVibes])];
+                const moodGradients = [
+                    'from-indigo-600/30 to-purple-600/20 border-purple-500/30 hover:border-purple-400',
+                    'from-blue-600/30 to-cyan-600/20 border-cyan-500/30 hover:border-cyan-400',
+                    'from-rose-600/30 to-orange-600/20 border-rose-500/30 hover:border-rose-400',
+                    'from-emerald-600/30 to-teal-600/20 border-emerald-500/30 hover:border-emerald-400',
+                    'from-fuchsia-600/30 to-pink-600/20 border-fuchsia-500/30 hover:border-fuchsia-400',
+                    'from-amber-600/30 to-yellow-600/20 border-amber-500/30 hover:border-amber-400'
+                ];
+                moodsEl.innerHTML = vibes.map((v, idx) => {
+                    const count = state.records.filter(r => r.vibe === v).length;
+                    const safeV = String(v).replace(/'/g, "\'");
+                    const grad = moodGradients[idx % moodGradients.length];
+                    return `
+                    <button type="button" onclick="goToArchiveWithMood('${safeV}')" class="group relative overflow-hidden rounded-2xl p-4 text-left bg-gradient-to-br ${grad} border transition-all active:scale-95">
+                        <div class="text-sm font-bold text-white truncate">${escapeHTML(v)}</div>
+                        <div class="text-[11px] text-zinc-300/80 font-mono mt-1">${count} parça</div>
+                    </button>`;
+                }).join('');
+            }
+
+            // 4. Yıllar
+            const yearsEl = document.getElementById('home-years-grid');
+            if (yearsEl) {
+                const eras = [
+                    { key: '2000s', label: '2000–2009' },
+                    { key: '2010s', label: '2010–2014' },
+                    { key: '2015s', label: '2015–2019' },
+                    { key: '2020', label: '2020' },
+                    { key: '2021', label: '2021' },
+                    { key: '2022', label: '2022' },
+                    { key: '2023', label: '2023' },
+                    { key: '2024', label: '2024' },
+                    { key: '2025', label: '2025' },
+                    { key: '2026', label: '2026' }
+                ];
+                yearsEl.innerHTML = eras.map(e => {
+                    const safeKey = String(e.key).replace(/'/g, "\'");
+                    return `
+                    <button type="button" onclick="goToArchiveWithEra('${safeKey}')" class="rounded-2xl p-3.5 text-left bg-zinc-950/75 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/45 transition-all active:scale-95">
+                        <div class="text-sm font-mono font-bold text-amber-300">${escapeHTML(e.label)}</div>
+                        <div class="text-[10px] text-zinc-400 mt-0.5">Arşivde aç →</div>
+                    </button>`;
+                }).join('');
+            }
+        }
+
         function renderApp() {
             updateTabNavigationUI();
             updateStats();
             updateFilterVisualWalls();
             renderReleaseNightTracks();
+
+            if (state.activeTab === 'home') {
+                renderHomeView();
+                lucide.createIcons();
+                return;
+            }
 
             if (state.activeTab === 'artists') {
                 renderArtistsPanelView();
@@ -5393,7 +5677,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 document.getElementById('sample-src-title')?.focus();
                 return;
             }
-            if (state.activeTab !== 'archive') {
+            if (state.activeTab !== 'archive' && state.activeTab !== 'home') {
                 openCuratedAddModal();
                 return;
             }
@@ -9856,5 +10140,57 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             }
         });
     </script>
+
+    <!-- ALT KISIMDA SABİT (OVERLAY) MİNİ OYNATICI -->
+    <div id="bottom-floating-player" class="px-3 sm:px-5 py-2.5">
+        <div class="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+            <!-- Sol: Kapak & Şarkı Bilgisi -->
+            <div class="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+                <div id="player-cover-box" class="w-11 h-11 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0 shadow-lg">
+                    <i data-lucide="disc-3" class="w-5 h-5 text-cyan-400"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="player-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Henüz şarkı yok</div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 truncate">
+                        <span id="player-track-artist" class="truncate">-</span>
+                        <span class="text-zinc-600">•</span>
+                        <span id="player-status-hint" class="text-cyan-400/90 truncate">Hazır</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orta: Oynatıcı Kontrolleri -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" id="player-shuffle-btn" onclick="togglePlayerShuffle()" class="p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-transparent transition-colors" title="Karışık Çal (Shuffle): Kapalı">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="playPrevInQueue()" class="p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors" title="Önceki Parça">
+                    <i data-lucide="skip-back" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="toggleBackgroundAudio()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 shrink-0 shadow-lg shadow-purple-500/20 transition-all active:scale-95" title="Çal / Duraklat">
+                    <i id="player-toggle-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    <span id="player-toggle-label" class="hidden md:inline">Çal</span>
+                </button>
+                <button type="button" onclick="playNextInQueue(false)" class="p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors" title="Sonraki Parça">
+                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="player-autoplay-btn" onclick="togglePlayerAutoAdvance()" class="p-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition-colors" title="Sıralı Otomatik Geçiş: Açık">
+                    <i data-lucide="repeat" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Sağ: Sözler & Kuyruk -->
+            <div class="flex items-center justify-end gap-2 shrink-0 flex-1 max-w-md">
+                <button type="button" onclick="openCurrentPlayingLyrics()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Çalan parçanın sözlerine bak">
+                    <i data-lucide="mic" class="w-3.5 h-3.5 text-purple-300"></i>
+                    <span class="hidden sm:inline">Sözler</span>
+                </button>
+                <button type="button" id="player-queue-btn" onclick="togglePlayerQueueDrawer(event)" class="px-3 py-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-colors" title="Çalma Kuyruğu">
+                    <i data-lucide="list-music" class="w-4 h-4 text-purple-300"></i>
+                    <span id="player-queue-count">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
