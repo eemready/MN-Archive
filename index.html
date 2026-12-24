@@ -9869,6 +9869,9 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                 <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">Canlı Lyrics</span>
                 <span id="live-lyrics-offset-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">offset: 0s</span>
+                <button type="button" id="live-lyrics-offset-minus" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200" title="0.5s geri">-0.5s</button>
+                <button type="button" id="live-lyrics-offset-plus" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200" title="0.5s ileri">+0.5s</button>
+                <button type="button" id="live-lyrics-offset-save" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/40 text-cyan-200" title="Firebase ve bu cihaza kaydet">Kaydet</button>
             </div>
             <div id="live-lyrics-track-info" class="text-xs text-zinc-300 truncate mt-0.5">Çalan parça bekleniyor...</div>
         </div>
@@ -9910,9 +9913,43 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 <script>
 (function() {
     // Dışarıda Python/Whisper ile üretilen offsets.json verisini buraya veya Firebase/JSON'dan yükleyebilirsin
-    const DEEZER_PREVIEW_OFFSETS = window.DEEZER_PREVIEW_OFFSETS || {
-        "uzi|krvn": 17.11
-    };
+    const LOCAL_OFFSETS_KEY = 'mn_archive_offsets_v1';
+    let savedLocalOffsets = {};
+    try {
+        savedLocalOffsets = JSON.parse(localStorage.getItem(LOCAL_OFFSETS_KEY) || '{}') || {};
+    } catch (_) {
+        savedLocalOffsets = {};
+    }
+    window.DEEZER_PREVIEW_OFFSETS = Object.assign(
+        { "uzi|krvn": 17.11 },
+        savedLocalOffsets,
+        window.DEEZER_PREVIEW_OFFSETS || {}
+    );
+    const DEEZER_PREVIEW_OFFSETS = window.DEEZER_PREVIEW_OFFSETS;
+
+    function getOffsetsDbRef() {
+        try {
+            if (window.firebase && typeof firebase.apps === 'object' && firebase.apps.length && typeof firebase.database === 'function') {
+                return firebase.database().ref('mn_archive_offsets_v1');
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    function saveOffsetForTrack(key, val) {
+        const rounded = Math.round(Number(val) * 100) / 100;
+        window.DEEZER_PREVIEW_OFFSETS[key] = rounded;
+        try {
+            const currentLocal = JSON.parse(localStorage.getItem(LOCAL_OFFSETS_KEY) || '{}') || {};
+            currentLocal[key] = rounded;
+            localStorage.setItem(LOCAL_OFFSETS_KEY, JSON.stringify(currentLocal));
+        } catch (_) {}
+        const ref = getOffsetsDbRef();
+        if (ref) {
+            const safeKey = key.replace(/[.#$\[\]]/g, '_');
+            ref.child(safeKey).set({ key, offset: rounded }).catch(() => {});
+        }
+    }
 
     const syncedLyricsCache = new Map();
     let activeLines = [];
@@ -10070,6 +10107,40 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 }
             }).observe(titleEl, { childList: true, characterData: true, subtree: true });
         }
+
+        const ref = getOffsetsDbRef();
+        if (ref) {
+            ref.on('value', (snap) => {
+                const data = snap.val();
+                if (!data || typeof data !== 'object') return;
+                Object.values(data).forEach((entry) => {
+                    if (entry && entry.key && typeof entry.offset === 'number') {
+                        window.DEEZER_PREVIEW_OFFSETS[entry.key] = entry.offset;
+                    }
+                });
+                if (activeTrackKey && typeof window.DEEZER_PREVIEW_OFFSETS[activeTrackKey] === 'number') {
+                    activeOffsetSec = window.DEEZER_PREVIEW_OFFSETS[activeTrackKey];
+                    const badgeEl = document.getElementById('live-lyrics-offset-badge');
+                    if (badgeEl) badgeEl.innerText = `offset: ${activeOffsetSec.toFixed(2)}s`;
+                }
+            });
+        }
+
+        const adjustOffset = (delta, persist) => {
+            if (!activeTrackKey) return;
+            activeOffsetSec = Math.round((activeOffsetSec + delta) * 100) / 100;
+            const badgeEl = document.getElementById('live-lyrics-offset-badge');
+            if (badgeEl) badgeEl.innerText = `offset: ${activeOffsetSec.toFixed(2)}s`;
+            if (persist) {
+                saveOffsetForTrack(activeTrackKey, activeOffsetSec);
+                const statusEl = document.getElementById('live-lyrics-status');
+                if (statusEl) statusEl.innerText = 'Offset kaydedildi';
+            }
+        };
+
+        document.getElementById('live-lyrics-offset-minus')?.addEventListener('click', () => adjustOffset(-0.5, true));
+        document.getElementById('live-lyrics-offset-plus')?.addEventListener('click', () => adjustOffset(0.5, true));
+        document.getElementById('live-lyrics-offset-save')?.addEventListener('click', () => adjustOffset(0, true));
     });
 })();
 </script>
