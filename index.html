@@ -2751,6 +2751,7 @@
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
             curatedMain.classList.toggle(
                 'hidden',
+                state.activeTab === 'home' ||
                 state.activeTab === 'archive' ||
                 state.activeTab === 'artists' ||
                 state.activeTab === 'albums_ep' ||
