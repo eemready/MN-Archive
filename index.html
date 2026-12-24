@@ -1255,6 +1255,7 @@
                             <button type="button" data-era="2024" onclick="setEraFilter('2024')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2024</button>
                             <button type="button" data-era="2025" onclick="setEraFilter('2025')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2025</button>
                             <button type="button" data-era="2026" onclick="setEraFilter('2026')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2026</button>
+                            <button type="button" data-era="2027" onclick="setEraFilter('2027')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2027</button>
                         </div>
 
                         <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-xl p-1 text-xs">
@@ -5169,7 +5170,8 @@
                 '2023':  { bg: 'radial-gradient(circle at 22% 18%, rgba(34, 211, 238, 0.32), transparent 48%), radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.28), transparent 52%), linear-gradient(160deg, rgba(5, 19, 25, 0.72) 0%, rgba(7, 7, 13, 0.55) 100%)', label: '2023' },
                 '2024':  { bg: 'radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.32), transparent 48%), radial-gradient(circle at 82% 78%, rgba(34, 211, 238, 0.28), transparent 50%), linear-gradient(160deg, rgba(15, 7, 25, 0.72) 0%, rgba(6, 9, 15, 0.55) 100%)', label: '2024' },
                 '2025':  { bg: 'radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.30), transparent 48%), radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.30), transparent 52%), linear-gradient(160deg, rgba(6, 19, 16, 0.72) 0%, rgba(6, 9, 19, 0.55) 100%)', label: '2025' },
-                '2026':  { bg: 'radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.20), transparent 46%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.28), transparent 52%), linear-gradient(160deg, rgba(13, 13, 20, 0.72) 0%, rgba(5, 5, 8, 0.55) 100%)', label: '2026' }
+                '2026':  { bg: 'radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.20), transparent 46%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.28), transparent 52%), linear-gradient(160deg, rgba(13, 13, 20, 0.72) 0%, rgba(5, 5, 8, 0.55) 100%)', label: '2026' },
+                '2027':  { bg: 'radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.20), transparent 46%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.28), transparent 52%), linear-gradient(160deg, rgba(13, 13, 20, 0.72) 0%, rgba(5, 5, 8, 0.55) 100%)', label: '2027' }
             };
 
             const vibeStyles = {
@@ -5612,7 +5614,8 @@
                     { key: '2023', label: '2023' },
                     { key: '2024', label: '2024' },
                     { key: '2025', label: '2025' },
-                    { key: '2026', label: '2026' }
+                    { key: '2026', label: '2026' },
+                    { key: '2027', label: '2027' }
                 ];
                 yearsEl.innerHTML = eras.map(e => {
                     const safeKey = String(e.key).replace(/'/g, "\'");
@@ -5787,6 +5790,7 @@ else if (y === 2023) eraLabel = '2023';
 else if (y === 2024) eraLabel = '2024';
 else if (y === 2025) eraLabel = '2025';
 else if (y === 2026) eraLabel = '2026';
+else if (y === 2027) eraLabel = '2027';
 else if (y >= 2015 && y <= 2019) eraLabel = '2015–2019';
 else if (y >= 2010 && y <= 2014) eraLabel = '2010–2014';
 else if (y >= 2000 && y <= 2009) eraLabel = '2000–2009';
@@ -5860,6 +5864,7 @@ if (state.filters.era === '2023' && y !== 2023) return false;
 if (state.filters.era === '2024' && y !== 2024) return false;
 if (state.filters.era === '2025' && y !== 2025) return false;
 if (state.filters.era === '2026' && y !== 2026) return false;
+                    if (state.filters.era === '2027' && y !== 2027) return false;
                 }
 
                 if (state.filters.user !== 'all' && r.recommender !== state.filters.user) return false;
