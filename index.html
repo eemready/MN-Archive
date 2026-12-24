@@ -13,6 +13,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
         body {
             font-family: 'Inter', sans-serif;
+            isolation: isolate;
             background-color: #06070c;
             background-image:
                 radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.22), transparent 36%),
@@ -221,14 +222,11 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 0;
+            z-index: -1;
             pointer-events: none;
             opacity: 0.55;
         }
-        body > *:not(#bg-loop-canvas):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root) {
-            position: relative;
-            z-index: 1;
-        }
+        /* body > * z-index kuralı #dynamic-cover-bg, #filter-visual-wall ve #digital-ticket-modal hariç aşağıda tanımlı */
 
         /* ========================================== */
         /* SİYAH & BEYAZ (MONOCHROME) TEMA OVERRIDE   */
@@ -534,7 +532,7 @@
         #dynamic-cover-bg {
             position: fixed;
             inset: -40px;
-            z-index: -2;
+            z-index: -3;
             pointer-events: none;
             background-size: cover;
             background-position: center;
@@ -553,7 +551,7 @@
         #filter-visual-wall {
             position: fixed;
             inset: 0;
-            z-index: -1;
+            z-index: -2;
             pointer-events: none;
             opacity: 0;
             transition: opacity 0.45s ease, background 0.45s ease;
@@ -571,7 +569,7 @@
             font-size: clamp(5rem, 16vw, 13rem);
             line-height: 0.9;
             letter-spacing: -0.05em;
-            color: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.06);
             user-select: none;
             pointer-events: none;
             white-space: nowrap;
@@ -1018,7 +1016,7 @@
                         <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-purple-400"></i>
                         <span>Oyunlar</span>
                     </div>
-                    <span class="text-[10px] font-mono text-zinc-500">2 Mod</span>
+                    <span class="text-[10px] font-mono text-zinc-500">2 Oyun</span>
                 </div>
                 <div class="space-y-1.5">
                     <button type="button" onclick="openMiniGameModal('artist_guess')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-purple-500/40 text-left transition-all group">
