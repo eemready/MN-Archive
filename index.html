@@ -824,7 +824,92 @@
             border-color: rgba(168, 85, 247, 0.65) !important;
             color: #ffffff !important;
         }
-    </style>
+    
+/* ========================================== */
+/* HATIRA KASET (ŞARKI) & HATIRA PLAK (ALBÜM) */
+/* ========================================== */
+.memory-cassette-card {
+    position: relative;
+    background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 4px),
+        linear-gradient(145deg, #27272a 0%, #141417 55%, #09090b 100%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0.95rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+.cassette-label {
+    background: linear-gradient(180deg, #e5e7eb 0%, #d1d5db 100%);
+    color: #111827;
+    border-radius: 0.45rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+.cassette-top-lines {
+    background: repeating-linear-gradient(180deg, #ffffff 0px, #ffffff 18px, #d1d5db 18px, #d1d5db 20px);
+    border-bottom: 1px solid #cbd5e1;
+}
+.cassette-blue-stripe {
+    background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 50%, #0284c7 100%);
+    height: 16px;
+}
+.cassette-window {
+    background: #18181b;
+    border: 2px solid #09090b;
+    border-radius: 0.35rem;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.92);
+}
+.cassette-reel {
+    width: 42px;
+    height: 42px;
+    border-radius: 9999px;
+    border: 5px solid #e5e7eb;
+    background: radial-gradient(circle, #18181b 32%, #52525b 34%, #18181b 66%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+    animation: mnSpinSlow 5.5s linear infinite;
+}
+.memory-vinyl-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 215px;
+    padding-left: 8px;
+}
+.memory-vinyl-sleeve {
+    position: relative;
+    z-index: 2;
+    width: 196px;
+    height: 196px;
+    border-radius: 0.35rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 12px 16px 38px rgba(0, 0, 0, 0.78);
+    flex-shrink: 0;
+}
+.memory-vinyl-disc {
+    position: relative;
+    z-index: 1;
+    width: 186px;
+    height: 186px;
+    border-radius: 9999px;
+    margin-left: -94px;
+    background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12) 0%, transparent 45%),
+        repeating-radial-gradient(circle at center, #09090b 0px, #09090b 2.5px, #1f1f24 3.5px, #09090b 5.5px);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: mnSpinSlow 9s linear infinite;
+}
+@keyframes mnSpinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+</style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
     <!-- TAM EKRAN YÜKLEME EKRANI (SPLASH LOADER) -->
@@ -1656,8 +1741,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800">
                 <div id="note-modal-links"></div>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="note-modal-ticket-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition-colors flex items-center gap-1.5">
-                        <i data-lucide="ticket" class="w-3.5 h-3.5 text-amber-400"></i> Bilet Kartı
+                    <button type="button" id="note-modal-ticket-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-500/35 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="cassette-tape" class="w-3.5 h-3.5 text-sky-400"></i> Hatıra Kaset
                     </button>
                     <button type="button" id="note-modal-edit-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-cyan-300 transition-colors flex items-center gap-1.5">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Düzenle
@@ -1674,8 +1759,8 @@
         <div class="rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl relative my-auto space-y-4">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="ticket" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="text-base font-extrabold text-white">Dijital Bilet Koleksiyon Kartı</h3>
+                    <i id="digital-ticket-modal-icon" data-lucide="cassette-tape" class="w-5 h-5 text-sky-400"></i>
+                    <h3 id="digital-ticket-modal-title" class="text-base font-extrabold text-white">Hatıra Kaset</h3>
                 </div>
                 <button type="button" onclick="closeDigitalTicketModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -5119,44 +5204,81 @@
         function openDigitalTicketModal(item, isAlbumEp = false) {
             if (!item) return;
             activeTicketData = { item, isAlbumEp };
+
+            const modalTitle = document.getElementById('digital-ticket-modal-title');
+            const modalIcon = document.getElementById('digital-ticket-modal-icon');
+            if (modalTitle) modalTitle.innerText = isAlbumEp ? 'Hatıra Plak' : 'Hatıra Kaset';
+            if (modalIcon) {
+                modalIcon.setAttribute('data-lucide', isAlbumEp ? 'disc-3' : 'cassette-tape');
+                modalIcon.className = isAlbumEp ? 'w-5 h-5 text-amber-400' : 'w-5 h-5 text-sky-400';
+            }
+
             const preview = document.getElementById('ticket-card-preview');
             if (!preview) return;
             const serial = 'MN-' + String(item.year || '2026') + '-' + String(item.id || '0000').slice(-4).toUpperCase();
             const r1 = Number(item.rating1 || 0);
             const r2 = Number(item.rating2 || 0);
             const stars = (n) => n > 0 ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'Puansız';
-            const badgeText = isAlbumEp ? (item.format || 'Albüm') : (item.vibe || 'Parça');
             const recName = item.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
 
-            preview.innerHTML = `
-                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-                    <span class="text-amber-400 font-bold">MN ARCHIVE PASS</span>
-                    <span>${escapeHTML(serial)}</span>
-                </div>
-                <div class="flex items-center gap-4">
-                    <div class="w-24 h-24 rounded-xl bg-zinc-950 border border-zinc-700/80 overflow-hidden shrink-0 flex items-center justify-center shadow-lg">
-                        ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover">` : `<i data-lucide="disc-3" class="w-10 h-10 text-cyan-400"></i>`}
+            if (isAlbumEp) {
+                // ALBÜM / EP: HATIRA PLAK (Referans görsele uygun)
+                preview.className = 'rounded-2xl p-4 sm:p-5 bg-zinc-950/95 border border-zinc-800 space-y-4';
+                preview.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                        <span class="text-amber-400 font-bold">MN ARCHIVE • ${escapeHTML((item.format || 'Albüm').toUpperCase())}</span>
+                        <span>${escapeHTML(serial)}</span>
                     </div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <span class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-500/35">${escapeHTML(badgeText)}</span>
-                        <h4 class="text-lg font-extrabold text-white leading-tight break-words">${escapeHTML(item.title || '-')}</h4>
-                        <p class="text-xs text-zinc-300 truncate">${escapeHTML(item.artist || '-')}</p>
-                        <p class="text-[11px] font-mono text-amber-400">${escapeHTML(String(item.year || '-'))} • ${escapeHTML(recName)}</p>
-                    </div>
-                </div>
-                <div class="ticket-perforation pt-3 flex items-center justify-between text-[11px] font-mono">
-                    <div>
-                        <div class="text-purple-300">${escapeHTML(state.settings.user1Name)}: <span class="text-purple-400">${stars(r1)}</span></div>
-                        <div class="text-cyan-300">${escapeHTML(state.settings.user2Name)}: <span class="text-cyan-400">${stars(r2)}</span></div>
-                    </div>
-                    <div class="text-right">
-                        <div class="flex gap-[2px] h-7 items-end opacity-80">
-                            ${Array.from({length: 14}, (_, i) => `<span class="inline-block bg-zinc-200 rounded-[1px]" style="width:${(i%3===0?3:1.5)}px;height:${14 + (i*7)%14}px"></span>`).join('')}
+                    <div class="memory-vinyl-stage">
+                        <div class="memory-vinyl-sleeve bg-zinc-900 flex items-center justify-center">
+                            ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover">` : `<i data-lucide="disc-3" class="w-12 h-12 text-amber-400"></i>`}
                         </div>
-                        <div class="text-[9px] text-zinc-500 mt-0.5">COLLECTOR EDITION</div>
+                        <div class="memory-vinyl-disc">
+                            <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-zinc-900 bg-amber-400 flex items-center justify-center relative">
+                                ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover opacity-90">` : `<span class="text-[8px] font-black text-zinc-950">MN</span>`}
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-white/40 absolute"></span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            `;
+                    <div class="text-center space-y-1">
+                        <h4 class="text-base font-extrabold text-white leading-tight break-words">${escapeHTML(item.title || '-')}</h4>
+                        <p class="text-xs text-zinc-300">${escapeHTML(item.artist || '-')} • <span class="text-amber-400 font-mono">${escapeHTML(String(item.year || '-'))}</span></p>
+                        <p class="text-[11px] font-mono text-zinc-400">${escapeHTML(recName)} • <span class="text-purple-300">${escapeHTML(state.settings.user1Name)}: ${stars(r1)}</span> | <span class="text-cyan-300">${escapeHTML(state.settings.user2Name)}: ${stars(r2)}</span></p>
+                    </div>
+                `;
+            } else {
+                // ŞARKI: HATIRA KASET (Referans görsele uygun)
+                preview.className = 'memory-cassette-card p-3.5 sm:p-4 space-y-2.5';
+                preview.innerHTML = `
+                    <div class="cassette-label">
+                        <div class="cassette-top-lines px-3 py-1.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-zinc-900 truncate leading-tight">${escapeHTML(item.title || '-')}</div>
+                                <div class="text-[10px] font-semibold text-zinc-600 truncate leading-tight">${escapeHTML(item.artist || '-')} • ${escapeHTML(String(item.year || '-'))}</div>
+                            </div>
+                            <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-sky-400 shrink-0">${escapeHTML(serial)}</span>
+                        </div>
+                        <div class="px-2.5 py-2 flex items-center gap-2 bg-[#cfd4d8]">
+                            <span class="text-base font-black text-zinc-900 w-4 text-center shrink-0">B</span>
+                            <div class="cassette-window flex-1 px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                <div class="cassette-reel shrink-0"></div>
+                                <div class="w-12 h-12 rounded overflow-hidden border border-zinc-600 bg-zinc-900 flex items-center justify-center shrink-0">
+                                    ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover">` : `<i data-lucide="music" class="w-5 h-5 text-sky-400"></i>`}
+                                </div>
+                                <div class="cassette-reel shrink-0"></div>
+                            </div>
+                        </div>
+                        <div class="cassette-blue-stripe px-3 flex items-center justify-between text-[9px] font-mono font-bold text-white/95">
+                            <span>${escapeHTML(recName)}</span>
+                            <span>${escapeHTML(item.vibe || 'Parça')}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono px-1 text-zinc-300">
+                        <span class="text-purple-300">${escapeHTML(state.settings.user1Name)}: ${stars(r1)}</span>
+                        <span class="text-cyan-300">${escapeHTML(state.settings.user2Name)}: ${stars(r2)}</span>
+                    </div>
+                `;
+            }
 
             const modal = document.getElementById('digital-ticket-modal');
             modal.classList.remove('hidden');
@@ -5175,102 +5297,146 @@
             if (!activeTicketData) return;
             const { item, isAlbumEp } = activeTicketData;
             const canvas = document.createElement('canvas');
-            canvas.width = 900;
-            canvas.height = 500;
+            canvas.width = 960;
+            canvas.height = 560;
             const ctx = canvas.getContext('2d');
 
-            const grad = ctx.createLinearGradient(0, 0, 900, 500);
-            grad.addColorStop(0, '#121320');
-            grad.addColorStop(0.55, '#1e1936');
-            grad.addColorStop(1, '#0b1826');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 900, 500);
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, 960, 560);
 
-            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(18, 18, 864, 464);
-
-            const drawText = () => {
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 20px monospace';
-                ctx.fillText('MN ARCHIVE COLLECTOR PASS', 48, 66);
-
+            const drawAndSave = (img) => {
                 const serial = 'MN-' + String(item.year || '2026') + '-' + String(item.id || '0000').slice(-4).toUpperCase();
-                ctx.fillStyle = '#a1a1aa';
-                ctx.font = '18px monospace';
-                ctx.fillText(serial, 680, 66);
-
-                ctx.fillStyle = '#c4b5fd';
-                ctx.font = 'bold 18px sans-serif';
-                ctx.fillText((isAlbumEp ? (item.format || 'Albüm') : (item.vibe || 'Parça')).toUpperCase(), 310, 150);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 38px sans-serif';
-                ctx.fillText(String(item.title || '-').slice(0, 26), 310, 200);
-
-                ctx.fillStyle = '#d4d4d8';
-                ctx.font = '24px sans-serif';
-                ctx.fillText(String(item.artist || '-').slice(0, 32), 310, 240);
-
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 20px monospace';
-                const recName = item.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
-                ctx.fillText(`${item.year || '-'}  •  ${recName}`, 310, 282);
-
-                ctx.setLineDash([10, 8]);
-                ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(48, 355);
-                ctx.lineTo(852, 355);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
                 const r1 = Number(item.rating1 || 0);
                 const r2 = Number(item.rating2 || 0);
                 const stars = (n) => n > 0 ? '★'.repeat(n) + '☆'.repeat(5 - n) : 'Puansız';
-                ctx.fillStyle = '#d8b4fe';
-                ctx.font = 'bold 20px monospace';
-                ctx.fillText(`${state.settings.user1Name}: ${stars(r1)}`, 48, 405);
-                ctx.fillStyle = '#67e8f9';
-                ctx.fillText(`${state.settings.user2Name}: ${stars(r2)}`, 48, 440);
+                const recName = item.recommender === 'user1' ? state.settings.user1Name : state.settings.user2Name;
 
-                ctx.fillStyle = '#e4e4e7';
-                for (let i = 0; i < 22; i++) {
-                    const w = (i % 3 === 0) ? 5 : 2.5;
-                    const h = 36 + ((i * 11) % 24);
-                    ctx.fillRect(670 + i * 8, 440 - h, w, h);
+                if (isAlbumEp) {
+                    // Plak
+                    ctx.beginPath();
+                    ctx.arc(620, 255, 172, 0, Math.PI * 2);
+                    ctx.fillStyle = '#111114';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    for (let r = 74; r < 166; r += 7) {
+                        ctx.beginPath();
+                        ctx.arc(620, 255, r, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                        ctx.lineWidth = 1.4;
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(620, 255, 58, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fill();
+
+                    if (img) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(620, 255, 52, 0, Math.PI * 2);
+                        ctx.clip();
+                        ctx.drawImage(img, 568, 203, 104, 104);
+                        ctx.restore();
+                    }
+                    ctx.beginPath();
+                    ctx.arc(620, 255, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = '#09090b';
+                    ctx.fill();
+
+                    // Kapak Kılıfı
+                    ctx.fillStyle = '#18181b';
+                    ctx.fillRect(150, 75, 360, 360);
+                    if (img) ctx.drawImage(img, 150, 75, 360, 360);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(150, 75, 360, 360);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${item.title || '-'} — ${item.artist || '-'}`, 480, 488);
+                    ctx.fillStyle = '#a1a1aa';
+                    ctx.font = '18px monospace';
+                    ctx.fillText(`${serial}  •  ${recName}  •  ${state.settings.user1Name}: ${stars(r1)}  |  ${state.settings.user2Name}: ${stars(r2)}`, 480, 522);
+                } else {
+                    // Kaset gövdesi
+                    ctx.fillStyle = '#1b1b1f';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    ctx.lineWidth = 4;
+                    ctx.fillRect(90, 58, 780, 444);
+                    ctx.strokeRect(90, 58, 780, 444);
+
+                    // Etiket
+                    ctx.fillStyle = '#cfd4d8';
+                    ctx.fillRect(136, 96, 688, 290);
+
+                    // Üst beyaz yazı şeridi
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(136, 96, 688, 86);
+                    ctx.fillStyle = '#111827';
+                    ctx.font = 'bold 30px sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(String(item.title || '-').slice(0, 30), 160, 138);
+                    ctx.fillStyle = '#4b5563';
+                    ctx.font = '20px sans-serif';
+                    ctx.fillText(`${item.artist || '-'} • ${item.year || '-'}`, 160, 168);
+
+                    // B harfi
+                    ctx.fillStyle = '#111827';
+                    ctx.font = 'bold 42px sans-serif';
+                    ctx.fillText('B', 158, 272);
+
+                    // Pencere
+                    ctx.fillStyle = '#111827';
+                    ctx.fillRect(204, 198, 594, 132);
+
+                    [318, 684].forEach(cx => {
+                        ctx.beginPath();
+                        ctx.arc(cx, 264, 44, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#e5e7eb';
+                        ctx.lineWidth = 10;
+                        ctx.stroke();
+                    });
+                    if (img) ctx.drawImage(img, 446, 210, 110, 110);
+
+                    // Alt mavi şerit
+                    ctx.fillStyle = '#0284c7';
+                    ctx.fillRect(136, 344, 688, 42);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 18px monospace';
+                    ctx.fillText(`${recName}  •  ${item.vibe || 'Parça'}`, 158, 372);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(serial, 804, 372);
+
+                    // Puanlar
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#d8b4fe';
+                    ctx.font = 'bold 19px monospace';
+                    ctx.fillText(`${state.settings.user1Name}: ${stars(r1)}`, 136, 448);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#67e8f9';
+                    ctx.fillText(`${state.settings.user2Name}: ${stars(r2)}`, 824, 448);
                 }
 
                 const link = document.createElement('a');
-                link.download = `MN-Bilet-${(item.title || 'kart').replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ_-]/g, '_')}.png`;
+                link.download = `MN-${isAlbumEp ? 'Plak' : 'Kaset'}-${(item.title || 'hatira').replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ_-]/g, '_')}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-                showToast('Dijital bilet kartı PNG olarak indirildi!', 'success');
+                showToast(isAlbumEp ? 'Hatıra Plak PNG olarak indirildi!' : 'Hatıra Kaset PNG olarak indirildi!', 'success');
             };
 
             if (item.cover) {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.roundRect ? ctx.roundRect(48, 108, 224, 224, 18) : ctx.rect(48, 108, 224, 224);
-                    ctx.clip();
-                    ctx.drawImage(img, 48, 108, 224, 224);
-                    ctx.restore();
-                    drawText();
-                };
-                img.onerror = () => {
-                    ctx.fillStyle = '#27272a';
-                    ctx.fillRect(48, 108, 224, 224);
-                    drawText();
-                };
+                img.onload = () => drawAndSave(img);
+                img.onerror = () => drawAndSave(null);
                 img.src = item.cover;
             } else {
-                ctx.fillStyle = '#27272a';
-                ctx.fillRect(48, 108, 224, 224);
-                drawText();
+                drawAndSave(null);
             }
         }
 
@@ -6249,7 +6415,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
             document.getElementById('note-modal-links').innerHTML = getExternalLinksHTML(item, { includeLyrics: false });
             updateDynamicCoverBackground(item.cover || '');
-            const _tbAlb = document.getElementById('note-modal-ticket-btn'); if (_tbAlb) _tbAlb.onclick = () => openDigitalTicketModal(item, true);
+            const _tbAlb = document.getElementById('note-modal-ticket-btn');
+            if (_tbAlb) {
+                _tbAlb.innerHTML = '<i data-lucide="disc-3" class="w-3.5 h-3.5 text-amber-400"></i> Hatıra Plak';
+                _tbAlb.onclick = () => openDigitalTicketModal(item, true);
+            }
             document.getElementById('note-modal-edit-btn').onclick = () => {
                 closeTrackNoteModal();
                 openAlbumEpModal(item.id);
@@ -6819,7 +6989,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             document.getElementById('note-modal-ratings').innerHTML = getDualRatingHTML(r);
 
             updateDynamicCoverBackground(r.cover || '');
-            const _tbRec = document.getElementById('note-modal-ticket-btn'); if (_tbRec) _tbRec.onclick = () => openDigitalTicketModal(r, false);
+            const _tbRec = document.getElementById('note-modal-ticket-btn');
+            if (_tbRec) {
+                _tbRec.innerHTML = '<i data-lucide="cassette-tape" class="w-3.5 h-3.5 text-sky-400"></i> Hatıra Kaset';
+                _tbRec.onclick = () => openDigitalTicketModal(r, false);
+            }
             const tracksSection = document.getElementById('note-modal-tracks-section');
             if (tracksSection) tracksSection.classList.add('hidden');
 
@@ -10741,14 +10915,76 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             if (sub) sub.innerText = name ? `${name} sahnede — konser video URL'si ekleyip başlatabilirsin.` : "Sanatçı seç, konser video URL'sini yapıştır ve canlı sahneyi başlat.";
         }
 
-        function extractYouTubeEmbedUrl(url) {
+        let vcCloudRef = null;
+        let vcCloudBound = false;
+
+        function extractYouTubeEmbedUrl(url, startSeconds = 0) {
             if (!url) return null;
             const s = url.trim();
-            let vid = null;
-            let m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
-            if (m) vid = m[1];
-            if (!vid) return null;
-            return `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&modestbranding=1`;
+            let m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
+            if (!m) return null;
+            const start = Math.max(0, Math.floor(Number(startSeconds) || 0));
+            return `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1&start=${start}`;
+        }
+
+        function applyVirtualConcertPayload(data) {
+            if (!data) return;
+            const sel = document.getElementById('vc-artist-select');
+            const urlInput = document.getElementById('vc-video-url');
+            const led = document.getElementById('vc-led-screen');
+            const container = document.getElementById('vc-video-container');
+            const liveBadge = document.getElementById('vc-live-badge');
+
+            if (sel && data.artist) {
+                sel.value = data.artist;
+                onVirtualConcertArtistChange();
+            }
+            if (urlInput && typeof data.videoUrl === 'string') {
+                urlInput.value = data.videoUrl;
+            }
+
+            if (data.active && data.videoUrl) {
+                const elapsedSec = data.startedAt ? Math.floor((Date.now() - Number(data.startedAt)) / 1000) : 0;
+                const ytEmbed = extractYouTubeEmbedUrl(data.videoUrl, elapsedSec);
+                if (container && container.dataset.vcUrl !== data.videoUrl) {
+                    container.dataset.vcUrl = data.videoUrl;
+                    if (ytEmbed) {
+                        container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+                        if (led) led.classList.remove('hidden');
+                    } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(data.videoUrl)) {
+                        container.innerHTML = `<video src="${escapeHTML(data.videoUrl)}" class="w-full h-full object-cover" autoplay controls playsinline loop></video>`;
+                        if (led) led.classList.remove('hidden');
+                    }
+                }
+                if (liveBadge) {
+                    liveBadge.classList.remove('hidden');
+                    liveBadge.classList.add('inline-flex');
+                }
+            } else {
+                if (container) {
+                    container.dataset.vcUrl = '';
+                    container.innerHTML = '';
+                }
+                if (led) led.classList.add('hidden');
+                if (liveBadge) {
+                    liveBadge.classList.add('hidden');
+                    liveBadge.classList.remove('inline-flex');
+                }
+            }
+        }
+
+        function initVirtualConcertCloudSync() {
+            if (vcCloudBound || typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
+            try {
+                vcCloudRef = firebase.database().ref('mn_archive_virtual_concert_v1');
+                vcCloudBound = true;
+                vcCloudRef.on('value', (snap) => {
+                    const data = snap.val();
+                    if (data) applyVirtualConcertPayload(data);
+                });
+            } catch (err) {
+                console.warn('Sanal Konser Firebase sync:', err);
+            }
         }
 
         function startVirtualConcert() {
@@ -10784,8 +11020,17 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 liveBadge.classList.remove('hidden');
                 liveBadge.classList.add('inline-flex');
             }
+            initVirtualConcertCloudSync();
+            if (vcCloudRef) {
+                vcCloudRef.set({
+                    active: Boolean(rawUrl),
+                    artist,
+                    videoUrl: rawUrl,
+                    startedAt: Date.now()
+                });
+            }
             triggerVcConfetti();
-            showToast(`${artist} sanal konseri başladı!`, 'success');
+            showToast(`${artist} canlı sanal konseri tüm cihazlarda başladı!`, 'success');
         }
 
         function resetVirtualConcert() {
@@ -10807,7 +11052,17 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             }
             vcState.confetti = [];
             vcState.smokes = [];
-            showToast('Konser sahnesi sıfırlandı.', 'info');
+            if (container) container.dataset.vcUrl = '';
+            initVirtualConcertCloudSync();
+            if (vcCloudRef) {
+                vcCloudRef.set({
+                    active: false,
+                    artist: '',
+                    videoUrl: '',
+                    startedAt: 0
+                });
+            }
+            showToast('Konser sahnesi tüm cihazlarda sıfırlandı.', 'info');
         }
 
         function toggleVcLedSize() {
@@ -11321,6 +11576,13 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             modal.classList.add('flex');
             lucide.createIcons();
 
+            initVirtualConcertCloudSync();
+            if (vcCloudRef) {
+                vcCloudRef.once('value').then((snap) => {
+                    const data = snap.val();
+                    if (data && data.active && data.videoUrl) applyVirtualConcertPayload(data);
+                }).catch(() => {});
+            }
             if (!vcState.running) {
                 vcState.running = true;
                 vcState.startTime = performance.now();
