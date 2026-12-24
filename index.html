@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>MN Archive</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -392,11 +392,6 @@
             inset: 0 !important;
             z-index: 9999 !important;
         }
-        #virtual-concert-modal {
-            position: fixed !important;
-            inset: 0 !important;
-            z-index: 9999 !important;
-        }
         #rap-map-modal > div {
             background: linear-gradient(145deg, rgba(16, 18, 28, 0.94) 0%, rgba(8, 9, 14, 0.98) 100%) !important;
             backdrop-filter: blur(22px) saturate(160%) !important;
@@ -580,7 +575,7 @@
             pointer-events: none;
             white-space: nowrap;
         }
-        body > *:not(#bg-loop-canvas):not(#dynamic-cover-bg):not(#filter-visual-wall):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#virtual-concert-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root):not(#digital-ticket-modal) {
+        body > *:not(#bg-loop-canvas):not(#dynamic-cover-bg):not(#filter-visual-wall):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root):not(#digital-ticket-modal) {
             position: relative;
             z-index: 1;
         }
@@ -799,7 +794,13 @@
             box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
         }
 
-    </style>
+    
+#virtual-concert-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+}
+</style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
     <!-- TAM EKRAN YÜKLEME EKRANI (SPLASH LOADER) -->
@@ -1853,7 +1854,120 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 8: SANAL KONSER (PIXEL ART CANLI)    -->
+    <!-- MODAL 8: SANAL KONSER (GERÇEKÇİ SAHNE & FIREBASE CANLI) -->
+    <!-- ========================================== -->
+    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/92 backdrop-blur-md p-2 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVirtualConcertModal()">
+        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-7xl shadow-2xl overflow-hidden flex flex-col my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800/90 bg-zinc-950">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <i data-lucide="radio" class="w-4 h-4 text-amber-400 animate-pulse"></i>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white">Sanal Konser Arena</h3>
+                    <span id="vc-live-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">HAZIR</span>
+                    <span id="vc-room-status" class="text-[10px] font-mono text-zinc-400">Yerel Mod</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="vc-live-sync-btn" onclick="toggleConcertLiveMode()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition-colors">
+                        Canlı Yayın: Kapalı
+                    </button>
+                    <button type="button" onclick="resetVirtualConcert()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors">
+                        Sıfırla
+                    </button>
+                    <button type="button" onclick="closeVirtualConcertModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-3 sm:p-4 bg-zinc-900/60 border-b border-zinc-800/80">
+                <div class="md:col-span-3">
+                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Sanatçı Seç</label>
+                    <select id="vc-artist-select" onchange="onConcertSettingChange()" class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
+                        <option value="ceza">Ceza</option>
+                        <option value="sagopa">Sagopa Kajmer</option>
+                        <option value="ezhel">Ezhel</option>
+                        <option value="sehin">Şehinşah</option>
+                        <option value="sansar">Sansar Salvo</option>
+                        <option value="no1">No.1</option>
+                        <option value="ceg">Ceg (Jagged)</option>
+                        <option value="hidra">Hidra</option>
+                        <option value="allame">Allame</option>
+                        <option value="joker">Joker</option>
+                        <option value="patron">Patron</option>
+                        <option value="hayki">Hayki</option>
+                        <option value="rota">Rota</option>
+                        <option value="saniser">Şanışer</option>
+                        <option value="khontkar">Khontkar</option>
+                        <option value="motive">Motive</option>
+                        <option value="uzi">UZI</option>
+                        <option value="blok3">Blok3</option>
+                        <option value="reckol">Reckol</option>
+                        <option value="ati242">Ati242</option>
+                        <option value="lvbelc5">Lvbel C5</option>
+                        <option value="batuflex">Batuflex</option>
+                        <option value="cakal">Çakal</option>
+                        <option value="murda">Murda</option>
+                        <option value="benfero">Ben Fero</option>
+                        <option value="custom">Özel / Diğer Sanatçı</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Konser Modu</label>
+                    <select id="vc-mood-select" onchange="onConcertSettingChange()" class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-purple-500/50">
+                        <option value="neon">Gece / Neon</option>
+                        <option value="hype">Hype / Ateş</option>
+                        <option value="efkar">Efkar / Yağmur</option>
+                        <option value="underground">Underground / Sis</option>
+                        <option value="legend">Altın / Efsane</option>
+                    </select>
+                </div>
+                <div class="md:col-span-5">
+                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">YouTube Konser / Şarkı URL</label>
+                    <input id="vc-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
+                </div>
+                <div class="md:col-span-2 flex items-end">
+                    <button type="button" onclick="startVirtualConcert()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition-colors">
+                        Konseri Başlat
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-zinc-950/90 border-b border-zinc-800/80">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="triggerConcertConfetti(true)" class="px-3 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-xs font-semibold text-purple-200 transition-all active:scale-95">
+                        🎉 Konfeti Patlat
+                    </button>
+                    <button type="button" onclick="triggerConcertSmoke(true)" class="px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition-all active:scale-95">
+                        💨 Duman Çıkar
+                    </button>
+                    <button type="button" onclick="triggerConcertLaserBurst(true)" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-xs font-semibold text-rose-200 transition-all active:scale-95">
+                        ⚡ Işık Patlaması
+                    </button>
+                </div>
+                <span class="text-[10px] font-mono text-zinc-500">Canlı Yayın açıksa efektler tüm izleyenlerde aynı anda patlar.</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 sm:p-4 bg-[#06060b]">
+                <div class="lg:col-span-8 relative rounded-xl overflow-hidden border border-zinc-800 bg-[#08080e] shadow-2xl">
+                    <canvas id="vc-canvas" width="960" height="540" class="w-full h-auto block"></canvas>
+                    <div class="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 text-[11px] font-mono text-amber-300 backdrop-blur-sm">
+                        <span id="vc-live-label">Sahne Hazır</span>
+                    </div>
+                </div>
+                <div class="lg:col-span-4 flex flex-col gap-2">
+                    <div id="vc-player-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border border-zinc-800 bg-black flex items-center justify-center">
+                        <div id="vc-player-placeholder" class="text-center p-4 space-y-1.5">
+                            <i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i>
+                            <p class="text-xs text-zinc-400">YouTube URL'sini yapıştırıp <strong class="text-white">Konseri Başlat</strong>'a bas.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500 px-1">
+                        <span>strict-origin-when-cross-origin aktif</span>
+                        <a id="vc-fallback-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">YouTube'da Aç ↗</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- ========================================== -->
     <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVirtualConcertModal()">
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col my-auto">
@@ -10689,7 +10803,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             const originParam = isHttp ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
-            const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
+            const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1${originParam}`;
 
             wrap.innerHTML = `
                 <iframe
@@ -10823,5 +10937,329 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             renderFrame();
         }
     </script>
+
+<script>
+// ==========================================
+// SANAL KONSER MOTORU (GERÇEKÇİ SAHNE + FIREBASE CANLI)
+// ==========================================
+let vcAnimId = null;
+let vcTick = 0;
+let vcIsLiveSync = false;
+let vcLiveRef = null;
+let vcConfetti = [];
+let vcSmoke = [];
+let vcLaserFlash = 0;
+let vcCrowd = Array.from({ length: 42 }, (_, i) => ({
+    x: (i / 41) * 920 + 20,
+    h: 55 + (i % 5) * 14,
+    phase: Math.random() * Math.PI * 2,
+    phone: Math.random() > 0.55
+}));
+
+const VC_MOODS = {
+    neon:        { skyTop: '#0b061a', skyBot: '#1b1138', beam1: 'rgba(168,85,247,0.38)', beam2: 'rgba(34,211,238,0.34)', eq: '#22d3ee', stage: '#151226' },
+    hype:        { skyTop: '#1a0606', skyBot: '#3b0e0e', beam1: 'rgba(249,115,22,0.42)', beam2: 'rgba(244,63,94,0.38)',  eq: '#f97316', stage: '#1e1010' },
+    efkar:       { skyTop: '#050b14', skyBot: '#0f2036', beam1: 'rgba(56,189,248,0.30)', beam2: 'rgba(100,116,139,0.28)',eq: '#38bdf8', stage: '#0d141d' },
+    underground: { skyTop: '#070a09', skyBot: '#121f1a', beam1: 'rgba(16,185,129,0.32)', beam2: 'rgba(113,113,122,0.28)',eq: '#34d399', stage: '#111614' },
+    legend:      { skyTop: '#140f05', skyBot: '#2e2208', beam1: 'rgba(245,158,11,0.42)', beam2: 'rgba(253,224,71,0.30)', eq: '#fbbf24', stage: '#1c160b' }
+};
+
+function extractYouTubeId(url) {
+    if (!url) return '';
+    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : '';
+}
+
+function openVirtualConcertModal() {
+    const modal = document.getElementById('virtual-concert-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    startConcertCanvasLoop();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function closeVirtualConcertModal() {
+    const modal = document.getElementById('virtual-concert-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+    document.body.style.overflow = '';
+    if (vcAnimId) {
+        cancelAnimationFrame(vcAnimId);
+        vcAnimId = null;
+    }
+}
+
+function renderYouTubeConcertIframe(videoId) {
+    const wrap = document.getElementById('vc-player-wrap');
+    const fallback = document.getElementById('vc-fallback-link');
+    if (!wrap) return;
+    if (!videoId) {
+        wrap.innerHTML = `<div id="vc-player-placeholder" class="text-center p-4 space-y-1.5"><i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i><p class="text-xs text-zinc-400">Geçerli bir YouTube URL'si gir.</p></div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+    }
+    if (fallback) fallback.href = `https://www.youtube.com/watch?v=${videoId}`;
+    const originParam = location.protocol.startsWith('http') ? `&origin=${encodeURIComponent(location.origin)}` : '';
+    wrap.innerHTML = `
+        <iframe
+            class="w-full h-full border-0"
+            src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1${originParam}"
+            title="YouTube Konser Oynatıcı"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>`;
+}
+
+function triggerConcertConfetti(broadcast = false) {
+    const colors = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#10b981', '#ffffff'];
+    for (let i = 0; i < 90; i++) {
+        vcConfetti.push({
+            x: 160 + Math.random() * 640,
+            y: 120 + Math.random() * 80,
+            vx: (Math.random() - 0.5) * 10,
+            vy: -Math.random() * 11 - 3,
+            size: 4 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            life: 160 + Math.random() * 80
+        });
+    }
+    if (broadcast && vcIsLiveSync && vcLiveRef) {
+        vcLiveRef.child('effects/confetti').set(Date.now());
+    }
+}
+
+function triggerConcertSmoke(broadcast = false) {
+    for (let i = 0; i < 18; i++) {
+        vcSmoke.push({
+            x: 80 + Math.random() * 800,
+            y: 420 + Math.random() * 40,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -0.6 - Math.random() * 1.2,
+            r: 35 + Math.random() * 45,
+            alpha: 0.45,
+            life: 140 + Math.random() * 70
+        });
+    }
+    if (broadcast && vcIsLiveSync && vcLiveRef) {
+        vcLiveRef.child('effects/smoke').set(Date.now());
+    }
+}
+
+function triggerConcertLaserBurst(broadcast = false) {
+    vcLaserFlash = 1.0;
+    if (broadcast && vcIsLiveSync && vcLiveRef) {
+        vcLiveRef.child('effects/laser').set(Date.now());
+    }
+}
+
+function toggleConcertLiveMode() {
+    if (typeof firebase === 'undefined' || !firebase.apps.length) {
+        if (typeof showToast === 'function') showToast('Firebase bağlantısı hazır değil.', 'error');
+        return;
+    }
+    vcIsLiveSync = !vcIsLiveSync;
+    const btn = document.getElementById('vc-live-sync-btn');
+    const status = document.getElementById('vc-room-status');
+    const badge = document.getElementById('vc-live-badge');
+
+    if (vcIsLiveSync) {
+        vcLiveRef = firebase.database().ref('mn_archive_concert_v1');
+        if (btn) {
+            btn.innerText = 'Canlı Yayın: AÇIK';
+            btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-bold transition-colors';
+        }
+        if (status) status.innerText = 'Firebase Canlı Senkron';
+        if (badge) badge.innerText = 'CANLI';
+
+        vcLiveRef.on('value', (snap) => {
+            const d = snap.val();
+            if (!d) return;
+            if (d.artist) document.getElementById('vc-artist-select').value = d.artist;
+            if (d.mood) document.getElementById('vc-mood-select').value = d.mood;
+            if (d.videoId && document.getElementById('vc-youtube-url').dataset.lastVideo !== d.videoId) {
+                document.getElementById('vc-youtube-url').dataset.lastVideo = d.videoId;
+                renderYouTubeConcertIframe(d.videoId);
+            }
+            const label = document.getElementById('vc-live-label');
+            const sel = document.getElementById('vc-artist-select');
+            if (label && sel) label.innerText = `CANLI: ${sel.options[sel.selectedIndex].text}`;
+        });
+        vcLiveRef.child('effects/confetti').on('value', (s) => { if (s.val()) triggerConcertConfetti(false); });
+        vcLiveRef.child('effects/smoke').on('value', (s) => { if (s.val()) triggerConcertSmoke(false); });
+        vcLiveRef.child('effects/laser').on('value', (s) => { if (s.val()) triggerConcertLaserBurst(false); });
+        if (typeof showToast === 'function') showToast('Canlı konser odasına bağlanıldı!', 'success');
+    } else {
+        if (vcLiveRef) { vcLiveRef.off(); vcLiveRef.child('effects').off(); }
+        if (btn) {
+            btn.innerText = 'Canlı Yayın: Kapalı';
+            btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition-colors';
+        }
+        if (status) status.innerText = 'Yerel Mod';
+        if (badge) badge.innerText = 'HAZIR';
+    }
+}
+
+function onConcertSettingChange() {
+    const artist = document.getElementById('vc-artist-select').value;
+    const mood = document.getElementById('vc-mood-select').value;
+    const sel = document.getElementById('vc-artist-select');
+    const label = document.getElementById('vc-live-label');
+    if (label && sel) label.innerText = `${sel.options[sel.selectedIndex].text} • ${mood.toUpperCase()}`;
+    if (vcIsLiveSync && vcLiveRef) {
+        vcLiveRef.update({ artist, mood, updatedAt: Date.now() });
+    }
+}
+
+function startVirtualConcert() {
+    const url = (document.getElementById('vc-youtube-url').value || '').trim();
+    const videoId = extractYouTubeId(url);
+    const artist = document.getElementById('vc-artist-select').value;
+    const mood = document.getElementById('vc-mood-select').value;
+    document.getElementById('vc-youtube-url').dataset.lastVideo = videoId;
+    renderYouTubeConcertIframe(videoId);
+    onConcertSettingChange();
+    if (vcIsLiveSync && vcLiveRef && videoId) {
+        vcLiveRef.update({ artist, mood, videoId, updatedAt: Date.now() });
+    }
+    triggerConcertLaserBurst(false);
+    triggerConcertSmoke(false);
+}
+
+function resetVirtualConcert() {
+    document.getElementById('vc-youtube-url').value = '';
+    document.getElementById('vc-youtube-url').dataset.lastVideo = '';
+    renderYouTubeConcertIframe('');
+    vcConfetti = [];
+    vcSmoke = [];
+    document.getElementById('vc-live-label').innerText = 'Sahne Hazır';
+}
+
+function startConcertCanvasLoop() {
+    const canvas = document.getElementById('vc-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (vcAnimId) cancelAnimationFrame(vcAnimId);
+
+    const draw = () => {
+        vcTick += 0.04;
+        const moodKey = document.getElementById('vc-mood-select')?.value || 'neon';
+        const m = VC_MOODS[moodKey] || VC_MOODS.neon;
+        const W = canvas.width, H = canvas.height;
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, m.skyTop);
+        sky.addColorStop(0.7, m.skyBot);
+        sky.addColorStop(1, '#050508');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        for (let i = 0; i < 4; i++) {
+            const originX = 120 + i * 240;
+            const swing = Math.sin(vcTick * (0.9 + i * 0.25) + i) * 180;
+            const beamGrad = ctx.createLinearGradient(originX, 20, originX + swing, H);
+            beamGrad.addColorStop(0, i % 2 === 0 ? m.beam1 : m.beam2);
+            beamGrad.addColorStop(1, 'transparent');
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(originX - 18, 20);
+            ctx.lineTo(originX + 18, 20);
+            ctx.lineTo(originX + swing + 110, H);
+            ctx.lineTo(originX + swing - 110, H);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        const bars = 28;
+        const barW = 20;
+        const startX = (W - bars * (barW + 4)) / 2;
+        for (let i = 0; i < bars; i++) {
+            const bh = 28 + Math.abs(Math.sin(vcTick * 2.2 + i * 0.45)) * 120;
+            ctx.fillStyle = m.eq;
+            ctx.globalAlpha = 0.28;
+            ctx.fillRect(startX + i * (barW + 4), 310 - bh, barW, bh);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = m.stage;
+        ctx.fillRect(0, 325, W, 110);
+        ctx.fillStyle = '#09090d';
+        ctx.fillRect(35, 190, 75, 165);
+        ctx.fillRect(W - 110, 190, 75, 165);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(35, 190, 75, 165);
+        ctx.strokeRect(W - 110, 190, 75, 165);
+
+        const bounce = Math.abs(Math.sin(vcTick * 3.1)) * 6;
+        const ax = W / 2, ay = 240 - bounce;
+        ctx.fillStyle = '#09090f';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(ax - 24, ay + 24, 48, 68);
+        ctx.strokeStyle = m.eq;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ax + 38, ay + 12);
+        ctx.lineTo(ax + 38, 345);
+        ctx.stroke();
+
+        vcSmoke = vcSmoke.filter(p => p.life > 0);
+        for (const p of vcSmoke) {
+            p.x += p.vx; p.y += p.vy; p.r += 0.35; p.life--;
+            const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.r);
+            g.addColorStop(0, `rgba(220,230,255,${(p.life / 180) * p.alpha})`);
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.fillStyle = '#050508';
+        for (const c of vcCrowd) {
+            const j = Math.sin(vcTick * 3.5 + c.phase) * 5;
+            ctx.beginPath();
+            ctx.arc(c.x, H - c.h + j, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(c.x - 16, H - c.h + 14 + j, 32, c.h + 10);
+            if (c.phone) {
+                ctx.fillStyle = 'rgba(255,255,235,0.75)';
+                ctx.beginPath();
+                ctx.arc(c.x + 12, H - c.h - 14 + j, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#050508';
+            }
+        }
+
+        vcConfetti = vcConfetti.filter(p => p.life > 0);
+        for (const p of vcConfetti) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += 0.12; p.life--;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+        }
+
+        if (vcLaserFlash > 0.01) {
+            ctx.fillStyle = `rgba(255,255,255,${vcLaserFlash * 0.42})`;
+            ctx.fillRect(0, 0, W, H);
+            vcLaserFlash *= 0.88;
+        }
+
+        vcAnimId = requestAnimationFrame(draw);
+    };
+    draw();
+}
+</script>
+
 </body>
 </html>
