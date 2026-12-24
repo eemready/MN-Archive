@@ -1147,13 +1147,13 @@
                     <div>
                         <label class="block text-xs font-medium text-zinc-400 mb-1">Mod (Vibe)</label>
                         <select id="input-vibe" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
-                            <option value="GECE">GECE</option>
-                            <option value="EFKAR">EFKAR</option>
-                            <option value="HYPE">HYPE</option>
-                            <option value="CHILL">CHILL</option>
-                            <option value="PROTEST">PROTEST</option>
-                            <option value="DISS">DISS</option>
-                            <option value="EFSANE">EFSANE</option>
+                            <option value="Gece">Gece</option>
+                            <option value="Efkar">Efkar</option>
+                            <option value="Hype">Hype</option>
+                            <option value="Chill">Chill</option>
+                            <option value="Protest">Protest</option>
+                            <option value="Diss">Diss</option>
+                            <option value="Efsane">Efsane</option>
                         </select>
                     </div>
                 </div>
@@ -4590,7 +4590,7 @@
         function renderVibePills() {
             const container = document.getElementById('vibe-pills');
             if (!container) return;
-            const defaultVibes = ['GECE', 'EFKAR', 'HYPE', 'CHILL', 'DISS', 'PROTEST', 'EFSANE'];
+            const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
             const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
             const vibes = ['all', ...new Set([...defaultVibes, ...extraVibes])];
 
@@ -4672,13 +4672,13 @@
             };
 
             const vibeStyles = {
-                'GECE':    { bg: 'radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.36), transparent 50%), radial-gradient(circle at 80% 82%, rgba(15, 23, 42, 0.45), transparent 54%), linear-gradient(160deg, rgba(6, 7, 20, 0.72) 0%, rgba(3, 4, 10, 0.55) 100%)', label: 'GECE' },
-                'EFKAR':   { bg: 'radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.28), transparent 50%), radial-gradient(circle at 78% 78%, rgba(71, 85, 105, 0.34), transparent 52%), linear-gradient(160deg, rgba(7, 14, 22, 0.72) 0%, rgba(8, 10, 14, 0.55) 100%)', label: 'EFKAR' },
-                'HYPE':    { bg: 'radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.34), transparent 48%), radial-gradient(circle at 82% 80%, rgba(244, 63, 94, 0.34), transparent 50%), linear-gradient(160deg, rgba(25, 8, 6, 0.72) 0%, rgba(12, 5, 8, 0.55) 100%)', label: 'HYPE' },
-                'CHILL':   { bg: 'radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.32), transparent 48%), radial-gradient(circle at 82% 82%, rgba(34, 211, 238, 0.24), transparent 50%), linear-gradient(160deg, rgba(6, 20, 19, 0.72) 0%, rgba(6, 11, 13, 0.55) 100%)', label: 'CHILL' },
-                'PROTEST': { bg: 'radial-gradient(circle at 20% 20%, rgba(234, 179, 8, 0.26), transparent 48%), radial-gradient(circle at 80% 80%, rgba(63, 63, 70, 0.36), transparent 52%), linear-gradient(160deg, rgba(20, 18, 8, 0.72) 0%, rgba(7, 7, 7, 0.55) 100%)', label: 'PROTEST' },
-                'DISS':    { bg: 'radial-gradient(circle at 18% 18%, rgba(225, 29, 72, 0.36), transparent 48%), radial-gradient(circle at 84% 80%, rgba(0, 0, 0, 0.50), transparent 52%), linear-gradient(160deg, rgba(24, 5, 10, 0.72) 0%, rgba(5, 5, 7, 0.55) 100%)', label: 'DISS' },
-                'EFSANE':  { bg: 'radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.34), transparent 48%), radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.32), transparent 50%), linear-gradient(160deg, rgba(22, 16, 6, 0.72) 0%, rgba(13, 7, 20, 0.55) 100%)', label: 'EFSANE' }
+                'Gece':    { bg: 'radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.36), transparent 50%), radial-gradient(circle at 80% 82%, rgba(15, 23, 42, 0.45), transparent 54%), linear-gradient(160deg, rgba(6, 7, 20, 0.72) 0%, rgba(3, 4, 10, 0.55) 100%)', label: 'GECE' },
+                'Efkar':   { bg: 'radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.28), transparent 50%), radial-gradient(circle at 78% 78%, rgba(71, 85, 105, 0.34), transparent 52%), linear-gradient(160deg, rgba(7, 14, 22, 0.72) 0%, rgba(8, 10, 14, 0.55) 100%)', label: 'EFKAR' },
+                'Hype':    { bg: 'radial-gradient(circle at 18% 18%, rgba(249, 115, 22, 0.34), transparent 48%), radial-gradient(circle at 82% 80%, rgba(244, 63, 94, 0.34), transparent 50%), linear-gradient(160deg, rgba(25, 8, 6, 0.72) 0%, rgba(12, 5, 8, 0.55) 100%)', label: 'HYPE' },
+                'Chill':   { bg: 'radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.32), transparent 48%), radial-gradient(circle at 82% 82%, rgba(34, 211, 238, 0.24), transparent 50%), linear-gradient(160deg, rgba(6, 20, 19, 0.72) 0%, rgba(6, 11, 13, 0.55) 100%)', label: 'CHILL' },
+                'Protest': { bg: 'radial-gradient(circle at 20% 20%, rgba(234, 179, 8, 0.26), transparent 48%), radial-gradient(circle at 80% 80%, rgba(63, 63, 70, 0.36), transparent 52%), linear-gradient(160deg, rgba(20, 18, 8, 0.72) 0%, rgba(7, 7, 7, 0.55) 100%)', label: 'PROTEST' },
+                'Diss':    { bg: 'radial-gradient(circle at 18% 18%, rgba(225, 29, 72, 0.36), transparent 48%), radial-gradient(circle at 84% 80%, rgba(0, 0, 0, 0.50), transparent 52%), linear-gradient(160deg, rgba(24, 5, 10, 0.72) 0%, rgba(5, 5, 7, 0.55) 100%)', label: 'DISS' },
+                'Efsane':  { bg: 'radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.34), transparent 48%), radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.32), transparent 50%), linear-gradient(160deg, rgba(22, 16, 6, 0.72) 0%, rgba(13, 7, 20, 0.55) 100%)', label: 'EFSANE' }
             };
 
             if (vibe !== 'all' && vibeStyles[vibe]) {
