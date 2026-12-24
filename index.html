@@ -4590,7 +4590,7 @@
         function renderVibePills() {
             const container = document.getElementById('vibe-pills');
             if (!container) return;
-            const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
+            const defaultVibes = ['GECE', 'EFKAR', 'HYPE', 'CHILL', 'DISS', 'PROTEST', 'EFSANE'];
             const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
             const vibes = ['all', ...new Set([...defaultVibes, ...extraVibes])];
 
