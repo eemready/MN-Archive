@@ -687,6 +687,10 @@
                     <i data-lucide="mic" class="w-3.5 h-3.5 text-purple-300"></i>
                     <span>Sözler</span>
                 </button>
+                <button type="button" id="live-lyrics-toggle-btn" onclick="toggleLiveLyricsDrawer()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Canlı senkron şarkı sözü panelini aç/kapat">
+                    <i data-lucide="radio" class="w-3.5 h-3.5 text-cyan-300"></i>
+                    <span>Canlı Lyrics</span>
+                </button>
 
 
             </div>
@@ -1016,7 +1020,7 @@
                         <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-purple-400"></i>
                         <span>Oyunlar</span>
                     </div>
-                    <span class="text-[10px] font-mono text-zinc-500">2 Oyun</span>
+                    <span class="text-[10px] font-mono text-zinc-500">2 Mod</span>
                 </div>
                 <div class="space-y-1.5">
                     <button type="button" onclick="openMiniGameModal('artist_guess')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-purple-500/40 text-left transition-all group">
@@ -9856,5 +9860,219 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             }
         });
     </script>
+
+<!-- CANLI LYRICS PANELİ (Deezer Preview Offset Senkronlu) -->
+<div id="live-lyrics-drawer" class="fixed top-16 right-4 z-[65] hidden w-[min(420px,calc(100vw-2rem))] max-h-[70vh] flex-col rounded-2xl bg-zinc-950/95 border border-cyan-500/30 shadow-2xl backdrop-blur-xl overflow-hidden">
+    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800/80 bg-zinc-900/70">
+        <div class="min-w-0">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">Canlı Lyrics</span>
+                <span id="live-lyrics-offset-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">offset: 0s</span>
+            </div>
+            <div id="live-lyrics-track-info" class="text-xs text-zinc-300 truncate mt-0.5">Çalan parça bekleniyor...</div>
+        </div>
+        <button type="button" onclick="toggleLiveLyricsDrawer(false)" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 shrink-0" title="Kapat">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <div id="live-lyrics-lines" class="p-4 overflow-y-auto flex-1 space-y-2 text-sm leading-relaxed select-text">
+        <div class="text-xs text-zinc-400 text-center py-6">Bir parça çalmaya başladığında senkron sözler burada akar.</div>
+    </div>
+    <div class="px-4 py-2 border-t border-zinc-800/80 bg-zinc-900/60 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+        <span id="live-lyrics-status">LRCLIB + Offset</span>
+        <span id="live-lyrics-time">00.0s</span>
+    </div>
+</div>
+
+<style>
+.live-lyric-line {
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: rgba(161, 161, 170, 0.72);
+    transition: all 0.22s ease;
+    cursor: pointer;
+}
+.live-lyric-line:hover {
+    color: rgba(244, 244, 245, 0.95);
+    background: rgba(255, 255, 255, 0.04);
+}
+.live-lyric-line.is-active {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(168, 85, 247, 0.14));
+    border-left: 3px solid #22d3ee;
+    transform: translateX(2px);
+}
+</style>
+
+<script>
+(function() {
+    // Dışarıda Python/Whisper ile üretilen offsets.json verisini buraya veya Firebase/JSON'dan yükleyebilirsin
+    const DEEZER_PREVIEW_OFFSETS = window.DEEZER_PREVIEW_OFFSETS || {
+        "uzi|krvn": 17.11
+    };
+
+    const syncedLyricsCache = new Map();
+    let activeLines = [];
+    let activeOffsetSec = 0;
+    let activeTrackKey = '';
+    let lastActiveIdx = -1;
+    let rafId = null;
+
+    function normKey(title, artist) {
+        return `${(artist || '').toLowerCase().trim()}|${(title || '').toLowerCase().trim()}`;
+    }
+
+    function parseLrcLines(lrcText) {
+        if (!lrcText) return [];
+        const re = /\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/;
+        const out = [];
+        for (const raw of lrcText.split(/
+?
+/)) {
+            const m = raw.trim().match(re);
+            if (!m) continue;
+            const t = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+            const text = (m[3] || '').trim();
+            if (text) out.push({ time: t, text });
+        }
+        return out;
+    }
+
+    async function fetchSyncedLyrics(title, artist) {
+        const key = normKey(title, artist);
+        if (syncedLyricsCache.has(key)) return syncedLyricsCache.get(key);
+        try {
+            const url = `https://lrclib.net/api/search?q=${encodeURIComponent(`${artist || ''} ${title || ''}`.trim())}`;
+            const res = await fetch(url);
+            if (!res.ok) return [];
+            const items = await res.json();
+            const best = Array.isArray(items) ? items.find(it => it.syncedLyrics) : null;
+            const lines = best ? parseLrcLines(best.syncedLyrics) : [];
+            syncedLyricsCache.set(key, lines);
+            return lines;
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function resolveOffset(title, artist) {
+        const key = normKey(title, artist);
+        if (window.DEEZER_PREVIEW_OFFSETS && typeof window.DEEZER_PREVIEW_OFFSETS[key] === 'number') {
+            return window.DEEZER_PREVIEW_OFFSETS[key];
+        }
+        if (typeof DEEZER_PREVIEW_OFFSETS[key] === 'number') {
+            return DEEZER_PREVIEW_OFFSETS[key];
+        }
+        return 0;
+    }
+
+    function renderLines(lines) {
+        const box = document.getElementById('live-lyrics-lines');
+        if (!box) return;
+        lastActiveIdx = -1;
+        if (!lines.length) {
+            box.innerHTML = `<div class="text-xs text-zinc-400 text-center py-6">Bu parça için LRCLIB senkron sözü bulunamadı.</div>`;
+            return;
+        }
+        box.innerHTML = lines.map((ln, idx) =>
+            `<div class="live-lyric-line" data-idx="${idx}" data-time="${ln.time}">${escapeHTML ? escapeHTML(ln.text) : ln.text}</div>`
+        ).join('');
+    }
+
+    async function syncLiveLyricsForCurrentTrack() {
+        const title = (document.getElementById('player-track-title')?.innerText || '').trim();
+        const rawArtist = (document.getElementById('player-track-artist')?.innerText || '').trim();
+        const artist = rawArtist.replace(/\s*\(\d{4}\)\s*$/, '').trim();
+        const infoEl = document.getElementById('live-lyrics-track-info');
+        const badgeEl = document.getElementById('live-lyrics-offset-badge');
+        const statusEl = document.getElementById('live-lyrics-status');
+
+        if (!title || title === 'Henüz şarkı yok') {
+            if (infoEl) infoEl.innerText = 'Çalan parça bekleniyor...';
+            activeLines = [];
+            renderLines([]);
+            return;
+        }
+
+        const key = normKey(title, artist);
+        if (infoEl) infoEl.innerText = `${artist ? artist + ' - ' : ''}${title}`;
+        activeOffsetSec = resolveOffset(title, artist);
+        if (badgeEl) badgeEl.innerText = `offset: ${activeOffsetSec.toFixed(2)}s`;
+
+        if (key === activeTrackKey && activeLines.length) return;
+        activeTrackKey = key;
+        if (statusEl) statusEl.innerText = 'LRCLIB yükleniyor...';
+
+        const lines = await fetchSyncedLyrics(title, artist);
+        if (activeTrackKey !== key) return;
+        activeLines = lines;
+        renderLines(lines);
+        if (statusEl) statusEl.innerText = lines.length ? 'Senkron hazır' : 'Söz yok';
+    }
+
+    function tickLiveLyrics() {
+        const audio = document.getElementById('bg-audio-element');
+        const timeEl = document.getElementById('live-lyrics-time');
+        const box = document.getElementById('live-lyrics-lines');
+
+        if (audio && !audio.paused && activeLines.length) {
+            const effectiveTime = (audio.currentTime || 0) + activeOffsetSec;
+            if (timeEl) timeEl.innerText = `${effectiveTime.toFixed(1)}s`;
+
+            let activeIdx = -1;
+            for (let i = 0; i < activeLines.length; i++) {
+                if (activeLines[i].time <= effectiveTime) activeIdx = i;
+                else break;
+            }
+
+            if (activeIdx !== lastActiveIdx && box) {
+                lastActiveIdx = activeIdx;
+                const nodes = box.querySelectorAll('.live-lyric-line');
+                nodes.forEach((n, i) => n.classList.toggle('is-active', i === activeIdx));
+                if (activeIdx >= 0 && nodes[activeIdx]) {
+                    nodes[activeIdx].scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }
+            }
+        }
+        rafId = requestAnimationFrame(tickLiveLyrics);
+    }
+
+    window.toggleLiveLyricsDrawer = function(forceState) {
+        const drawer = document.getElementById('live-lyrics-drawer');
+        if (!drawer) return;
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !shouldOpen);
+        drawer.classList.toggle('flex', shouldOpen);
+        if (shouldOpen) {
+            syncLiveLyricsForCurrentTrack();
+            if (!rafId) rafId = requestAnimationFrame(tickLiveLyrics);
+            if (window.lucide) lucide.createIcons();
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const audio = document.getElementById('bg-audio-element');
+        if (audio) {
+            audio.addEventListener('play', () => {
+                syncLiveLyricsForCurrentTrack();
+                if (!rafId) rafId = requestAnimationFrame(tickLiveLyrics);
+            });
+        }
+        const titleEl = document.getElementById('player-track-title');
+        if (titleEl && window.MutationObserver) {
+            new MutationObserver(() => {
+                const drawer = document.getElementById('live-lyrics-drawer');
+                if (drawer && !drawer.classList.contains('hidden')) {
+                    syncLiveLyricsForCurrentTrack();
+                }
+            }).observe(titleEl, { childList: true, characterData: true, subtree: true });
+        }
+    });
+})();
+</script>
+
 </body>
 </html>
