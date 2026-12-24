@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
-    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MN Archive</title>
@@ -794,13 +793,38 @@
             box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
         }
 
-    
-#virtual-concert-modal {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 9999 !important;
-}
-</style>
+
+        /* ========================================== */
+        /* SANAL KONSER (CANLI ÇİZİM SAHNE) STİLLERİ  */
+        /* ========================================== */
+        #virtual-concert-modal {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+        }
+        #virtual-concert-modal > div {
+            background: linear-gradient(145deg, rgba(16, 18, 28, 0.96) 0%, rgba(6, 7, 12, 0.99) 100%) !important;
+            backdrop-filter: blur(22px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9) !important;
+        }
+        html.theme-mono #virtual-concert-modal > div {
+            background: linear-gradient(145deg, rgba(14, 14, 16, 0.97) 0%, rgba(3, 3, 5, 0.99) 100%) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+        }
+        #vc-stage-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #05060b;
+        }
+        .vc-vibe-btn[data-active="true"] {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(34, 211, 238, 0.25)) !important;
+            border-color: rgba(168, 85, 247, 0.65) !important;
+            color: #ffffff !important;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
     <!-- TAM EKRAN YÜKLEME EKRANI (SPLASH LOADER) -->
@@ -1322,7 +1346,7 @@
                     </button>
                     <button type="button" onclick="openVirtualConcertModal()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-amber-500/40 text-left transition-all group">
                         <span class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="radio" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                             <span class="text-xs font-semibold text-zinc-200 group-hover:text-white truncate">Sanal Konser</span>
                         </span>
                         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-zinc-500 group-hover:text-amber-300 shrink-0"></i>
@@ -1853,197 +1877,98 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL 8: SANAL KONSER (GERÇEKÇİ SAHNE & FIREBASE CANLI) -->
-    <!-- ========================================== -->
-    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/92 backdrop-blur-md p-2 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVirtualConcertModal()">
-        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-7xl shadow-2xl overflow-hidden flex flex-col my-auto">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800/90 bg-zinc-950">
-                <div class="flex items-center gap-2.5 flex-wrap">
-                    <i data-lucide="radio" class="w-4 h-4 text-amber-400 animate-pulse"></i>
-                    <h3 class="text-sm sm:text-base font-extrabold text-white">Sanal Konser Arena</h3>
-                    <span id="vc-live-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">HAZIR</span>
-                    <span id="vc-room-status" class="text-[10px] font-mono text-zinc-400">Yerel Mod</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" id="vc-live-sync-btn" onclick="toggleConcertLiveMode()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition-colors">
-                        Canlı Yayın: Kapalı
-                    </button>
-                    <button type="button" onclick="resetVirtualConcert()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors">
-                        Sıfırla
-                    </button>
-                    <button type="button" onclick="closeVirtualConcertModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-3 sm:p-4 bg-zinc-900/60 border-b border-zinc-800/80">
-                <div class="md:col-span-3">
-                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Sanatçı Seç</label>
-                    <select id="vc-artist-select" onchange="onConcertSettingChange()" class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
-                        <option value="ceza">Ceza</option>
-                        <option value="sagopa">Sagopa Kajmer</option>
-                        <option value="ezhel">Ezhel</option>
-                        <option value="sehin">Şehinşah</option>
-                        <option value="sansar">Sansar Salvo</option>
-                        <option value="no1">No.1</option>
-                        <option value="ceg">Ceg (Jagged)</option>
-                        <option value="hidra">Hidra</option>
-                        <option value="allame">Allame</option>
-                        <option value="joker">Joker</option>
-                        <option value="patron">Patron</option>
-                        <option value="hayki">Hayki</option>
-                        <option value="rota">Rota</option>
-                        <option value="saniser">Şanışer</option>
-                        <option value="khontkar">Khontkar</option>
-                        <option value="motive">Motive</option>
-                        <option value="uzi">UZI</option>
-                        <option value="blok3">Blok3</option>
-                        <option value="reckol">Reckol</option>
-                        <option value="ati242">Ati242</option>
-                        <option value="lvbelc5">Lvbel C5</option>
-                        <option value="batuflex">Batuflex</option>
-                        <option value="cakal">Çakal</option>
-                        <option value="murda">Murda</option>
-                        <option value="benfero">Ben Fero</option>
-                        <option value="custom">Özel / Diğer Sanatçı</option>
-                    </select>
-                </div>
-                <div class="md:col-span-2">
-                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Konser Modu</label>
-                    <select id="vc-mood-select" onchange="onConcertSettingChange()" class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-purple-500/50">
-                        <option value="neon">Gece / Neon</option>
-                        <option value="hype">Hype / Ateş</option>
-                        <option value="efkar">Efkar / Yağmur</option>
-                        <option value="underground">Underground / Sis</option>
-                        <option value="legend">Altın / Efsane</option>
-                    </select>
-                </div>
-                <div class="md:col-span-5">
-                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">YouTube Konser / Şarkı URL</label>
-                    <input id="vc-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
-                </div>
-                <div class="md:col-span-2 flex items-end">
-                    <button type="button" onclick="startVirtualConcert()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition-colors">
-                        Konseri Başlat
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-zinc-950/90 border-b border-zinc-800/80">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="triggerConcertConfetti(true)" class="px-3 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-xs font-semibold text-purple-200 transition-all active:scale-95">
-                        🎉 Konfeti Patlat
-                    </button>
-                    <button type="button" onclick="triggerConcertSmoke(true)" class="px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition-all active:scale-95">
-                        💨 Duman Çıkar
-                    </button>
-                    <button type="button" onclick="triggerConcertLaserBurst(true)" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-xs font-semibold text-rose-200 transition-all active:scale-95">
-                        ⚡ Işık Patlaması
-                    </button>
-                </div>
-                <span class="text-[10px] font-mono text-zinc-500">Canlı Yayın açıksa efektler tüm izleyenlerde aynı anda patlar.</span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 sm:p-4 bg-[#06060b]">
-                <div class="lg:col-span-8 relative rounded-xl overflow-hidden border border-zinc-800 bg-[#08080e] shadow-2xl">
-                    <canvas id="vc-canvas" width="960" height="540" class="w-full h-auto block"></canvas>
-                    <div class="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 text-[11px] font-mono text-amber-300 backdrop-blur-sm">
-                        <span id="vc-live-label">Sahne Hazır</span>
-                    </div>
-                </div>
-                <div class="lg:col-span-4 flex flex-col gap-2">
-                    <div id="vc-player-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border border-zinc-800 bg-black flex items-center justify-center">
-                        <div id="vc-player-placeholder" class="text-center p-4 space-y-1.5">
-                            <i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i>
-                            <p class="text-xs text-zinc-400">YouTube URL'sini yapıştırıp <strong class="text-white">Konseri Başlat</strong>'a bas.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500 px-1">
-                        <span>strict-origin-when-cross-origin aktif</span>
-                        <a id="vc-fallback-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">YouTube'da Aç ↗</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- ========================================== -->
-    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVirtualConcertModal()">
-        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col my-auto">
-            <!-- Üst Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800/90 bg-zinc-950">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="radio" class="w-4 h-4 text-amber-400 animate-pulse"></i>
-                    <h3 class="text-sm sm:text-base font-extrabold text-white">Sanal Konser</h3>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">PIXEL LIVE</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="resetVirtualConcert()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors">
-                        Sıfırla
-                    </button>
-                    <button type="button" onclick="closeVirtualConcertModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kontroller (Sanatçı Seçimi + YouTube URL) -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 sm:p-4 bg-zinc-900/60 border-b border-zinc-800/80">
-                <div class="sm:col-span-4">
-                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Sanatçı Seç</label>
-                    <select id="vc-artist-select" onchange="updateConcertCharacter()" class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
-                        <option value="ceza">Ceza</option>
-                        <option value="sagopa">Sagopa Kajmer</option>
-                        <option value="ezhel">Ezhel</option>
-                        <option value="sehin">Şehinşah</option>
-                        <option value="uzi">UZI</option>
-                        <option value="custom">Özel / Diğer Sanatçı</option>
-                    </select>
-                </div>
-                <div class="sm:col-span-6">
-                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">YouTube Konser / Şarkı URL</label>
-                    <input id="vc-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl px-3 py-2 text-xs text-white bg-zinc-950 border border-zinc-700 focus:outline-none focus:border-amber-500/50">
-                </div>
-                <div class="sm:col-span-2 flex items-end">
-                    <button type="button" onclick="startVirtualConcert()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition-colors">
-                        Başlat
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ana Sahne + YouTube Ekranı -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 sm:p-4 bg-[#07070c]">
-                <!-- Sol: Pixel Art Canlı Konser Canvas -->
-                <div class="lg:col-span-7 relative rounded-xl overflow-hidden border border-zinc-800 bg-[#0b0b12]">
-                    <canvas id="vc-canvas" width="480" height="270" class="w-full h-auto block" style="image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
-                    <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[10px] font-mono text-amber-300">
-                        <span id="vc-live-label">Sahne Hazır</span>
-                    </div>
-                </div>
-
-                <!-- Sağ: YouTube Oynatıcı (Hata 153 Korumalı) -->
-                <div class="lg:col-span-5 flex flex-col gap-2">
-                    <div id="vc-player-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border border-zinc-800 bg-black flex items-center justify-center">
-                        <div id="vc-player-placeholder" class="text-center p-4 space-y-1.5">
-                            <i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i>
-                            <p class="text-xs text-zinc-400">YouTube URL'sini yapıştırıp <strong class="text-white">Başlat</strong>'a bas.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] font-mono text-zinc-500 px-1">
-                        <span>Hata 153 korumalı nocookie embed aktif.</span>
-                        <a id="vc-fallback-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">YouTube'da Aç ↗</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- DISS DETAY MODAL KÖKÜ (BODY DİREKT ÇOCUĞU - KAYMA SORUNSUZ) -->
     <div id="diss-detail-modal-root"></div>
 
     <!-- FREESTYLE TURNUVA AĞACI MODAL KÖKÜ (BODY DİREKT ÇOCUĞU) -->
     <div id="freestyle-bracket-modal-root"></div>
+    <!-- ========================================== -->
+    <!-- MODAL 8: SANAL KONSER (CANLI ÇİZİM SAHNE)  -->
+    <!-- ========================================== -->
+    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/88 backdrop-blur-md p-2 sm:p-4" onclick="if(event.target===this) closeVirtualConcertModal()">
+        <div class="w-full h-full max-w-[96vw] max-h-[94vh] rounded-2xl overflow-hidden flex flex-col relative">
+            <!-- Üst Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-800/90 bg-zinc-950/90 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-extrabold text-white truncate">Sanal Konser</h3>
+                            <span id="vc-live-badge" class="hidden items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span> CANLI
+                            </span>
+                        </div>
+                        <p id="vc-subtitle" class="text-[11px] text-zinc-400 truncate">Sanatçı seç, konser video URL'sini yapıştır ve canlı sahneyi başlat.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="vc-reset-btn" onclick="resetVirtualConcert()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-medium flex items-center gap-1.5 transition-colors" title="Konseri Sıfırla">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span class="hidden sm:inline">Sıfırla</span>
+                    </button>
+                    <button type="button" onclick="closeVirtualConcertModal()" class="p-1.5 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-zinc-800 hover:border-rose-500/40 transition-colors" title="Kapat (ESC)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Konser Oluşturma Kontrol Çubuğu -->
+            <div class="px-4 py-2.5 border-b border-zinc-800/80 bg-zinc-950/65 shrink-0 flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 flex-1 min-w-[170px] max-w-[230px]">
+                    <i data-lucide="mic-2" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+                    <select id="vc-artist-select" onchange="onVirtualConcertArtistChange()" class="w-full rounded-xl px-2.5 py-1.5 text-xs border border-zinc-700/80 focus:outline-none">
+                        <option value="">Sanatçı Seç...</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5 flex-[2] min-w-[220px]">
+                    <i data-lucide="link" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                    <input id="vc-video-url" type="url" placeholder="YouTube veya MP4 konser video URL'si yapıştır..." class="w-full rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 border border-zinc-700/80 focus:outline-none">
+                </div>
+                <button type="button" onclick="startVirtualConcert()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-purple-500/20 flex items-center gap-1.5 transition-all active:scale-95 shrink-0">
+                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                    <span>Konseri Başlat</span>
+                </button>
+            </div>
+
+            <!-- Ana Sahne (Canvas + Opsiyonel Video Ekranı) -->
+            <div class="relative flex-1 min-h-0 overflow-hidden bg-[#05060b]">
+                <canvas id="vc-stage-canvas"></canvas>
+
+                <!-- Arka Plan / Dev Sahne Video Çerçevesi (LED Ekran Görünümü) -->
+                <div id="vc-led-screen" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[54%] max-w-[620px] aspect-video rounded-xl overflow-hidden border-2 border-purple-500/50 shadow-[0_0_45px_rgba(168,85,247,0.4)] bg-black z-10 pointer-events-auto">
+                    <div class="absolute top-1.5 left-2 z-20 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/70 border border-white/15 text-[10px] font-mono text-zinc-200 pointer-events-none">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+                        <span id="vc-led-artist-label">SAHNE LED</span>
+                    </div>
+                    <button type="button" onclick="toggleVcLedSize()" class="absolute top-1.5 right-2 z-20 p-1 rounded-lg bg-black/70 hover:bg-black text-zinc-300 hover:text-white border border-white/15 transition-colors" title="Ekranı Büyüt / Küçült">
+                        <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                    </button>
+                    <div id="vc-video-container" class="w-full h-full"></div>
+                </div>
+
+                <!-- Alt Etkileşim & Atmosfer Çubuğu -->
+                <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-zinc-950/75 backdrop-blur-md border border-zinc-800/80 rounded-xl p-1.5">
+                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="hype" data-active="true" onclick="setVcVibe('hype')">Hype</button>
+                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="purple" data-active="false" onclick="setVcVibe('purple')">Mor Gece</button>
+                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="amber" data-active="false" onclick="setVcVibe('amber')">Altın Sahne</button>
+                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="mono" data-active="false" onclick="setVcVibe('mono')">Siyah/Beyaz</button>
+                    </div>
+                    <div class="flex items-center gap-1.5 pointer-events-auto">
+                        <button type="button" onclick="triggerVcConfetti()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35 text-[11px] font-semibold backdrop-blur-md transition-colors">
+                            Konfeti Patlat
+                        </button>
+                        <button type="button" onclick="triggerVcSmoke()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 text-[11px] font-semibold backdrop-blur-md transition-colors">
+                            CO₂ Duman
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
     <script>
@@ -10713,553 +10638,718 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
 
         // ==========================================
-        // SANAL KONSER — PIXEL ART CANLI SAHNE
+        // SANAL KONSER (CANLI ÇİZİM SAHNE MOTORU)
         // ==========================================
-        let vcAnimId = null;
-        let vcTick = 0;
-        let vcCurrentArtist = 'ceza';
-
-        const VC_ARTIST_STYLES = {
-            ceza:    { name: 'Ceza',          skin: '#f1c27d', hair: '#111111', hat: '#1f2937', top: '#e5e7eb', pants: '#18181b', mic: '#a855f7', vibe: '#a855f7', style: 'cap' },
-            sagopa:  { name: 'Sagopa Kajmer', skin: '#e6b89c', hair: '#27272a', hat: '#09090b', top: '#374151', pants: '#111827', mic: '#22d3ee', vibe: '#22d3ee', style: 'hoodie' },
-            ezhel:   { name: 'Ezhel',         skin: '#d9a074', hair: '#18181b', hat: '#dc2626', top: '#f59e0b', pants: '#1f2937', mic: '#f59e0b', vibe: '#f59e0b', style: 'beanie' },
-            sehin:   { name: 'Şehinşah',      skin: '#f1c27d', hair: '#7c3aed', hat: '',        top: '#18181b', pants: '#27272a', mic: '#ec4899', vibe: '#ec4899', style: 'hair' },
-            uzi:     { name: 'UZI',           skin: '#e0ac69', hair: '#09090b', hat: '#111827', top: '#dc2626', pants: '#09090b', mic: '#ef4444', vibe: '#ef4444', style: 'cap' },
-            custom:  { name: 'Sanatçı',       skin: '#eab676', hair: '#1f2937', hat: '#3b82f6', top: '#0ea5e9', pants: '#111827', mic: '#34d399', vibe: '#34d399', style: 'cap' }
+        const VC_ARTIST_PROFILES = {
+            'ceza': { label: 'Ceza', skin: '#e8c4a8', outfit: '#18181b', accent: '#f59e0b', hair: '#111111', hat: 'cap', glasses: true, beard: 'goatee', chain: true, vibe: 'Hızlı flow • Sahne efsanesi' },
+            'sagopa kajmer': { label: 'Sagopa Kajmer', skin: '#e5c1a3', outfit: '#1f1b24', accent: '#a855f7', hair: '#18181b', hat: 'hoodie', glasses: true, beard: 'full', chain: false, vibe: 'Melankolik • DJ & Mikrofon' },
+            'ezhel': { label: 'Ezhel', skin: '#d8aa86', outfit: '#27272a', accent: '#22d3ee', hair: '#1c1917', hat: 'beanie', glasses: true, beard: 'stubble', chain: true, vibe: 'Ankara trap • Yüksek enerji' },
+            'şehinşah': { label: 'Şehinşah', skin: '#e6c2a5', outfit: '#2e1065', accent: '#ec4899', hair: '#27272a', hat: 'none', glasses: false, beard: 'stubble', chain: true, vibe: 'Vokal akrobasi • Kaos' },
+            'sansar salvo': { label: 'Sansar Salvo', skin: '#dfb495', outfit: '#171717', accent: '#ef4444', hair: '#09090b', hat: 'cap', glasses: false, beard: 'full', chain: false, vibe: 'Karanlık sokak • Sert flow' },
+            'no.1': { label: 'No.1', skin: '#e6c5ac', outfit: '#0f172a', accent: '#38bdf8', hair: '#1e293b', hat: 'beanie', glasses: false, beard: 'stubble', chain: false, vibe: 'Gece • Dumanlı atmosfer' },
+            'uzi': { label: 'UZI', skin: '#d9ad8c', outfit: '#111827', accent: '#f43f5e', hair: '#09090b', hat: 'cap', glasses: true, beard: 'stubble', chain: true, vibe: 'Drill • Güngören enerjisi' },
+            'motive': { label: 'Motive', skin: '#dfb394', outfit: '#1e1b4b', accent: '#818cf8', hair: '#18181b', hat: 'none', glasses: true, beard: 'none', chain: true, vibe: 'Yeni nesil • Sahne şovu' },
+            'khontkar': { label: 'Khontkar', skin: '#e5bea0', outfit: '#1c1917', accent: '#f97316', hair: '#e5e7eb', hat: 'none', glasses: true, beard: 'full', chain: true, vibe: 'RedKeys • Trap lord' },
+            'patron': { label: 'Patron', skin: '#dfb597', outfit: '#1f2937', accent: '#10b981', hair: '#111827', hat: 'cap', glasses: false, beard: 'full', chain: true, vibe: 'PMC • Eski okul' },
+            'hayki': { label: 'Hayki', skin: '#d6a481', outfit: '#18181b', accent: '#ef4444', hair: '#09090b', hat: 'beanie', glasses: false, beard: 'full', chain: false, vibe: 'Yüksek vokal • Protest' },
+            'joker': { label: 'Joker', skin: '#e3bfa2', outfit: '#27272a', accent: '#eab308', hair: '#1c1917', hat: 'cap', glasses: false, beard: 'goatee', chain: false, vibe: 'Battle rap • Teknik' },
+            'rota': { label: 'Rota', skin: '#e0b99b', outfit: '#09090b', accent: '#a855f7', hair: '#09090b', hat: 'hoodie', glasses: false, beard: 'stubble', chain: false, vibe: 'Lirik • Derin sahne' },
+            'blok3': { label: 'Blok3', skin: '#d7ab8a', outfit: '#0f172a', accent: '#22d3ee', hair: '#09090b', hat: 'none', glasses: true, beard: 'none', chain: true, vibe: 'Modern trap • Kalabalık' },
+            'reckol': { label: 'Reckol', skin: '#d8aa86', outfit: '#18181b', accent: '#f59e0b', hair: '#1c1917', hat: 'none', glasses: true, beard: 'stubble', chain: true, vibe: 'Melodik trap • VIP masa' }
         };
+
+        let vcState = {
+            rafId: null,
+            running: false,
+            vibe: 'hype',
+            artistName: '',
+            artistProfile: null,
+            artistImg: null,
+            ledExpanded: false,
+            startTime: 0,
+            crowd: [],
+            tables: [],
+            particles: [],
+            smokes: [],
+            confetti: []
+        };
+
+        function getVcDefaultProfile(name) {
+            const key = normalizeCompareString(name || '');
+            if (VC_ARTIST_PROFILES[key]) return VC_ARTIST_PROFILES[key];
+            for (const [k, v] of Object.entries(VC_ARTIST_PROFILES)) {
+                if (key.includes(k) || k.includes(key)) return v;
+            }
+            const hash = Array.from(key || 'rap').reduce((a, c) => a + c.charCodeAt(0), 0);
+            const accents = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#10b981', '#38bdf8'];
+            const hats = ['cap', 'beanie', 'hoodie', 'none'];
+            return {
+                label: name || 'Sanatçı',
+                skin: ['#e8c4a8', '#dfb495', '#d8aa86', '#e5c1a3'][hash % 4],
+                outfit: ['#18181b', '#0f172a', '#1f1b24', '#171717'][hash % 4],
+                accent: accents[hash % accents.length],
+                hair: '#111111',
+                hat: hats[hash % hats.length],
+                glasses: hash % 2 === 0,
+                beard: ['stubble', 'full', 'goatee', 'none'][hash % 4],
+                chain: true,
+                vibe: 'Canlı performans'
+            };
+        }
+
+        function populateVcArtistSelect() {
+            const sel = document.getElementById('vc-artist-select');
+            if (!sel) return;
+            const archiveArtists = (typeof getUniqueArtistsList === 'function')
+                ? getUniqueArtistsList().map(a => a.name)
+                : [];
+            const builtIn = Object.values(VC_ARTIST_PROFILES).map(p => p.label);
+            const merged = [...new Set([...archiveArtists, ...builtIn])].filter(Boolean)
+                .sort((a, b) => a.localeCompare(b, 'tr'));
+
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">Sanatçı Seç...</option>` +
+                merged.map(n => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+            if (prev && merged.includes(prev)) sel.value = prev;
+        }
+
+        function loadVcArtistPhoto(name) {
+            vcState.artistImg = null;
+            if (!name) return;
+            const key = (typeof getArtistPhotoKey === 'function') ? getArtistPhotoKey(name) : normalizeCompareString(name);
+            let url = (state.artistPhotos && state.artistPhotos[key]) || '';
+            if (!url && Array.isArray(state.records)) {
+                const rec = state.records.find(r => r.cover && (typeof recordMatchesArtist === 'function') && recordMatchesArtist(r, name));
+                if (rec) url = rec.cover;
+            }
+            if (!url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => { vcState.artistImg = img; };
+            img.src = url;
+        }
+
+        function onVirtualConcertArtistChange() {
+            const sel = document.getElementById('vc-artist-select');
+            const name = sel ? sel.value.trim() : '';
+            vcState.artistName = name;
+            vcState.artistProfile = getVcDefaultProfile(name);
+            loadVcArtistPhoto(name);
+            const ledLabel = document.getElementById('vc-led-artist-label');
+            if (ledLabel) ledLabel.innerText = name ? `${name.toUpperCase()} • LIVE` : 'SAHNE LED';
+            const sub = document.getElementById('vc-subtitle');
+            if (sub) sub.innerText = name ? `${name} sahnede — konser video URL'si ekleyip başlatabilirsin.` : "Sanatçı seç, konser video URL'sini yapıştır ve canlı sahneyi başlat.";
+        }
+
+        function extractYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            const s = url.trim();
+            let vid = null;
+            let m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+            if (m) vid = m[1];
+            if (!vid) return null;
+            return `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&modestbranding=1`;
+        }
+
+        function startVirtualConcert() {
+            const sel = document.getElementById('vc-artist-select');
+            const urlInput = document.getElementById('vc-video-url');
+            const artist = (sel && sel.value.trim()) || 'Ceza';
+            if (sel && !sel.value) sel.value = artist;
+            onVirtualConcertArtistChange();
+
+            const rawUrl = (urlInput && urlInput.value.trim()) || '';
+            const led = document.getElementById('vc-led-screen');
+            const container = document.getElementById('vc-video-container');
+            const liveBadge = document.getElementById('vc-live-badge');
+
+            if (container) container.innerHTML = '';
+            if (rawUrl) {
+                const ytEmbed = extractYouTubeEmbedUrl(rawUrl);
+                if (ytEmbed && container) {
+                    container.innerHTML = `<iframe src="${ytEmbed}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+                    if (led) led.classList.remove('hidden');
+                } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(rawUrl) && container) {
+                    container.innerHTML = `<video src="${escapeHTML(rawUrl)}" class="w-full h-full object-cover" autoplay controls playsinline loop></video>`;
+                    if (led) led.classList.remove('hidden');
+                } else {
+                    if (led) led.classList.add('hidden');
+                    showToast('Desteklenen bir YouTube veya MP4 video URL\'si gir.', 'info');
+                }
+            } else {
+                if (led) led.classList.add('hidden');
+            }
+
+            if (liveBadge) {
+                liveBadge.classList.remove('hidden');
+                liveBadge.classList.add('inline-flex');
+            }
+            triggerVcConfetti();
+            showToast(`${artist} sanal konseri başladı!`, 'success');
+        }
+
+        function resetVirtualConcert() {
+            const urlInput = document.getElementById('vc-video-url');
+            const container = document.getElementById('vc-video-container');
+            const led = document.getElementById('vc-led-screen');
+            const liveBadge = document.getElementById('vc-live-badge');
+            if (urlInput) urlInput.value = '';
+            if (container) container.innerHTML = '';
+            if (led) {
+                led.classList.add('hidden');
+                led.style.width = '';
+                led.style.maxWidth = '';
+            }
+            vcState.ledExpanded = false;
+            if (liveBadge) {
+                liveBadge.classList.add('hidden');
+                liveBadge.classList.remove('inline-flex');
+            }
+            vcState.confetti = [];
+            vcState.smokes = [];
+            showToast('Konser sahnesi sıfırlandı.', 'info');
+        }
+
+        function toggleVcLedSize() {
+            const led = document.getElementById('vc-led-screen');
+            if (!led) return;
+            vcState.ledExpanded = !vcState.ledExpanded;
+            if (vcState.ledExpanded) {
+                led.style.width = '82%';
+                led.style.maxWidth = '920px';
+            } else {
+                led.style.width = '';
+                led.style.maxWidth = '';
+            }
+        }
+
+        function setVcVibe(vibe) {
+            vcState.vibe = vibe;
+            document.querySelectorAll('.vc-vibe-btn').forEach(btn => {
+                btn.dataset.active = (btn.dataset.vibe === vibe) ? 'true' : 'false';
+            });
+        }
+
+        function triggerVcConfetti() {
+            const canvas = document.getElementById('vc-stage-canvas');
+            const w = canvas ? canvas.width : 1200;
+            const colors = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#ffffff', '#10b981'];
+            for (let i = 0; i < 55; i++) {
+                vcState.confetti.push({
+                    x: w * (0.15 + Math.random() * 0.7),
+                    y: 40 + Math.random() * 60,
+                    vx: (Math.random() - 0.5) * 4.5,
+                    vy: 1.5 + Math.random() * 3.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.22,
+                    size: 5 + Math.random() * 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1
+                });
+            }
+        }
+
+        function triggerVcSmoke() {
+            const canvas = document.getElementById('vc-stage-canvas');
+            const w = canvas ? canvas.width : 1200;
+            const h = canvas ? canvas.height : 700;
+            const stageY = h * 0.56;
+            for (const xRatio of [0.22, 0.36, 0.64, 0.78]) {
+                for (let i = 0; i < 8; i++) {
+                    vcState.smokes.push({
+                        x: w * xRatio + (Math.random() - 0.5) * 24,
+                        y: stageY,
+                        vx: (Math.random() - 0.5) * 1.4,
+                        vy: -(2.8 + Math.random() * 3.2),
+                        r: 14 + Math.random() * 20,
+                        life: 1
+                    });
+                }
+            }
+        }
+
+        function initVcSceneObjects() {
+            vcState.crowd = [];
+            const shirtPalette = ['#1f2937', '#312e81', '#3b0764', '#083344', '#27272a', '#4c0519', '#064e3b', '#3f3f46'];
+            const skinPalette = ['#e8c4a8', '#dfb495', '#d8aa86', '#f0cfb5', '#c99774'];
+            // 3 sıra dans eden kalabalık
+            for (let row = 0; row < 3; row++) {
+                const count = 18 + row * 4;
+                for (let i = 0; i < count; i++) {
+                    vcState.crowd.push({
+                        row,
+                        xNorm: (i + 0.5) / count + (Math.random() - 0.5) * 0.025,
+                        yOffset: (Math.random() - 0.5) * 10,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 2.8 + Math.random() * 1.6,
+                        handsUp: Math.random() > 0.38,
+                        phoneLight: Math.random() > 0.72,
+                        shirt: shirtPalette[Math.floor(Math.random() * shirtPalette.length)],
+                        skin: skinPalette[Math.floor(Math.random() * skinPalette.length)],
+                        scale: 0.78 + row * 0.14
+                    });
+                }
+            }
+            // Bistro masalar (ön sol ve ön sağ)
+            vcState.tables = [
+                { xNorm: 0.11, yNorm: 0.84, scale: 1.0, drinks: 3 },
+                { xNorm: 0.24, yNorm: 0.88, scale: 1.12, drinks: 2 },
+                { xNorm: 0.76, yNorm: 0.88, scale: 1.12, drinks: 3 },
+                { xNorm: 0.89, yNorm: 0.84, scale: 1.0, drinks: 2 }
+            ];
+            vcState.particles = Array.from({ length: 42 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                r: 1 + Math.random() * 2.2,
+                speed: 0.0005 + Math.random() * 0.0012,
+                phase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function getVcPalette() {
+            if (vcState.vibe === 'mono') return { primary: '#e4e4e7', secondary: '#a1a1aa', glow: 'rgba(255,255,255,0.22)', bgTop: '#050507', bgMid: '#121216' };
+            if (vcState.vibe === 'amber') return { primary: '#f59e0b', secondary: '#fbbf24', glow: 'rgba(245,158,11,0.26)', bgTop: '#0b0804', bgMid: '#1d1408' };
+            if (vcState.vibe === 'purple') return { primary: '#a855f7', secondary: '#c084fc', glow: 'rgba(168,85,247,0.28)', bgTop: '#090612', bgMid: '#18102a' };
+            return { primary: '#a855f7', secondary: '#22d3ee', glow: 'rgba(34,211,238,0.24)', bgTop: '#05060c', bgMid: '#111528' };
+        }
+
+        function drawVcArtist(ctx, cx, stageY, t, profile) {
+            const bounce = Math.abs(Math.sin(t * 4.2)) * 9;
+            const sway = Math.sin(t * 2.1) * 14;
+            const x = cx + sway;
+            const y = stageY - bounce;
+
+            ctx.save();
+            // Sahne altı gölge
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath();
+            ctx.ellipse(cx + sway * 0.6, stageY + 6, 36, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bacaklar
+            ctx.strokeStyle = '#09090b';
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            const legKick = Math.sin(t * 4.2) * 5;
+            ctx.beginPath();
+            ctx.moveTo(x - 11, y - 54);
+            ctx.lineTo(x - 14 - legKick, y);
+            ctx.moveTo(x + 11, y - 54);
+            ctx.lineTo(x + 14 + legKick, y);
+            ctx.stroke();
+
+            // Ayakkabılar (sneaker)
+            ctx.fillStyle = profile.accent;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x - 24 - legKick, y - 4, 20, 10, 4) : ctx.rect(x - 24 - legKick, y - 4, 20, 10);
+            ctx.roundRect ? ctx.roundRect(x + 5 + legKick, y - 4, 20, 10, 4) : ctx.rect(x + 5 + legKick, y - 4, 20, 10);
+            ctx.fill();
+
+            // Gövde (hoodie/ceket)
+            ctx.fillStyle = profile.outfit;
+            ctx.strokeStyle = profile.accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x - 26, y - 118, 52, 68, 14) : ctx.rect(x - 26, y - 118, 52, 68);
+            ctx.fill();
+            ctx.stroke();
+
+            // Zincir (rapçi kolyesi)
+            if (profile.chain) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, y - 110, 13, 0.2 * Math.PI, 0.8 * Math.PI);
+                ctx.stroke();
+            }
+
+            // Sol kol (ritimle sallanan el)
+            const armWave = Math.sin(t * 4.2 + 1) * 18;
+            ctx.strokeStyle = profile.outfit;
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(x - 24, y - 104);
+            ctx.lineTo(x - 46, y - 92 - armWave);
+            ctx.stroke();
+            ctx.fillStyle = profile.skin;
+            ctx.beginPath();
+            ctx.arc(x - 46, y - 92 - armWave, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sağ kol (mikrofon tutan el)
+            const micLift = Math.sin(t * 2.1) * 5;
+            ctx.strokeStyle = profile.outfit;
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(x + 24, y - 104);
+            ctx.lineTo(x + 34, y - 122 + micLift);
+            ctx.stroke();
+            ctx.fillStyle = profile.skin;
+            ctx.beginPath();
+            ctx.arc(x + 34, y - 122 + micLift, 7, 0, Math.PI * 2);
+            ctx.fill();
+            // Mikrofon
+            ctx.strokeStyle = '#e4e4e7';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x + 34, y - 122 + micLift);
+            ctx.lineTo(x + 18, y - 134 + micLift);
+            ctx.stroke();
+            ctx.fillStyle = '#a1a1aa';
+            ctx.beginPath();
+            ctx.arc(x + 16, y - 135 + micLift, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kafa (Gerçek fotoğraf varsa kırpılmış portre, yoksa karakteristik çizim)
+            const headY = y - 144;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, headY, 24, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.fillStyle = profile.skin;
+            ctx.fill();
+            if (vcState.artistImg) {
+                ctx.save();
+                ctx.clip();
+                ctx.drawImage(vcState.artistImg, x - 26, headY - 26, 52, 52);
+                ctx.restore();
+                ctx.strokeStyle = profile.accent;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, headY, 24, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // Saç / Şapka / Bere
+                ctx.fillStyle = profile.hair;
+                if (profile.hat === 'cap') {
+                    ctx.fillStyle = '#18181b';
+                    ctx.beginPath();
+                    ctx.arc(x, headY - 6, 24, Math.PI, 0);
+                    ctx.fill();
+                    ctx.fillStyle = profile.accent;
+                    ctx.fillRect(x - 2, headY - 12, 30, 6);
+                } else if (profile.hat === 'beanie') {
+                    ctx.fillStyle = profile.accent;
+                    ctx.beginPath();
+                    ctx.arc(x, headY - 8, 25, Math.PI, 0);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(x, headY - 6, 22, Math.PI, 0);
+                    ctx.fill();
+                }
+                // Gözlük / Gözler
+                if (profile.glasses) {
+                    ctx.fillStyle = '#09090b';
+                    ctx.fillRect(x - 16, headY - 4, 13, 8);
+                    ctx.fillRect(x + 3, headY - 4, 13, 8);
+                    ctx.fillRect(x - 3, headY - 2, 6, 2);
+                } else {
+                    ctx.fillStyle = '#18181b';
+                    ctx.beginPath();
+                    ctx.arc(x - 8, headY - 1, 2.5, 0, Math.PI * 2);
+                    ctx.arc(x + 8, headY - 1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Sakal
+                if (profile.beard === 'full') {
+                    ctx.fillStyle = 'rgba(24,24,27,0.72)';
+                    ctx.beginPath();
+                    ctx.arc(x, headY + 6, 17, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.fill();
+                } else if (profile.beard === 'goatee') {
+                    ctx.fillStyle = 'rgba(24,24,27,0.8)';
+                    ctx.beginPath();
+                    ctx.arc(x, headY + 13, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Ağız (şarkı söylerken açılıp kapanır)
+                ctx.fillStyle = '#450a0a';
+                const mouthH = 2 + Math.abs(Math.sin(t * 7.5)) * 4;
+                ctx.beginPath();
+                ctx.ellipse(x, headY + 11, 5, mouthH, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // İsim etiketi
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(9,9,11,0.75)';
+            const label = (vcState.artistName || profile.label || 'SANATÇI').toUpperCase();
+            const tw = ctx.measureText(label).width + 18;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x - tw / 2, headY - 48, tw, 20, 10) : ctx.rect(x - tw / 2, headY - 48, tw, 20);
+            ctx.fill();
+            ctx.strokeStyle = profile.accent;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(label, x, headY - 34);
+            ctx.restore();
+        }
+
+        function drawVcBistroTable(ctx, tx, ty, s, drinks, pal, t) {
+            ctx.save();
+            ctx.translate(tx, ty);
+            ctx.scale(s, s);
+            // Zemin parlaması
+            ctx.fillStyle = pal.glow;
+            ctx.beginPath();
+            ctx.ellipse(0, 28, 38, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ayak ve taban
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(0, -10);
+            ctx.lineTo(0, 26);
+            ctx.stroke();
+            ctx.fillStyle = '#27272a';
+            ctx.beginPath();
+            ctx.ellipse(0, 26, 20, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Bistro masa tablası
+            ctx.fillStyle = '#18181b';
+            ctx.strokeStyle = pal.secondary;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 34, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Masa üstü bardaklar & mum ışığı
+            for (let i = 0; i < drinks; i++) {
+                const bx = (i - (drinks - 1) / 2) * 16;
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(34,211,238,0.65)' : 'rgba(245,158,11,0.7)';
+                ctx.fillRect(bx - 3, -22, 6, 11);
+            }
+            const flicker = 0.75 + Math.sin(t * 6 + tx) * 0.25;
+            ctx.fillStyle = `rgba(251,191,36,${flicker})`;
+            ctx.beginPath();
+            ctx.arc(0, -16, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderVcFrame(now) {
+            if (!vcState.running) return;
+            const canvas = document.getElementById('vc-stage-canvas');
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = parent.clientWidth || 1000;
+            const h = parent.clientHeight || 560;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const t = (now - vcState.startTime) * 0.001;
+            const pal = getVcPalette();
+            const stageY = h * 0.56;
+
+            // Arka plan gradyan
+            const bg = ctx.createLinearGradient(0, 0, 0, h);
+            bg.addColorStop(0, pal.bgTop);
+            bg.addColorStop(0.58, pal.bgMid);
+            bg.addColorStop(1, '#040509');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // Hareketli spot ışıkları (lazer demetleri)
+            const beamCount = 5;
+            for (let i = 0; i < beamCount; i++) {
+                const bx = (w / (beamCount + 1)) * (i + 1);
+                const swing = Math.sin(t * (1.2 + i * 0.25) + i) * w * 0.16;
+                const grad = ctx.createLinearGradient(bx, 0, bx + swing, h * 0.85);
+                grad.addColorStop(0, i % 2 === 0 ? pal.glow : 'rgba(168,85,247,0.22)');
+                grad.addColorStop(1, 'transparent');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(bx - 10, 0);
+                ctx.lineTo(bx + 10, 0);
+                ctx.lineTo(bx + swing + 95, h * 0.88);
+                ctx.lineTo(bx + swing - 95, h * 0.88);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Sahne zemin platformu
+            ctx.fillStyle = '#0e101c';
+            ctx.beginPath();
+            ctx.moveTo(0, stageY + 14);
+            ctx.lineTo(w, stageY + 14);
+            ctx.lineTo(w, stageY - 22);
+            ctx.lineTo(0, stageY - 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = pal.primary;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, stageY + 14);
+            ctx.lineTo(w, stageY + 14);
+            ctx.stroke();
+
+            // Sağ ve sol hoparlör kuleleri (basla titreyen)
+            const bassPulse = 1 + Math.abs(Math.sin(t * 5.2)) * 0.12;
+            for (const sx of [w * 0.08, w * 0.92]) {
+                ctx.fillStyle = '#0b0c14';
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(sx - 28, stageY - 120, 56, 128);
+                ctx.strokeRect(sx - 28, stageY - 120, 56, 128);
+                for (const cy of [stageY - 88, stageY - 36]) {
+                    ctx.fillStyle = '#18181b';
+                    ctx.beginPath();
+                    ctx.arc(sx, cy, 18 * bassPulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = pal.secondary;
+                    ctx.stroke();
+                }
+            }
+
+            // Uçuşan ışık tozları
+            for (const p of vcState.particles) {
+                p.y -= p.speed;
+                if (p.y < 0) p.y = 1;
+                const alpha = 0.25 + 0.35 * Math.sin(t * 2 + p.phase);
+                ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Sanatçı (sahnede canlı performans)
+            drawVcArtist(ctx, w * 0.5, stageY + 6, t, vcState.artistProfile || getVcDefaultProfile(vcState.artistName));
+
+            // CO2 Duman efektleri
+            for (let i = vcState.smokes.length - 1; i >= 0; i--) {
+                const s = vcState.smokes[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.r += 0.9;
+                s.life -= 0.018;
+                if (s.life <= 0) { vcState.smokes.splice(i, 1); continue; }
+                ctx.fillStyle = `rgba(226,232,240,${s.life * 0.35})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Dans eden kalabalık (3 sıra)
+            const crowdBaseY = [stageY + 58, stageY + 98, stageY + 142];
+            for (const c of vcState.crowd) {
+                const cx = c.xNorm * w;
+                const bob = Math.abs(Math.sin(t * c.speed + c.phase)) * 11;
+                const cy = Math.min(h - 14, crowdBaseY[c.row] + c.yOffset - bob);
+                const s = c.scale;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(s, s);
+                // Gövde
+                ctx.fillStyle = c.shirt;
+                ctx.beginPath();
+                ctx.roundRect ? ctx.roundRect(-11, -24, 22, 28, 7) : ctx.rect(-11, -24, 22, 28);
+                ctx.fill();
+                // Kafa
+                ctx.fillStyle = c.skin;
+                ctx.beginPath();
+                ctx.arc(0, -34, 9, 0, Math.PI * 2);
+                ctx.fill();
+                // Eller havada
+                if (c.handsUp) {
+                    const wave = Math.sin(t * c.speed * 1.3 + c.phase) * 5;
+                    ctx.strokeStyle = c.shirt;
+                    ctx.lineWidth = 5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -20);
+                    ctx.lineTo(-16 + wave, -44);
+                    ctx.moveTo(10, -20);
+                    ctx.lineTo(16 - wave, -44);
+                    ctx.stroke();
+                    if (c.phoneLight) {
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath();
+                        ctx.arc(16 - wave, -46, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+
+            // Ön plandaki bistro masalar
+            for (const tb of vcState.tables) {
+                drawVcBistroTable(ctx, tb.xNorm * w, Math.min(h - 56, tb.yNorm * h), tb.scale, tb.drinks, pal, t);
+            }
+
+            // Konfeti parçacıkları
+            for (let i = vcState.confetti.length - 1; i >= 0; i--) {
+                const f = vcState.confetti[i];
+                f.x += f.vx;
+                f.y += f.vy;
+                f.rot += f.vrot;
+                f.life -= 0.005;
+                if (f.y > h + 20 || f.life <= 0) { vcState.confetti.splice(i, 1); continue; }
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.rotate(f.rot);
+                ctx.fillStyle = f.color;
+                ctx.globalAlpha = Math.max(0, f.life);
+                ctx.fillRect(-f.size / 2, -f.size / 3, f.size, f.size * 0.65);
+                ctx.restore();
+            }
+
+            vcState.rafId = requestAnimationFrame(renderVcFrame);
+        }
 
         function openVirtualConcertModal() {
             const modal = document.getElementById('virtual-concert-modal');
             if (!modal) return;
+            populateVcArtistSelect();
+            if (!vcState.crowd.length) initVcSceneObjects();
+            if (!vcState.artistProfile) {
+                vcState.artistName = 'Ceza';
+                vcState.artistProfile = getVcDefaultProfile('Ceza');
+                const sel = document.getElementById('vc-artist-select');
+                if (sel) sel.value = 'Ceza';
+                loadVcArtistPhoto('Ceza');
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            updateConcertCharacter();
-            startVcAnimation();
-            if (window.lucide) lucide.createIcons();
-        }
+            lucide.createIcons();
 
-        function resetVirtualConcert() {
-            const urlInput = document.getElementById('vc-youtube-url');
-            if (urlInput) urlInput.value = '';
-            const wrap = document.getElementById('vc-player-wrap');
-            if (wrap) {
-                wrap.innerHTML = `
-                    <div id="vc-player-placeholder" class="text-center p-4 space-y-1.5">
-                        <i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i>
-                        <p class="text-xs text-zinc-400">YouTube URL'sini yapıştırıp <strong class="text-white">Başlat</strong>'a bas.</p>
-                    </div>`;
-                if (window.lucide) lucide.createIcons();
+            if (!vcState.running) {
+                vcState.running = true;
+                vcState.startTime = performance.now();
+                vcState.rafId = requestAnimationFrame(renderVcFrame);
             }
-            const fallbackLink = document.getElementById('vc-fallback-link');
-            if (fallbackLink) fallbackLink.href = 'https://www.youtube.com';
-            updateConcertCharacter();
         }
 
         function closeVirtualConcertModal() {
             const modal = document.getElementById('virtual-concert-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            vcState.running = false;
+            if (vcState.rafId) {
+                cancelAnimationFrame(vcState.rafId);
+                vcState.rafId = null;
             }
-            if (vcAnimId) {
-                cancelAnimationFrame(vcAnimId);
-                vcAnimId = null;
-            }
-            resetVirtualConcert();
+            const container = document.getElementById('vc-video-container');
+            if (container) container.innerHTML = '';
         }
 
-        function updateConcertCharacter() {
-            const sel = document.getElementById('vc-artist-select');
-            vcCurrentArtist = (sel && VC_ARTIST_STYLES[sel.value]) ? sel.value : 'ceza';
-            const liveLabel = document.getElementById('vc-live-label');
-            if (liveLabel) {
-                liveLabel.innerText = `${VC_ARTIST_STYLES[vcCurrentArtist].name} • CANLI`;
-            }
-        }
-
-        function extractYouTubeId(url) {
-            if (!url) return null;
-            const raw = String(url).trim();
-            if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
-            const match = raw.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            return match ? match[1] : null;
-        }
-
-        function startVirtualConcert() {
-            const urlInput = document.getElementById('vc-youtube-url');
-            const wrap = document.getElementById('vc-player-wrap');
-            const fallbackLink = document.getElementById('vc-fallback-link');
-            if (!urlInput || !wrap) return;
-
-            const rawUrl = urlInput.value.trim();
-            const videoId = extractYouTubeId(rawUrl);
-
-            if (!videoId) {
-                if (typeof showToast === 'function') showToast('Geçerli bir YouTube video linki gir kanka.', 'error');
-                return;
-            }
-
-            if (fallbackLink) fallbackLink.href = `https://www.youtube.com/watch?v=${videoId}`;
-
-            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-            const originParam = isHttp ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
-            const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1${originParam}`;
-
-            wrap.innerHTML = `
-                <iframe
-                    src="${embedUrl}"
-                    title="Sanal Konser Oynatıcı"
-                    class="w-full h-full border-0"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen>
-                </iframe>
-            `;
-            updateConcertCharacter();
-            startVcAnimation();
-            if (typeof showToast === 'function') showToast('Konser başladı! İyi eğlenceler 🔥', 'success');
-        }
-
-        function startVcAnimation() {
-            if (vcAnimId) cancelAnimationFrame(vcAnimId);
-            const canvas = document.getElementById('vc-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-
-            const crowd = Array.from({ length: 28 }, (_, i) => ({
-                x: 24 + (i % 14) * 32 + ((i > 13) ? 14 : 0),
-                y: (i > 13) ? 236 : 210,
-                phase: i * 0.7,
-                shirt: ['#7c3aed', '#0891b2', '#db2777', '#d97706', '#059669', '#dc2626'][i % 6],
-                skin: ['#f1c27d', '#e0ac69', '#d9a074', '#c68642'][i % 4]
-            }));
-
-            const bistros = [
-                { x: 52, y: 196 },
-                { x: 145, y: 188 },
-                { x: 335, y: 188 },
-                { x: 428, y: 196 }
-            ];
-
-            function drawPixelRect(x, y, w, h, color) {
-                ctx.fillStyle = color;
-                ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-            }
-
-            function renderFrame() {
-                vcTick += 0.08;
-                const st = VC_ARTIST_STYLES[vcCurrentArtist] || VC_ARTIST_STYLES.ceza;
-
-                // Arka plan
-                drawPixelRect(0, 0, 480, 270, '#090910');
-
-                // Hareketli spot ışıkları
-                const beam1X = 140 + Math.sin(vcTick * 0.9) * 70;
-                const beam2X = 340 + Math.cos(vcTick * 0.8) * 70;
-                ctx.fillStyle = `${st.vibe}22`;
-                ctx.beginPath(); ctx.moveTo(80, 0); ctx.lineTo(beam1X - 40, 175); ctx.lineTo(beam1X + 40, 175); ctx.closePath(); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(400, 0); ctx.lineTo(beam2X - 40, 175); ctx.lineTo(beam2X + 40, 175); ctx.closePath(); ctx.fill();
-
-                // Arka LED Ekran / Ekolayzır
-                drawPixelRect(100, 34, 280, 74, '#11121c');
-                drawPixelRect(96, 30, 288, 4, '#27272a');
-                for (let i = 0; i < 20; i++) {
-                    const barH = 10 + Math.abs(Math.sin(vcTick * 1.6 + i * 0.5)) * 46;
-                    drawPixelRect(110 + i * 13, 102 - barH, 9, barH, i % 2 === 0 ? st.vibe : '#22d3ee');
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const vcModal = document.getElementById('virtual-concert-modal');
+                if (vcModal && !vcModal.classList.contains('hidden')) {
+                    closeVirtualConcertModal();
                 }
-
-                // Hoparlör kuleleri
-                drawPixelRect(40, 62, 46, 102, '#18181b');
-                drawPixelRect(394, 62, 46, 102, '#18181b');
-                const bass = Math.sin(vcTick * 4) > 0.3 ? 2 : 0;
-                drawPixelRect(50 - bass, 78 - bass, 26 + bass * 2, 26 + bass * 2, '#27272a');
-                drawPixelRect(50 - bass, 118 - bass, 26 + bass * 2, 26 + bass * 2, '#27272a');
-                drawPixelRect(404 - bass, 78 - bass, 26 + bass * 2, 26 + bass * 2, '#27272a');
-                drawPixelRect(404 - bass, 118 - bass, 26 + bass * 2, 26 + bass * 2, '#27272a');
-
-                // Sahne zemini
-                drawPixelRect(24, 150, 432, 24, '#1e1b2e');
-                drawPixelRect(24, 150, 432, 4, st.vibe);
-
-                // Sanatçı (Pixel Art)
-                const bounce = Math.round(Math.abs(Math.sin(vcTick * 2.2)) * 5);
-                const sway = Math.round(Math.sin(vcTick * 1.1) * 14);
-                const ax = 240 + sway;
-                const ay = 106 - bounce;
-
-                drawPixelRect(ax - 12, 154, 24, 4, 'rgba(0,0,0,0.5)');
-                drawPixelRect(ax - 8, ay + 34, 6, 14, st.pants);
-                drawPixelRect(ax + 2, ay + 34, 6, 14, st.pants);
-                drawPixelRect(ax - 10, ay + 14, 20, 20, st.top);
-                drawPixelRect(ax - 15, ay + 16 + Math.round(Math.sin(vcTick * 3) * 3), 5, 12, st.top);
-                drawPixelRect(ax + 10, ay + 12, 6, 12, st.top);
-                drawPixelRect(ax + 14, ay + 8, 4, 8, '#71717a');
-                drawPixelRect(ax + 13, ay + 5, 6, 4, st.mic);
-                drawPixelRect(ax - 8, ay, 16, 14, st.skin);
-                drawPixelRect(ax - 5, ay + 5, 3, 3, '#000');
-                drawPixelRect(ax + 2, ay + 5, 3, 3, '#000');
-                if (st.style === 'cap') {
-                    drawPixelRect(ax - 9, ay - 4, 18, 6, st.hat);
-                    drawPixelRect(ax - 12, ay, 10, 3, st.hat);
-                } else if (st.style === 'hoodie') {
-                    drawPixelRect(ax - 11, ay - 4, 22, 8, st.hat);
-                    drawPixelRect(ax - 11, ay + 2, 4, 14, st.hat);
-                    drawPixelRect(ax + 7, ay + 2, 4, 14, st.hat);
-                } else if (st.style === 'beanie') {
-                    drawPixelRect(ax - 9, ay - 5, 18, 7, st.hat);
-                } else {
-                    drawPixelRect(ax - 9, ay - 4, 18, 6, st.hair);
-                }
-
-                // Bistro Masalar
-                bistros.forEach(b => {
-                    drawPixelRect(b.x - 14, b.y, 28, 4, '#d4d4d8');
-                    drawPixelRect(b.x - 2, b.y + 4, 4, 22, '#71717a');
-                    drawPixelRect(b.x - 10, b.y + 24, 20, 3, '#52525b');
-                    drawPixelRect(b.x - 8, b.y - 5, 3, 5, '#38bdf8');
-                    drawPixelRect(b.x + 4, b.y - 5, 3, 5, '#f59e0b');
-                });
-
-                // Dans eden kalabalık
-                crowd.forEach(p => {
-                    const dy = Math.round(Math.abs(Math.sin(vcTick * 2.5 + p.phase)) * 6);
-                    drawPixelRect(p.x - 6, p.y - dy, 12, 14, p.shirt);
-                    drawPixelRect(p.x - 5, p.y - 10 - dy, 10, 9, p.skin);
-                    drawPixelRect(p.x - 5, p.y - 12 - dy, 10, 3, '#111827');
-                    const armUp = Math.sin(vcTick * 3.2 + p.phase) > 0 ? 6 : 0;
-                    drawPixelRect(p.x - 9, p.y - 2 - armUp - dy, 3, 8, p.shirt);
-                    drawPixelRect(p.x + 6, p.y - 2 - armUp - dy, 3, 8, p.shirt);
-                });
-
-                vcAnimId = requestAnimationFrame(renderFrame);
             }
-
-            renderFrame();
-        }
+        });
     </script>
-
-<script>
-// ==========================================
-// SANAL KONSER MOTORU (GERÇEKÇİ SAHNE + FIREBASE CANLI)
-// ==========================================
-let vcAnimId = null;
-let vcTick = 0;
-let vcIsLiveSync = false;
-let vcLiveRef = null;
-let vcConfetti = [];
-let vcSmoke = [];
-let vcLaserFlash = 0;
-let vcCrowd = Array.from({ length: 42 }, (_, i) => ({
-    x: (i / 41) * 920 + 20,
-    h: 55 + (i % 5) * 14,
-    phase: Math.random() * Math.PI * 2,
-    phone: Math.random() > 0.55
-}));
-
-const VC_MOODS = {
-    neon:        { skyTop: '#0b061a', skyBot: '#1b1138', beam1: 'rgba(168,85,247,0.38)', beam2: 'rgba(34,211,238,0.34)', eq: '#22d3ee', stage: '#151226' },
-    hype:        { skyTop: '#1a0606', skyBot: '#3b0e0e', beam1: 'rgba(249,115,22,0.42)', beam2: 'rgba(244,63,94,0.38)',  eq: '#f97316', stage: '#1e1010' },
-    efkar:       { skyTop: '#050b14', skyBot: '#0f2036', beam1: 'rgba(56,189,248,0.30)', beam2: 'rgba(100,116,139,0.28)',eq: '#38bdf8', stage: '#0d141d' },
-    underground: { skyTop: '#070a09', skyBot: '#121f1a', beam1: 'rgba(16,185,129,0.32)', beam2: 'rgba(113,113,122,0.28)',eq: '#34d399', stage: '#111614' },
-    legend:      { skyTop: '#140f05', skyBot: '#2e2208', beam1: 'rgba(245,158,11,0.42)', beam2: 'rgba(253,224,71,0.30)', eq: '#fbbf24', stage: '#1c160b' }
-};
-
-function extractYouTubeId(url) {
-    if (!url) return '';
-    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-    return m ? m[1] : '';
-}
-
-function openVirtualConcertModal() {
-    const modal = document.getElementById('virtual-concert-modal');
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    document.body.style.overflow = 'hidden';
-    startConcertCanvasLoop();
-    if (typeof lucide !== 'undefined') lucide.createIcons();
-}
-
-function closeVirtualConcertModal() {
-    const modal = document.getElementById('virtual-concert-modal');
-    if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
-    document.body.style.overflow = '';
-    if (vcAnimId) {
-        cancelAnimationFrame(vcAnimId);
-        vcAnimId = null;
-    }
-}
-
-function renderYouTubeConcertIframe(videoId) {
-    const wrap = document.getElementById('vc-player-wrap');
-    const fallback = document.getElementById('vc-fallback-link');
-    if (!wrap) return;
-    if (!videoId) {
-        wrap.innerHTML = `<div id="vc-player-placeholder" class="text-center p-4 space-y-1.5"><i data-lucide="youtube" class="w-8 h-8 text-rose-500 mx-auto"></i><p class="text-xs text-zinc-400">Geçerli bir YouTube URL'si gir.</p></div>`;
-        if (typeof lucide !== 'undefined') lucide.createIcons();
-        return;
-    }
-    if (fallback) fallback.href = `https://www.youtube.com/watch?v=${videoId}`;
-    const originParam = location.protocol.startsWith('http') ? `&origin=${encodeURIComponent(location.origin)}` : '';
-    wrap.innerHTML = `
-        <iframe
-            class="w-full h-full border-0"
-            src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1${originParam}"
-            title="YouTube Konser Oynatıcı"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen>
-        </iframe>`;
-}
-
-function triggerConcertConfetti(broadcast = false) {
-    const colors = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#10b981', '#ffffff'];
-    for (let i = 0; i < 90; i++) {
-        vcConfetti.push({
-            x: 160 + Math.random() * 640,
-            y: 120 + Math.random() * 80,
-            vx: (Math.random() - 0.5) * 10,
-            vy: -Math.random() * 11 - 3,
-            size: 4 + Math.random() * 6,
-            color: colors[i % colors.length],
-            rot: Math.random() * Math.PI * 2,
-            life: 160 + Math.random() * 80
-        });
-    }
-    if (broadcast && vcIsLiveSync && vcLiveRef) {
-        vcLiveRef.child('effects/confetti').set(Date.now());
-    }
-}
-
-function triggerConcertSmoke(broadcast = false) {
-    for (let i = 0; i < 18; i++) {
-        vcSmoke.push({
-            x: 80 + Math.random() * 800,
-            y: 420 + Math.random() * 40,
-            vx: (Math.random() - 0.5) * 1.4,
-            vy: -0.6 - Math.random() * 1.2,
-            r: 35 + Math.random() * 45,
-            alpha: 0.45,
-            life: 140 + Math.random() * 70
-        });
-    }
-    if (broadcast && vcIsLiveSync && vcLiveRef) {
-        vcLiveRef.child('effects/smoke').set(Date.now());
-    }
-}
-
-function triggerConcertLaserBurst(broadcast = false) {
-    vcLaserFlash = 1.0;
-    if (broadcast && vcIsLiveSync && vcLiveRef) {
-        vcLiveRef.child('effects/laser').set(Date.now());
-    }
-}
-
-function toggleConcertLiveMode() {
-    if (typeof firebase === 'undefined' || !firebase.apps.length) {
-        if (typeof showToast === 'function') showToast('Firebase bağlantısı hazır değil.', 'error');
-        return;
-    }
-    vcIsLiveSync = !vcIsLiveSync;
-    const btn = document.getElementById('vc-live-sync-btn');
-    const status = document.getElementById('vc-room-status');
-    const badge = document.getElementById('vc-live-badge');
-
-    if (vcIsLiveSync) {
-        vcLiveRef = firebase.database().ref('mn_archive_concert_v1');
-        if (btn) {
-            btn.innerText = 'Canlı Yayın: AÇIK';
-            btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-bold transition-colors';
-        }
-        if (status) status.innerText = 'Firebase Canlı Senkron';
-        if (badge) badge.innerText = 'CANLI';
-
-        vcLiveRef.on('value', (snap) => {
-            const d = snap.val();
-            if (!d) return;
-            if (d.artist) document.getElementById('vc-artist-select').value = d.artist;
-            if (d.mood) document.getElementById('vc-mood-select').value = d.mood;
-            if (d.videoId && document.getElementById('vc-youtube-url').dataset.lastVideo !== d.videoId) {
-                document.getElementById('vc-youtube-url').dataset.lastVideo = d.videoId;
-                renderYouTubeConcertIframe(d.videoId);
-            }
-            const label = document.getElementById('vc-live-label');
-            const sel = document.getElementById('vc-artist-select');
-            if (label && sel) label.innerText = `CANLI: ${sel.options[sel.selectedIndex].text}`;
-        });
-        vcLiveRef.child('effects/confetti').on('value', (s) => { if (s.val()) triggerConcertConfetti(false); });
-        vcLiveRef.child('effects/smoke').on('value', (s) => { if (s.val()) triggerConcertSmoke(false); });
-        vcLiveRef.child('effects/laser').on('value', (s) => { if (s.val()) triggerConcertLaserBurst(false); });
-        if (typeof showToast === 'function') showToast('Canlı konser odasına bağlanıldı!', 'success');
-    } else {
-        if (vcLiveRef) { vcLiveRef.off(); vcLiveRef.child('effects').off(); }
-        if (btn) {
-            btn.innerText = 'Canlı Yayın: Kapalı';
-            btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition-colors';
-        }
-        if (status) status.innerText = 'Yerel Mod';
-        if (badge) badge.innerText = 'HAZIR';
-    }
-}
-
-function onConcertSettingChange() {
-    const artist = document.getElementById('vc-artist-select').value;
-    const mood = document.getElementById('vc-mood-select').value;
-    const sel = document.getElementById('vc-artist-select');
-    const label = document.getElementById('vc-live-label');
-    if (label && sel) label.innerText = `${sel.options[sel.selectedIndex].text} • ${mood.toUpperCase()}`;
-    if (vcIsLiveSync && vcLiveRef) {
-        vcLiveRef.update({ artist, mood, updatedAt: Date.now() });
-    }
-}
-
-function startVirtualConcert() {
-    const url = (document.getElementById('vc-youtube-url').value || '').trim();
-    const videoId = extractYouTubeId(url);
-    const artist = document.getElementById('vc-artist-select').value;
-    const mood = document.getElementById('vc-mood-select').value;
-    document.getElementById('vc-youtube-url').dataset.lastVideo = videoId;
-    renderYouTubeConcertIframe(videoId);
-    onConcertSettingChange();
-    if (vcIsLiveSync && vcLiveRef && videoId) {
-        vcLiveRef.update({ artist, mood, videoId, updatedAt: Date.now() });
-    }
-    triggerConcertLaserBurst(false);
-    triggerConcertSmoke(false);
-}
-
-function resetVirtualConcert() {
-    document.getElementById('vc-youtube-url').value = '';
-    document.getElementById('vc-youtube-url').dataset.lastVideo = '';
-    renderYouTubeConcertIframe('');
-    vcConfetti = [];
-    vcSmoke = [];
-    document.getElementById('vc-live-label').innerText = 'Sahne Hazır';
-}
-
-function startConcertCanvasLoop() {
-    const canvas = document.getElementById('vc-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (vcAnimId) cancelAnimationFrame(vcAnimId);
-
-    const draw = () => {
-        vcTick += 0.04;
-        const moodKey = document.getElementById('vc-mood-select')?.value || 'neon';
-        const m = VC_MOODS[moodKey] || VC_MOODS.neon;
-        const W = canvas.width, H = canvas.height;
-
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, m.skyTop);
-        sky.addColorStop(0.7, m.skyBot);
-        sky.addColorStop(1, '#050508');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
-
-        for (let i = 0; i < 4; i++) {
-            const originX = 120 + i * 240;
-            const swing = Math.sin(vcTick * (0.9 + i * 0.25) + i) * 180;
-            const beamGrad = ctx.createLinearGradient(originX, 20, originX + swing, H);
-            beamGrad.addColorStop(0, i % 2 === 0 ? m.beam1 : m.beam2);
-            beamGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = beamGrad;
-            ctx.beginPath();
-            ctx.moveTo(originX - 18, 20);
-            ctx.lineTo(originX + 18, 20);
-            ctx.lineTo(originX + swing + 110, H);
-            ctx.lineTo(originX + swing - 110, H);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        const bars = 28;
-        const barW = 20;
-        const startX = (W - bars * (barW + 4)) / 2;
-        for (let i = 0; i < bars; i++) {
-            const bh = 28 + Math.abs(Math.sin(vcTick * 2.2 + i * 0.45)) * 120;
-            ctx.fillStyle = m.eq;
-            ctx.globalAlpha = 0.28;
-            ctx.fillRect(startX + i * (barW + 4), 310 - bh, barW, bh);
-        }
-        ctx.globalAlpha = 1;
-
-        ctx.fillStyle = m.stage;
-        ctx.fillRect(0, 325, W, 110);
-        ctx.fillStyle = '#09090d';
-        ctx.fillRect(35, 190, 75, 165);
-        ctx.fillRect(W - 110, 190, 75, 165);
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(35, 190, 75, 165);
-        ctx.strokeRect(W - 110, 190, 75, 165);
-
-        const bounce = Math.abs(Math.sin(vcTick * 3.1)) * 6;
-        const ax = W / 2, ay = 240 - bounce;
-        ctx.fillStyle = '#09090f';
-        ctx.beginPath();
-        ctx.arc(ax, ay, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(ax - 24, ay + 24, 48, 68);
-        ctx.strokeStyle = m.eq;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(ax + 38, ay + 12);
-        ctx.lineTo(ax + 38, 345);
-        ctx.stroke();
-
-        vcSmoke = vcSmoke.filter(p => p.life > 0);
-        for (const p of vcSmoke) {
-            p.x += p.vx; p.y += p.vy; p.r += 0.35; p.life--;
-            const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.r);
-            g.addColorStop(0, `rgba(220,230,255,${(p.life / 180) * p.alpha})`);
-            g.addColorStop(1, 'transparent');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        ctx.fillStyle = '#050508';
-        for (const c of vcCrowd) {
-            const j = Math.sin(vcTick * 3.5 + c.phase) * 5;
-            ctx.beginPath();
-            ctx.arc(c.x, H - c.h + j, 15, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(c.x - 16, H - c.h + 14 + j, 32, c.h + 10);
-            if (c.phone) {
-                ctx.fillStyle = 'rgba(255,255,235,0.75)';
-                ctx.beginPath();
-                ctx.arc(c.x + 12, H - c.h - 14 + j, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#050508';
-            }
-        }
-
-        vcConfetti = vcConfetti.filter(p => p.life > 0);
-        for (const p of vcConfetti) {
-            p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += 0.12; p.life--;
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-            ctx.restore();
-        }
-
-        if (vcLaserFlash > 0.01) {
-            ctx.fillStyle = `rgba(255,255,255,${vcLaserFlash * 0.42})`;
-            ctx.fillRect(0, 0, W, H);
-            vcLaserFlash *= 0.88;
-        }
-
-        vcAnimId = requestAnimationFrame(draw);
-    };
-    draw();
-}
-</script>
-
 </body>
 </html>
