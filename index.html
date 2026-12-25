@@ -802,17 +802,6 @@
             inset: 0 !important;
             z-index: 9999 !important;
         }
-        #virtual-concert-modal > div {
-            background: linear-gradient(145deg, rgba(16, 18, 28, 0.96) 0%, rgba(6, 7, 12, 0.99) 100%) !important;
-            backdrop-filter: blur(22px) saturate(160%) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
-            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9) !important;
-        }
-        html.theme-mono #virtual-concert-modal > div {
-            background: linear-gradient(145deg, rgba(14, 14, 16, 0.97) 0%, rgba(3, 3, 5, 0.99) 100%) !important;
-            border-color: rgba(255, 255, 255, 0.22) !important;
-        }
         #vc-stage-canvas {
             display: block;
             width: 100%;
@@ -929,6 +918,126 @@
             border-color: rgba(180, 83, 9, 0.6) !important;
             box-shadow: 0 0 20px rgba(180, 83, 9, 0.18), inset 0 1px 0 rgba(254, 215, 170, 0.25);
         }
+    </style>
+    <style>
+
+    /* === SANAL KONSER (konser.html entegrasyonu - scoped) === */
+    #virtual-concert-modal {
+      background-color: #020308;
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+    }
+    #virtual-concert-modal * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #virtual-concert-modal input[type="text"],
+    #virtual-concert-modal input[type="url"] {
+      user-select: text;
+    }
+    #virtual-concert-modal #vc-stage-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+    #virtual-concert-modal #vc-youtube-wrapper {
+      position: fixed;
+      z-index: 10;
+      display: none;
+      overflow: hidden;
+      background: #04050d;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.28);
+      pointer-events: auto;
+      transition: box-shadow 0.35s ease;
+    }
+    #virtual-concert-modal #vc-youtube-wrapper.active {
+      display: block;
+    }
+    #virtual-concert-modal #vc-youtube-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    #virtual-concert-modal .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(ellipse at 50% 42%, transparent 40%, rgba(1, 2, 6, 0.45) 75%, rgba(0, 0, 0, 0.88) 100%);
+    }
+    #virtual-concert-modal .glass-panel {
+      background: rgba(8, 11, 22, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    #virtual-concert-modal .glass-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #virtual-concert-modal .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    #virtual-concert-modal .glass-btn:active {
+      transform: scale(0.96);
+    }
+    #virtual-concert-modal .glass-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+    }
+    #virtual-concert-modal .auto-ui {
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #virtual-concert-modal .ui-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+    }
+    #virtual-concert-modal .ui-hidden-top {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-12px);
+    }
+    @keyframes vcLivePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    #virtual-concert-modal .live-dot {
+      animation: vcLivePulse 1.4s ease-in-out infinite;
+    }
+    #virtual-concert-modal .no-scrollbar::-webkit-scrollbar { display: none; }
+    #virtual-concert-modal .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #virtual-concert-modal input[type="range"].tempo-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+    }
+    #virtual-concert-modal input[type="range"].tempo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    }
+    /* === /SANAL KONSER === */
+
     </style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
@@ -2007,92 +2116,169 @@
     <!-- FREESTYLE TURNUVA AĞACI MODAL KÖKÜ (BODY DİREKT ÇOCUĞU) -->
     <div id="freestyle-bracket-modal-root"></div>
     <!-- ========================================== -->
-    <!-- MODAL 8: SANAL KONSER (CANLI ÇİZİM SAHNE)  -->
+    <!-- MODAL 8: SANAL KONSER (konser.html + CANLI) -->
     <!-- ========================================== -->
-    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/88 backdrop-blur-md p-2 sm:p-4" onclick="if(event.target===this) closeVirtualConcertModal()">
-        <div class="w-full h-full max-w-[96vw] max-h-[94vh] rounded-2xl overflow-hidden flex flex-col relative">
-            <!-- Üst Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-zinc-800/90 bg-zinc-950/90 shrink-0">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-xs sm:text-sm font-extrabold text-white truncate">Sanal Konser</h3>
-                            <span id="vc-live-badge" class="hidden items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span> CANLI
-                            </span>
-                        </div>
-                        <p id="vc-subtitle" class="text-[11px] text-zinc-400 truncate">Sanatçı seç, konser video URL'sini yapıştır ve canlı sahneyi başlat.</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="vc-reset-btn" onclick="resetVirtualConcert()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-xs font-medium flex items-center gap-1.5 transition-colors" title="Konseri Sıfırla">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span class="hidden sm:inline">Sıfırla</span>
-                    </button>
-                    <button type="button" onclick="closeVirtualConcertModal()" class="p-1.5 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-zinc-800 hover:border-rose-500/40 transition-colors" title="Kapat (ESC)">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
+    <div id="virtual-concert-modal" class="fixed inset-0 z-[9999] hidden overflow-hidden">
 
-            <!-- Konser Oluşturma Kontrol Çubuğu -->
-            <div class="px-4 py-2.5 border-b border-zinc-800/80 bg-zinc-950/65 shrink-0 flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-1.5 flex-1 min-w-[170px] max-w-[230px]">
-                    <i data-lucide="mic-2" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
-                    <select id="vc-artist-select" onchange="onVirtualConcertArtistChange()" class="w-full rounded-xl px-2.5 py-1.5 text-xs border border-zinc-700/80 focus:outline-none">
-                        <option value="">Sanatçı Seç...</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-1.5 flex-[2] min-w-[220px]">
-                    <i data-lucide="link" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
-                    <input id="vc-video-url" type="url" placeholder="YouTube veya MP4 konser video URL'si yapıştır..." class="w-full rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 border border-zinc-700/80 focus:outline-none">
-                </div>
-                <button type="button" onclick="startVirtualConcert()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-purple-500/20 flex items-center gap-1.5 transition-all active:scale-95 shrink-0">
-                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
-                    <span>Konseri Başlat</span>
-                </button>
-            </div>
+  <!-- Ana Sahne ve Atmosfer Kanvası -->
+  <canvas id="vc-stage-canvas"></canvas>
 
-            <!-- Ana Sahne (Canvas + Opsiyonel Video Ekranı) -->
-            <div class="relative flex-1 min-h-0 overflow-hidden bg-[#05060b]">
-                <canvas id="vc-stage-canvas"></canvas>
+  <!-- Etkileşimli YouTube LED Ekran Katmanı -->
+  <div id="vc-youtube-wrapper" aria-label="YouTube LED Ekran Oynatıcısı">
+    <iframe
+      id="vc-youtube-iframe"
+      src="about:blank"
+      title="Sanal Konser YouTube Oynatıcı"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+      allowfullscreen
+    ></iframe>
+  </div>
 
-                <!-- Arka Plan / Dev Sahne Video Çerçevesi (LED Ekran Görünümü) -->
-                <div id="vc-led-screen" class="hidden absolute top-3 left-1/2 -translate-x-1/2 w-[54%] max-w-[620px] aspect-video rounded-xl overflow-hidden border-2 border-purple-500/50 shadow-[0_0_45px_rgba(168,85,247,0.4)] bg-black z-10 pointer-events-auto">
-                    <div class="absolute top-1.5 left-2 z-20 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/70 border border-white/15 text-[10px] font-mono text-zinc-200 pointer-events-none">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-                        <span id="vc-led-artist-label">SAHNE LED</span>
-                    </div>
-                    <button type="button" onclick="toggleVcLedSize()" class="absolute top-1.5 right-2 z-20 p-1 rounded-lg bg-black/70 hover:bg-black text-zinc-300 hover:text-white border border-white/15 transition-colors" title="Ekranı Büyüt / Küçült">
-                        <i data-lucide="maximize-2" class="w-3 h-3"></i>
-                    </button>
-                    <div id="vc-video-container" class="w-full h-full"></div>
-                </div>
+  <!-- Sinematik Vinyet -->
+  <div class="cinema-vignette"></div>
 
-                <!-- Alt Etkileşim & Atmosfer Çubuğu -->
-                <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                    <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto bg-zinc-950/75 backdrop-blur-md border border-zinc-800/80 rounded-xl p-1.5">
-                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="hype" data-active="true" onclick="setVcVibe('hype')">Hype</button>
-                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="purple" data-active="false" onclick="setVcVibe('purple')">Mor Gece</button>
-                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="amber" data-active="false" onclick="setVcVibe('amber')">Altın Sahne</button>
-                        <button type="button" class="vc-vibe-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 border border-transparent transition-all" data-vibe="mono" data-active="false" onclick="setVcVibe('mono')">Siyah/Beyaz</button>
-                    </div>
-                    <div class="flex items-center gap-1.5 pointer-events-auto">
-                        <button type="button" onclick="triggerVcConfetti()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35 text-[11px] font-semibold backdrop-blur-md transition-colors">
-                            Konfeti Patlat
-                        </button>
-                        <button type="button" onclick="triggerVcSmoke()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/35 text-[11px] font-semibold backdrop-blur-md transition-colors">
-                            CO₂ Duman
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Gizli Medya Elementleri (#vc-led-screen için özel görsel/video yükleme) -->
+  <div id="vc-led-screen" class="hidden" aria-hidden="true">
+    <video id="vc-custom-video" loop muted playsinline crossorigin="anonymous"></video>
+    <img id="vc-custom-image" alt="Özel Sahne Görseli" />
+  </div>
+
+  <!-- Minimal Üst HUD (Her zaman sade ve sinematik) -->
+  <header class="fixed top-3 left-3 right-3 sm:top-4 sm:left-5 sm:right-5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <!-- Sol: Canlı Şov Durumu -->
+    <div class="glass-panel rounded-full px-3.5 py-2 flex items-center gap-2.5 sm:gap-3.5 pointer-events-auto">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 live-dot shadow-[0_0_10px_#f43f5e]"></span>
+        <span class="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-white">CANLI</span>
+      </div>
+      <span class="w-px h-3.5 bg-white/20"></span>
+      <span id="hud-phase-name" class="text-xs sm:text-sm font-semibold tracking-wide text-white/95 truncate max-w-[140px] sm:max-w-none">
+        INTRO / AÇILIŞ
+      </span>
+      <span class="hidden sm:inline-block w-px h-3.5 bg-white/20"></span>
+      <span id="hud-bpm" class="hidden sm:inline-block text-xs font-medium text-white/75 tabular-nums">124 BPM</span>
+      <span class="hidden md:inline-block w-px h-3.5 bg-white/20"></span>
+      <span id="hud-timer" class="hidden md:inline-block text-xs font-medium text-white/65 tabular-nums">00:00:00</span>
     </div>
 
+    <!-- Sağ: Hızlı Araçlar (Panel Aç/Kapat & Tam Ekran) -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-toggle-ui" class="glass-panel glass-btn rounded-full px-3 py-2 text-xs font-semibold flex items-center gap-1.5 text-white/90" title="Kontrol Panelini Aç/Kapat">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <span class="hidden sm:inline">Kontroller</span>
+      </button>
+      <button type="button" id="btn-vc-close-modal" onclick="closeVirtualConcertModal()" class="glass-panel glass-btn rounded-full p-2 text-rose-300 hover:text-rose-100 border-rose-500/30" title="Sanal Konseri Kapat (ESC)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+      <button id="btn-fullscreen" class="glass-panel glass-btn rounded-full p-2 text-white/90" title="Tam Ekran">
+        <svg id="icon-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kısa Bildirim Mesajı (Toast) -->
+  <div id="vc-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-4 py-1.5 text-xs font-medium text-white/95 opacity-0 pointer-events-none transition-all duration-300">
+    Bildirim
+  </div>
+
+  <!-- Alt Kontrol Barı (Otomatik gizlenebilir) -->
+  <section id="control-bar" class="auto-ui fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[94vw] sm:max-w-5xl z-20">
+    <div class="glass-panel rounded-2xl p-3 sm:p-3.5 flex flex-col gap-2.5">
+      <!-- Satır 1: Şov Fazları ve Temel Kontroller -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Faz Seçiciler -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 sm:pb-0">
+          <button data-phase="0" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">1. Intro</button>
+          <button data-phase="1" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">2. Build-Up</button>
+          <button data-phase="2" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">3. Drop / Zirve</button>
+          <button data-phase="3" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">4. Nakarat</button>
+          <button data-phase="4" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">5. Telefon Işıkları</button>
+          <button data-phase="5" class="phase-btn glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap">6. Encore / Final</button>
+        </div>
+
+        <!-- Oynat/Duraklat ve Otomatik Akış -->
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button id="btn-auto-cycle" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap" title="Otomatik Şov Akışı">
+            Oto Geçiş: KAPALI
+          </button>
+          <button id="btn-play-pause" class="glass-btn rounded-xl px-3 py-1.5 text-[11px] font-bold flex items-center gap-1">
+            <span id="play-pause-text">Duraklat</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Satır 2: Aydınlatma Teması, BPM, Anlık Efektler ve LED Ekran Medya Yükleme -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
+        <!-- Tema ve BPM -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="theme-select" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold bg-slate-900/90 text-white outline-none cursor-pointer">
+            <option value="cyber">Neon Cyberpunk</option>
+            <option value="gold">Altın Stadyum</option>
+            <option value="arena">Mor / Pembe Arena</option>
+            <option value="laser">Lazer Yeşil / Mavi</option>
+            <option value="fire">Ateş / Kırmızı</option>
+          </select>
+
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-white/70 font-medium">BPM</span>
+            <input id="bpm-slider" type="range" min="72" max="156" value="124" class="tempo-slider w-20 sm:w-24" />
+            <span id="bpm-value" class="text-[11px] font-semibold text-white tabular-nums w-7">124</span>
+          </div>
+        </div>
+
+        <!-- Anlık Sahne Efektleri -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="fx-co2" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">CO₂ Duman</button>
+          <button id="fx-confetti" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">Konfeti</button>
+          <button id="fx-flash" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">Flaş Patlaması</button>
+          <button id="fx-pyro" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">Kıvılcım / Pyro</button>
+
+          <!-- LED Ekran Medya Yükleme -->
+          <label for="led-media-input" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer text-cyan-200 border-cyan-300/30">
+            LED Medya
+          </label>
+          <input id="led-media-input" type="file" accept="image/*,video/*" class="hidden" />
+          <button id="btn-clear-media" class="glass-btn rounded-xl px-2 py-1.5 text-[11px] font-semibold text-rose-300 hidden" title="Varsayılan LED Görseline Dön">
+            Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Satır 3: Dev LED Ekran YouTube Oynatıcı Kontrolü -->
+      <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-white/10">
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-400 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+          <span>YouTube LED</span>
+        </div>
+        <input
+          id="yt-url-input"
+          type="text"
+          placeholder="YouTube linki veya 11 haneli Video ID yapıştır..."
+          class="flex-1 min-w-[180px] rounded-xl px-3 py-1.5 text-[11px] bg-slate-950/75 border border-white/15 text-white placeholder-white/40 outline-none focus:border-cyan-300/60"
+        />
+        <button id="btn-yt-play" class="glass-btn rounded-xl px-3 py-1.5 text-[11px] font-bold text-emerald-300 border-emerald-400/30">
+          Oynat
+        </button>
+        <button id="btn-yt-close" class="glass-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 border-rose-400/30 hidden">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </section>
+
+  
+    </div>
 
     <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
     <script>
@@ -11349,987 +11535,1525 @@ if (state.filters.era === '2026' && y !== 2026) return false;
         })();
 
 
+
         // ==========================================
-        // SANAL KONSER (CANLI ÇİZİM SAHNE MOTORU)
+        // SANAL KONSER (konser.html + CANLI YAYIN)
         // ==========================================
-        const VC_ARTIST_PROFILES = {
-            'ceza': { label: 'Ceza', skin: '#e8c4a8', outfit: '#18181b', accent: '#f59e0b', hair: '#111111', hat: 'cap', glasses: true, beard: 'goatee', chain: true, vibe: 'Hızlı flow • Sahne efsanesi' },
-            'sagopa kajmer': { label: 'Sagopa Kajmer', skin: '#e5c1a3', outfit: '#1f1b24', accent: '#a855f7', hair: '#18181b', hat: 'hoodie', glasses: true, beard: 'full', chain: false, vibe: 'Melankolik • DJ & Mikrofon' },
-            'ezhel': { label: 'Ezhel', skin: '#d8aa86', outfit: '#27272a', accent: '#22d3ee', hair: '#1c1917', hat: 'beanie', glasses: true, beard: 'stubble', chain: true, vibe: 'Ankara trap • Yüksek enerji' },
-            'şehinşah': { label: 'Şehinşah', skin: '#e6c2a5', outfit: '#2e1065', accent: '#ec4899', hair: '#27272a', hat: 'none', glasses: false, beard: 'stubble', chain: true, vibe: 'Vokal akrobasi • Kaos' },
-            'sansar salvo': { label: 'Sansar Salvo', skin: '#dfb495', outfit: '#171717', accent: '#ef4444', hair: '#09090b', hat: 'cap', glasses: false, beard: 'full', chain: false, vibe: 'Karanlık sokak • Sert flow' },
-            'no.1': { label: 'No.1', skin: '#e6c5ac', outfit: '#0f172a', accent: '#38bdf8', hair: '#1e293b', hat: 'beanie', glasses: false, beard: 'stubble', chain: false, vibe: 'Gece • Dumanlı atmosfer' },
-            'uzi': { label: 'UZI', skin: '#d9ad8c', outfit: '#111827', accent: '#f43f5e', hair: '#09090b', hat: 'cap', glasses: true, beard: 'stubble', chain: true, vibe: 'Drill • Güngören enerjisi' },
-            'motive': { label: 'Motive', skin: '#dfb394', outfit: '#1e1b4b', accent: '#818cf8', hair: '#18181b', hat: 'none', glasses: true, beard: 'none', chain: true, vibe: 'Yeni nesil • Sahne şovu' },
-            'khontkar': { label: 'Khontkar', skin: '#e5bea0', outfit: '#1c1917', accent: '#f97316', hair: '#e5e7eb', hat: 'none', glasses: true, beard: 'full', chain: true, vibe: 'RedKeys • Trap lord' },
-            'patron': { label: 'Patron', skin: '#dfb597', outfit: '#1f2937', accent: '#10b981', hair: '#111827', hat: 'cap', glasses: false, beard: 'full', chain: true, vibe: 'PMC • Eski okul' },
-            'hayki': { label: 'Hayki', skin: '#d6a481', outfit: '#18181b', accent: '#ef4444', hair: '#09090b', hat: 'beanie', glasses: false, beard: 'full', chain: false, vibe: 'Yüksek vokal • Protest' },
-            'joker': { label: 'Joker', skin: '#e3bfa2', outfit: '#27272a', accent: '#eab308', hair: '#1c1917', hat: 'cap', glasses: false, beard: 'goatee', chain: false, vibe: 'Battle rap • Teknik' },
-            'rota': { label: 'Rota', skin: '#e0b99b', outfit: '#09090b', accent: '#a855f7', hair: '#09090b', hat: 'hoodie', glasses: false, beard: 'stubble', chain: false, vibe: 'Lirik • Derin sahne' },
-            'blok3': { label: 'Blok3', skin: '#d7ab8a', outfit: '#0f172a', accent: '#22d3ee', hair: '#09090b', hat: 'none', glasses: true, beard: 'none', chain: true, vibe: 'Modern trap • Kalabalık' },
-            'reckol': { label: 'Reckol', skin: '#d8aa86', outfit: '#18181b', accent: '#f59e0b', hair: '#1c1917', hat: 'none', glasses: true, beard: 'stubble', chain: true, vibe: 'Melodik trap • VIP masa' }
-        };
+        (function () {
+          let vcCloudRef = null;
+          let vcSuppressRemote = false;
+          let vcLastApplied = {
+            co2At: 0,
+            confettiAt: 0,
+            flashAt: 0,
+            pyroAt: 0
+          };
+          let vcModalOpen = false;
+          let vcRafId = null;
 
-        let vcState = {
-            rafId: null,
-            running: false,
-            vibe: 'hype',
-            artistName: '',
-            artistProfile: null,
-            artistImg: null,
-            ledExpanded: false,
-            startTime: 0,
-            crowd: [],
-            tables: [],
-            particles: [],
-            smokes: [],
-            confetti: []
-        };
-
-        function getVcDefaultProfile(name) {
-            const key = normalizeCompareString(name || '');
-            if (VC_ARTIST_PROFILES[key]) return VC_ARTIST_PROFILES[key];
-            for (const [k, v] of Object.entries(VC_ARTIST_PROFILES)) {
-                if (key.includes(k) || k.includes(key)) return v;
-            }
-            const hash = Array.from(key || 'rap').reduce((a, c) => a + c.charCodeAt(0), 0);
-            const accents = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#10b981', '#38bdf8'];
-            const hats = ['cap', 'beanie', 'hoodie', 'none'];
-            return {
-                label: name || 'Sanatçı',
-                skin: ['#e8c4a8', '#dfb495', '#d8aa86', '#e5c1a3'][hash % 4],
-                outfit: ['#18181b', '#0f172a', '#1f1b24', '#171717'][hash % 4],
-                accent: accents[hash % accents.length],
-                hair: '#111111',
-                hat: hats[hash % hats.length],
-                glasses: hash % 2 === 0,
-                beard: ['stubble', 'full', 'goatee', 'none'][hash % 4],
-                chain: true,
-                vibe: 'Canlı performans'
-            };
-        }
-
-        function populateVcArtistSelect() {
-            const sel = document.getElementById('vc-artist-select');
-            if (!sel) return;
-            const archiveArtists = (typeof getUniqueArtistsList === 'function')
-                ? getUniqueArtistsList().map(a => a.name)
-                : [];
-            const builtIn = Object.values(VC_ARTIST_PROFILES).map(p => p.label);
-            const merged = [...new Set([...archiveArtists, ...builtIn])].filter(Boolean)
-                .sort((a, b) => a.localeCompare(b, 'tr'));
-
-            const prev = sel.value;
-            sel.innerHTML = `<option value="">Sanatçı Seç...</option>` +
-                merged.map(n => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
-            if (prev && merged.includes(prev)) sel.value = prev;
-        }
-
-        function loadVcArtistPhoto(name) {
-            vcState.artistImg = null;
-            if (!name) return;
-            const key = (typeof getArtistPhotoKey === 'function') ? getArtistPhotoKey(name) : normalizeCompareString(name);
-            let url = (state.artistPhotos && state.artistPhotos[key]) || '';
-            if (!url && Array.isArray(state.records)) {
-                const rec = state.records.find(r => r.cover && (typeof recordMatchesArtist === 'function') && recordMatchesArtist(r, name));
-                if (rec) url = rec.cover;
-            }
-            if (!url) return;
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => { vcState.artistImg = img; };
-            img.src = url;
-        }
-
-        function onVirtualConcertArtistChange() {
-            const sel = document.getElementById('vc-artist-select');
-            const name = sel ? sel.value.trim() : '';
-            vcState.artistName = name;
-            vcState.artistProfile = getVcDefaultProfile(name);
-            loadVcArtistPhoto(name);
-            const ledLabel = document.getElementById('vc-led-artist-label');
-            if (ledLabel) ledLabel.innerText = name ? `${name.toUpperCase()} • LIVE` : 'SAHNE LED';
-            const sub = document.getElementById('vc-subtitle');
-            if (sub) sub.innerText = name ? `${name} sahnede — konser video URL'si ekleyip başlatabilirsin.` : "Sanatçı seç, konser video URL'sini yapıştır ve canlı sahneyi başlat.";
-        }
-
-        let vcCloudRef = null;
-        let vcCloudBound = false;
-        let vcYtPlayer = null;
-        let vcYtApiLoading = false;
-        let vcSuppressLocalSync = false;
-        let vcLastConfettiAt = 0;
-        let vcLastSmokeAt = 0;
-
-        function extractYouTubeVideoId(url) {
-            if (!url) return null;
-            const s = url.trim();
-            const m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
-            return m ? m[1] : null;
-        }
-
-        function extractYouTubeEmbedUrl(url, startSeconds = 0) {
-            const id = extractYouTubeVideoId(url);
-            if (!id) return null;
-            const start = Math.max(0, Math.floor(Number(startSeconds) || 0));
-            return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&start=${start}`;
-        }
-
-        function ensureYouTubeIframeApi(cb) {
-            if (window.YT && window.YT.Player) { cb(); return; }
-            if (vcYtApiLoading) {
-                const check = setInterval(() => {
-                    if (window.YT && window.YT.Player) { clearInterval(check); cb(); }
-                }, 150);
-                return;
-            }
-            vcYtApiLoading = true;
-            const prev = window.onYouTubeIframeAPIReady;
-            window.onYouTubeIframeAPIReady = () => {
-                if (typeof prev === 'function') prev();
-                cb();
-            };
-            const tag = document.createElement('script');
-            tag.src = 'https://www.youtube.com/iframe_api';
-            document.head.appendChild(tag);
-        }
-
-        function destroyVcYtPlayer() {
-            if (vcYtPlayer && typeof vcYtPlayer.destroy === 'function') {
-                try { vcYtPlayer.destroy(); } catch (e) {}
-            }
-            vcYtPlayer = null;
-        }
-
-        function publishVcPlaybackState(isPlaying, currentTimeSec) {
-            initVirtualConcertCloudSync();
-            if (!vcCloudRef) return;
-            vcCloudRef.update({
-                isPlaying: Boolean(isPlaying),
-                playbackTime: Math.max(0, Number(currentTimeSec) || 0),
-                updatedAt: Date.now()
-            });
-        }
-
-        function mountVcMediaPlayer(videoUrl, startSeconds = 0, shouldPlay = true) {
-            const container = document.getElementById('vc-video-container');
-            const led = document.getElementById('vc-led-screen');
-            if (!container) return;
-
-            destroyVcYtPlayer();
-            container.innerHTML = '';
-            container.dataset.vcUrl = videoUrl || '';
-
-            const ytId = extractYouTubeVideoId(videoUrl);
-            if (ytId) {
-                const holder = document.createElement('div');
-                holder.id = 'vc-yt-player';
-                holder.className = 'w-full h-full';
-                container.appendChild(holder);
-                if (led) led.classList.remove('hidden');
-
-                ensureYouTubeIframeApi(() => {
-                    vcYtPlayer = new YT.Player('vc-yt-player', {
-                        videoId: ytId,
-                        host: 'https://www.youtube-nocookie.com',
-                        playerVars: {
-                            autoplay: shouldPlay ? 1 : 0,
-                            rel: 0,
-                            modestbranding: 1,
-                            start: Math.max(0, Math.floor(Number(startSeconds) || 0)),
-                            origin: window.location.origin
-                        },
-                        events: {
-                            onReady: (e) => {
-                                if (startSeconds > 1 && typeof e.target.seekTo === 'function') {
-                                    e.target.seekTo(startSeconds, true);
-                                }
-                                if (shouldPlay) e.target.playVideo();
-                                else e.target.pauseVideo();
-                            },
-                            onStateChange: (e) => {
-                                if (vcSuppressLocalSync) return;
-                                const t = (typeof e.target.getCurrentTime === 'function') ? e.target.getCurrentTime() : 0;
-                                if (e.data === YT.PlayerState.PAUSED) {
-                                    publishVcPlaybackState(false, t);
-                                } else if (e.data === YT.PlayerState.PLAYING) {
-                                    publishVcPlaybackState(true, t);
-                                }
-                            }
-                        }
-                    });
-                });
-            } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(videoUrl)) {
-                const v = document.createElement('video');
-                v.id = 'vc-html5-video';
-                v.src = videoUrl;
-                v.className = 'w-full h-full object-cover';
-                v.controls = true;
-                v.playsInline = true;
-                v.loop = true;
-                v.autoplay = Boolean(shouldPlay);
-                v.addEventListener('loadedmetadata', () => {
-                    if (startSeconds > 1) v.currentTime = startSeconds;
-                    if (!shouldPlay) v.pause();
-                });
-                v.addEventListener('pause', () => {
-                    if (vcSuppressLocalSync) return;
-                    publishVcPlaybackState(false, v.currentTime);
-                });
-                v.addEventListener('play', () => {
-                    if (vcSuppressLocalSync) return;
-                    publishVcPlaybackState(true, v.currentTime);
-                });
-                container.appendChild(v);
-                if (led) led.classList.remove('hidden');
-            }
-        }
-
-        function applyVirtualConcertPayload(data) {
-            if (!data) return;
-            const sel = document.getElementById('vc-artist-select');
-            const urlInput = document.getElementById('vc-video-url');
-            const led = document.getElementById('vc-led-screen');
-            const container = document.getElementById('vc-video-container');
-            const liveBadge = document.getElementById('vc-live-badge');
-
-            if (sel && data.artist) {
-                sel.value = data.artist;
-                onVirtualConcertArtistChange();
-            }
-            if (urlInput && typeof data.videoUrl === 'string') {
-                urlInput.value = data.videoUrl;
-            }
-
-            if (data.confettiAt && Number(data.confettiAt) > vcLastConfettiAt) {
-                vcLastConfettiAt = Number(data.confettiAt);
-                spawnVcConfettiLocal();
-            }
-            if (data.smokeAt && Number(data.smokeAt) > vcLastSmokeAt) {
-                vcLastSmokeAt = Number(data.smokeAt);
-                spawnVcSmokeLocal();
-            }
-
-            if (data.active && data.videoUrl) {
-                const isPlaying = (typeof data.isPlaying === 'boolean') ? data.isPlaying : true;
-                const baseTime = Number(data.playbackTime) || 0;
-                const elapsedSinceUpdate = (isPlaying && data.updatedAt) ? Math.max(0, (Date.now() - Number(data.updatedAt)) / 1000) : 0;
-                const targetTime = baseTime + elapsedSinceUpdate;
-
-                if (container && container.dataset.vcUrl !== data.videoUrl) {
-                    mountVcMediaPlayer(data.videoUrl, targetTime, isPlaying);
-                } else {
-                    vcSuppressLocalSync = true;
-                    try {
-                        if (vcYtPlayer && typeof vcYtPlayer.getPlayerState === 'function') {
-                            const st = vcYtPlayer.getPlayerState();
-                            if (!isPlaying && st === YT.PlayerState.PLAYING) {
-                                vcYtPlayer.pauseVideo();
-                                if (typeof vcYtPlayer.seekTo === 'function' && Math.abs((vcYtPlayer.getCurrentTime() || 0) - targetTime) > 2) {
-                                    vcYtPlayer.seekTo(targetTime, true);
-                                }
-                            } else if (isPlaying && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
-                                if (typeof vcYtPlayer.seekTo === 'function' && Math.abs((vcYtPlayer.getCurrentTime() || 0) - targetTime) > 2) {
-                                    vcYtPlayer.seekTo(targetTime, true);
-                                }
-                                vcYtPlayer.playVideo();
-                            }
-                        } else {
-                            const v = document.getElementById('vc-html5-video');
-                            if (v) {
-                                if (Math.abs(v.currentTime - targetTime) > 2) v.currentTime = targetTime;
-                                if (!isPlaying && !v.paused) v.pause();
-                                else if (isPlaying && v.paused) v.play().catch(() => {});
-                            }
-                        }
-                    } finally {
-                        setTimeout(() => { vcSuppressLocalSync = false; }, 350);
-                    }
-                }
-                if (liveBadge) {
-                    liveBadge.classList.remove('hidden');
-                    liveBadge.classList.add('inline-flex');
-                }
-            } else {
-                destroyVcYtPlayer();
-                if (container) {
-                    container.dataset.vcUrl = '';
-                    container.innerHTML = '';
-                }
-                if (led) led.classList.add('hidden');
-                if (liveBadge) {
-                    liveBadge.classList.add('hidden');
-                    liveBadge.classList.remove('inline-flex');
-                }
-            }
-        }
-
-        function initVirtualConcertCloudSync() {
-            if (vcCloudBound || typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
+          function vcInitCloud() {
+            if (vcCloudRef) return vcCloudRef;
             try {
+              if (typeof firebase !== 'undefined' && firebase.database) {
                 vcCloudRef = firebase.database().ref('mn_archive_virtual_concert_v1');
-                vcCloudBound = true;
                 vcCloudRef.on('value', (snap) => {
-                    const data = snap.val();
-                    if (data) applyVirtualConcertPayload(data);
+                  const data = snap.val();
+                  if (!data || vcSuppressRemote) return;
+                  vcApplyRemoteState(data);
                 });
+              }
             } catch (err) {
-                console.warn('Sanal Konser Firebase sync:', err);
+              console.warn('Sanal konser canlı yayın bağlantısı kurulamadı:', err);
             }
-        }
+            return vcCloudRef;
+          }
 
-        function startVirtualConcert() {
-            const sel = document.getElementById('vc-artist-select');
-            const urlInput = document.getElementById('vc-video-url');
-            const artist = (sel && sel.value.trim()) || 'Ceza';
-            if (sel && !sel.value) sel.value = artist;
-            onVirtualConcertArtistChange();
+          function vcPushCloud(patch) {
+            if (vcSuppressRemote) return;
+            const ref = vcInitCloud();
+            if (!ref) return;
+            try {
+              ref.update(Object.assign({}, patch, { updatedAt: Date.now() }));
+            } catch (e) {}
+          }
 
-            const rawUrl = (urlInput && urlInput.value.trim()) || '';
-            const led = document.getElementById('vc-led-screen');
-            const liveBadge = document.getElementById('vc-live-badge');
-
-            if (rawUrl) {
-                if (extractYouTubeVideoId(rawUrl) || /\.(mp4|webm|ogg)(\?|$)/i.test(rawUrl)) {
-                    mountVcMediaPlayer(rawUrl, 0, true);
-                } else {
-                    if (led) led.classList.add('hidden');
-                    showToast('Desteklenen bir YouTube veya MP4 video URL\'si gir.', 'info');
+          function vcApplyRemoteState(data) {
+            if (!data) return;
+            vcSuppressRemote = true;
+            try {
+              if (typeof data.phaseIndex === 'number' && data.phaseIndex !== state.phaseIndex && typeof setPhase === 'function') {
+                setPhase(data.phaseIndex, false);
+              }
+              if (typeof data.theme === 'string' && data.theme !== state.theme && THEMES && THEMES[data.theme]) {
+                state.theme = data.theme;
+                if (themeSelect) themeSelect.value = data.theme;
+              }
+              if (typeof data.bpm === 'number' && data.bpm !== state.bpm) {
+                state.bpm = data.bpm;
+                if (bpmSlider) bpmSlider.value = String(data.bpm);
+                if (bpmValue) bpmValue.textContent = String(data.bpm);
+                if (hudBpm) hudBpm.textContent = data.bpm + ' BPM';
+              }
+              if (typeof data.isPlaying === 'boolean' && data.isPlaying !== state.playing) {
+                state.playing = data.isPlaying;
+                if (playPauseText) playPauseText.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+              }
+              if (data.videoUrl && typeof data.videoUrl === 'string') {
+                const ytId = extractYouTubeId(data.videoUrl);
+                if (ytId && ytId !== state.youtubeVideoId) {
+                  if (ytUrlInput) ytUrlInput.value = data.videoUrl;
+                  state.youtubeVideoId = ytId;
+                  if (ytIframe) {
+                    ytIframe.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+                  }
+                  if (ytWrapper) ytWrapper.classList.add('active');
+                  if (btnYtClose) btnYtClose.classList.remove('hidden');
+                  syncYoutubeOverlay();
                 }
-            } else {
-                destroyVcYtPlayer();
-                if (led) led.classList.add('hidden');
+              } else if (data.active === false && state.youtubeVideoId) {
+                closeYoutubeVideo();
+              }
+              if (data.co2At && Number(data.co2At) > vcLastApplied.co2At) {
+                vcLastApplied.co2At = Number(data.co2At);
+                if (vcModalOpen) triggerCo2Blast();
+              }
+              if (data.confettiAt && Number(data.confettiAt) > vcLastApplied.confettiAt) {
+                vcLastApplied.confettiAt = Number(data.confettiAt);
+                if (vcModalOpen) triggerConfettiBurst(120);
+              }
+              if (data.flashAt && Number(data.flashAt) > vcLastApplied.flashAt) {
+                vcLastApplied.flashAt = Number(data.flashAt);
+                if (vcModalOpen) triggerFlash();
+              }
+              if (data.pyroAt && Number(data.pyroAt) > vcLastApplied.pyroAt) {
+                vcLastApplied.pyroAt = Number(data.pyroAt);
+                if (vcModalOpen) triggerPyroFountain();
+              }
+            } finally {
+              setTimeout(() => { vcSuppressRemote = false; }, 120);
             }
+          }
 
-            if (liveBadge) {
-                liveBadge.classList.remove('hidden');
-                liveBadge.classList.add('inline-flex');
-            }
-            const now = Date.now();
-            vcLastConfettiAt = now;
-            initVirtualConcertCloudSync();
-            if (vcCloudRef) {
-                vcCloudRef.set({
-                    active: Boolean(rawUrl),
-                    artist,
-                    videoUrl: rawUrl,
-                    startedAt: now,
-                    isPlaying: true,
-                    playbackTime: 0,
-                    updatedAt: now,
-                    confettiAt: now,
-                    smokeAt: vcLastSmokeAt
-                });
-            }
-            spawnVcConfettiLocal();
-            showToast(`${artist} canlı sanal konseri tüm cihazlarda başladı!`, 'success');
+    /**
+     * SANAL KONSER - CANLI STADYUM DENEYİMİ
+     * Tek dosya, 60fps prosedürel konser sahnesi, hacimsel ışıklar,
+     * 3 derinlik katmanlı canlı seyirci, evrilen şov fazları ve anlık FX motoru.
+     */
+      'use strict';
+
+      // --- 1. DOM REFERANSLARI ---
+      const canvas = document.getElementById('vc-stage-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const hudPhaseName = document.getElementById('hud-phase-name');
+      const hudBpm = document.getElementById('hud-bpm');
+      const hudTimer = document.getElementById('hud-timer');
+      const toastEl = document.getElementById('vc-toast');
+
+      const controlBar = document.getElementById('control-bar');
+      const btnToggleUi = document.getElementById('btn-toggle-ui');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const iconFsEnter = document.getElementById('icon-fs-enter');
+      const iconFsExit = document.getElementById('icon-fs-exit');
+
+      const phaseButtons = Array.from(document.querySelectorAll('.phase-btn'));
+      const btnAutoCycle = document.getElementById('btn-auto-cycle');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const playPauseText = document.getElementById('play-pause-text');
+      const themeSelect = document.getElementById('theme-select');
+      const bpmSlider = document.getElementById('bpm-slider');
+      const bpmValue = document.getElementById('bpm-value');
+
+      const fxCo2Btn = document.getElementById('fx-co2');
+      const fxConfettiBtn = document.getElementById('fx-confetti');
+      const fxFlashBtn = document.getElementById('fx-flash');
+      const fxPyroBtn = document.getElementById('fx-pyro');
+
+      const ledMediaInput = document.getElementById('led-media-input');
+      const btnClearMedia = document.getElementById('btn-clear-media');
+      const customVideo = document.getElementById('vc-custom-video');
+      const customImage = document.getElementById('vc-custom-image');
+
+      const ytWrapper = document.getElementById('vc-youtube-wrapper');
+      const ytIframe = document.getElementById('vc-youtube-iframe');
+      const ytUrlInput = document.getElementById('yt-url-input');
+      const btnYtPlay = document.getElementById('btn-yt-play');
+      const btnYtClose = document.getElementById('btn-yt-close');
+
+      // --- 2. AYDINLATMA TEMALARI ---
+      const THEMES = {
+        cyber: {
+          name: 'Neon Cyberpunk',
+          primary: [0, 240, 255],
+          secondary: [255, 0, 145],
+          accent: [120, 80, 255],
+          bgTop: '#030616',
+          bgMid: '#070a20',
+          fog: 'rgba(18, 30, 72, 0.22)'
+        },
+        gold: {
+          name: 'Altın Stadyum',
+          primary: [255, 200, 75],
+          secondary: [255, 115, 25],
+          accent: [255, 240, 190],
+          bgTop: '#0b0703',
+          bgMid: '#180f06',
+          fog: 'rgba(65, 42, 14, 0.24)'
+        },
+        arena: {
+          name: 'Mor / Pembe Arena',
+          primary: [195, 75, 255],
+          secondary: [255, 65, 165],
+          accent: [80, 210, 255],
+          bgTop: '#090313',
+          bgMid: '#140826',
+          fog: 'rgba(48, 16, 68, 0.24)'
+        },
+        laser: {
+          name: 'Lazer Yeşil / Mavi',
+          primary: [30, 255, 145],
+          secondary: [0, 175, 255],
+          accent: [200, 255, 235],
+          bgTop: '#020b09',
+          bgMid: '#051916',
+          fog: 'rgba(8, 52, 46, 0.22)'
+        },
+        fire: {
+          name: 'Ateş / Kırmızı',
+          primary: [255, 55, 45],
+          secondary: [255, 165, 20],
+          accent: [255, 220, 150],
+          bgTop: '#0d0203',
+          bgMid: '#1e0607',
+          fog: 'rgba(68, 16, 14, 0.24)'
         }
+      };
 
-        function resetVirtualConcert() {
-            const urlInput = document.getElementById('vc-video-url');
-            const container = document.getElementById('vc-video-container');
-            const led = document.getElementById('vc-led-screen');
-            const liveBadge = document.getElementById('vc-live-badge');
-            destroyVcYtPlayer();
-            if (urlInput) urlInput.value = '';
-            if (container) container.innerHTML = '';
-            if (led) {
-                led.classList.add('hidden');
-                led.style.width = '';
-                led.style.maxWidth = '';
-            }
-            vcState.ledExpanded = false;
-            if (liveBadge) {
-                liveBadge.classList.add('hidden');
-                liveBadge.classList.remove('inline-flex');
-            }
-            vcState.confetti = [];
-            vcState.smokes = [];
-            if (container) container.dataset.vcUrl = '';
-            initVirtualConcertCloudSync();
-            if (vcCloudRef) {
-                vcCloudRef.set({
-                    active: false,
-                    artist: '',
-                    videoUrl: '',
-                    startedAt: 0,
-                    isPlaying: false,
-                    playbackTime: 0,
-                    updatedAt: Date.now(),
-                    confettiAt: 0,
-                    smokeAt: 0
-                });
-            }
-            showToast('Konser sahnesi tüm cihazlarda sıfırlandı.', 'info');
+      // --- 3. EVRİLEN ŞOV FAZLARI ---
+      const PHASES = [
+        {
+          id: 0,
+          name: 'INTRO / AÇILIŞ',
+          bpm: 112,
+          duration: 28,
+          intensity: 0.35,
+          crowdJump: 0.22,
+          beamSpeed: 0.45,
+          phoneLights: 0.18,
+          strobeRate: 0.0,
+          pyroRate: 0.05,
+          co2Rate: 0.05,
+          confettiRate: 0.0,
+          cameraSway: 0.35,
+          themeHint: 'cyber'
+        },
+        {
+          id: 1,
+          name: 'BUILD-UP / YÜKSELİŞ',
+          bpm: 126,
+          duration: 24,
+          intensity: 0.65,
+          crowdJump: 0.55,
+          beamSpeed: 1.15,
+          phoneLights: 0.08,
+          strobeRate: 0.22,
+          pyroRate: 0.2,
+          co2Rate: 0.35,
+          confettiRate: 0.0,
+          cameraSway: 0.6,
+          themeHint: 'arena'
+        },
+        {
+          id: 2,
+          name: 'DROP / ZİRVE',
+          bpm: 132,
+          duration: 32,
+          intensity: 1.0,
+          crowdJump: 1.0,
+          beamSpeed: 1.85,
+          phoneLights: 0.02,
+          strobeRate: 0.55,
+          pyroRate: 0.72,
+          co2Rate: 0.75,
+          confettiRate: 0.65,
+          cameraSway: 1.0,
+          themeHint: 'fire'
+        },
+        {
+          id: 3,
+          name: 'NAKARAT / COŞKU',
+          bpm: 128,
+          duration: 30,
+          intensity: 0.85,
+          crowdJump: 0.82,
+          beamSpeed: 1.25,
+          phoneLights: 0.25,
+          strobeRate: 0.16,
+          pyroRate: 0.38,
+          co2Rate: 0.3,
+          confettiRate: 0.42,
+          cameraSway: 0.72,
+          themeHint: 'gold'
+        },
+        {
+          id: 4,
+          name: 'BREAKDOWN / TELEFON IŞIKLARI',
+          bpm: 88,
+          duration: 28,
+          intensity: 0.28,
+          crowdJump: 0.1,
+          beamSpeed: 0.28,
+          phoneLights: 1.0,
+          strobeRate: 0.0,
+          pyroRate: 0.0,
+          co2Rate: 0.08,
+          confettiRate: 0.0,
+          cameraSway: 0.26,
+          themeHint: 'laser'
+        },
+        {
+          id: 5,
+          name: 'ENCORE / FİNAL',
+          bpm: 136,
+          duration: 36,
+          intensity: 1.0,
+          crowdJump: 0.96,
+          beamSpeed: 1.65,
+          phoneLights: 0.4,
+          strobeRate: 0.42,
+          pyroRate: 0.9,
+          co2Rate: 0.65,
+          confettiRate: 0.92,
+          cameraSway: 0.9,
+          themeHint: 'gold'
         }
+      ];
 
-        function toggleVcLedSize() {
-            const led = document.getElementById('vc-led-screen');
-            if (!led) return;
-            vcState.ledExpanded = !vcState.ledExpanded;
-            if (vcState.ledExpanded) {
-                led.style.width = '82%';
-                led.style.maxWidth = '920px';
-            } else {
-                led.style.width = '';
-                led.style.maxWidth = '';
-            }
+      // --- 4. UYGULAMA DURUMU (STATE) ---
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let isPlaying = true;
+      let autoCycle = false; // Varsayılan olarak manuel kontrol (otomatik geçiş kapalı)
+      let currentPhaseIndex = 0;
+      let phaseElapsed = 0;
+      let totalElapsed = 0;
+      let manualBpm = PHASES[0].bpm;
+      let targetThemeKey = 'cyber';
+      let currentColors = {
+        primary: [...THEMES.cyber.primary],
+        secondary: [...THEMES.cyber.secondary],
+        accent: [...THEMES.cyber.accent]
+      };
+
+      let activeYoutubeId = null;
+
+      // Ritim & Beat Motoru
+      let beatPhase = 0;
+      let beatCount = 0;
+      let beatPulse = 0;
+      let flashAlpha = 0;
+      let cameraShake = 0;
+      let customMediaType = null; // 'video' | 'image' | null
+      let customMediaUrl = null;
+
+      // UI Otomatik Gizlenme
+      let uiVisible = true;
+      let uiHideTimer = null;
+      let toastTimer = null;
+
+      // Parçacık ve Sahne Dizileri
+      const smokeParticles = [];
+      const confettiParticles = [];
+      const sparkParticles = [];
+      const crowdFlashes = [];
+      const crowdLayers = [[], [], []]; // Arka, Orta, Ön
+      const movingHeads = [];
+      const phoneStars = [];
+
+      // --- 5. YARDIMCI FONKSİYONLAR ---
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.style.opacity = '1';
+        toastEl.style.transform = 'translate(-50%, 0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.opacity = '0';
+          toastEl.style.transform = 'translate(-50%, -6px)';
+        }, 2200);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function rgba(rgb, a) {
+        return `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${a})`;
+      }
+
+      function formatTime(sec) {
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      // YouTube URL / Video ID ayrıştırıcı
+      function extractYouTubeId(input) {
+        if (!input) return null;
+        const trimmed = input.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+          return trimmed;
         }
+        try {
+          const url = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+          const host = url.hostname.replace(/^www\./, '');
+          if (host === 'youtu.be') {
+            const id = url.pathname.slice(1).split('/')[0];
+            if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+          }
+          if (host.endsWith('youtube.com')) {
+            const v = url.searchParams.get('v');
+            if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+            const parts = url.pathname.split('/').filter(Boolean);
+            const markerIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v');
+            if (markerIdx !== -1 && parts[markerIdx + 1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[markerIdx + 1])) {
+              return parts[markerIdx + 1];
+            }
+          }
+        } catch (err) {
+          // Regex fallback
+        }
+        const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : null;
+      }
 
-        function setVcVibe(vibe) {
-            vcState.vibe = vibe;
-            document.querySelectorAll('.vc-vibe-btn').forEach(btn => {
-                btn.dataset.active = (btn.dataset.vibe === vibe) ? 'true' : 'false';
+      function getLedScreenRect() {
+        const cx = width * 0.5;
+        const screenW = Math.min(width * 0.52, height * 0.92);
+        const screenH = screenW * 0.48;
+        const sx = cx - screenW / 2;
+        const sy = height * 0.24;
+        return { sx, sy, screenW, screenH, cx };
+      }
+
+      function syncYoutubeOverlay(swayX = 0, swayY = 0, zoom = 1) {
+        if (!activeYoutubeId) return;
+        const { sx, sy, screenW, screenH } = getLedScreenRect();
+        const scaledW = screenW * zoom;
+        const scaledH = screenH * zoom;
+        const screenCenterX = sx + screenW / 2;
+        const screenCenterY = sy + screenH / 2;
+        const tx = width / 2 + (screenCenterX - width / 2) * zoom + swayX - scaledW / 2;
+        const ty = height / 2 + (screenCenterY - height / 2) * zoom + swayY - scaledH / 2;
+
+        ytWrapper.style.left = `${tx}px`;
+        ytWrapper.style.top = `${ty}px`;
+        ytWrapper.style.width = `${scaledW}px`;
+        ytWrapper.style.height = `${scaledH}px`;
+        ytWrapper.style.boxShadow = `0 0 ${28 + beatPulse * 24}px ${rgba(currentColors.primary, 0.45 + beatPulse * 0.25)}`;
+      }
+
+      function loadYoutubeVideo() {
+        const videoId = extractYouTubeId(ytUrlInput.value);
+        if (!videoId) {
+          showToast('Geçerli bir YouTube linki veya 11 haneli Video ID girin.');
+          return;
+        }
+        activeYoutubeId = videoId;
+        ytIframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
+        ytWrapper.classList.add('active');
+        btnYtClose.classList.remove('hidden');
+        syncYoutubeOverlay();
+        showToast('YouTube videosu dev LED ekrana yüklendi!');
+        resetUiHideTimer();
+      }
+
+      function closeYoutubeVideo() {
+        activeYoutubeId = null;
+        ytIframe.src = 'about:blank';
+        ytWrapper.classList.remove('active');
+        btnYtClose.classList.add('hidden');
+        showToast('YouTube oynatıcı kapatıldı, LED görseline dönüldü.');
+        resetUiHideTimer();
+      }
+
+      // --- 6. SAHNE VE KALABALIK OLUŞTURMA ---
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initCrowd();
+        initMovingHeads();
+        initPhoneStars();
+        syncYoutubeOverlay();
+      }
+
+      function initMovingHeads() {
+        movingHeads.length = 0;
+        const count = width < 640 ? 8 : 12;
+        for (let i = 0; i < count; i++) {
+          const norm = count === 1 ? 0.5 : i / (count - 1);
+          movingHeads.push({
+            normX: norm,
+            phaseOffset: i * 0.75 + Math.random() * 0.4,
+            speedMult: 0.75 + (i % 3) * 0.25,
+            isSecondary: i % 2 === 1,
+            widthFactor: 0.065 + (i % 3) * 0.015
+          });
+        }
+      }
+
+      function initPhoneStars() {
+        phoneStars.length = 0;
+        const count = Math.floor(Math.min(260, Math.max(110, width * 0.2)));
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random(); // 0 = arka, 1 = ön
+          phoneStars.push({
+            xNorm: Math.random(),
+            yOffset: depth * 0.26,
+            size: 1.0 + depth * 1.9,
+            twinkleSpeed: 1.4 + Math.random() * 3.0,
+            twinklePhase: Math.random() * Math.PI * 2,
+            swayPhase: Math.random() * Math.PI * 2,
+            warmth: Math.random()
+          });
+        }
+      }
+
+      function initCrowd() {
+        // 3 Derinlik Katmanı: 0 = Arka (Yoğun, küçük), 1 = Orta, 2 = Ön (Büyük, net silüet)
+        const configs = [
+          { count: Math.min(220, Math.floor(width * 0.22)), yBase: 0.74, scale: 0.56, alpha: 0.72 },
+          { count: Math.min(150, Math.floor(width * 0.14)), yBase: 0.835, scale: 0.88, alpha: 0.88 },
+          { count: Math.min(95, Math.floor(width * 0.085)), yBase: 0.96, scale: 1.28, alpha: 1.0 }
+        ];
+
+        for (let l = 0; l < 3; l++) {
+          crowdLayers[l] = [];
+          const cfg = configs[l];
+          for (let i = 0; i < cfg.count; i++) {
+            const xNorm = (i + Math.random() * 0.9) / cfg.count;
+            crowdLayers[l].push({
+              xNorm,
+              yJitter: (Math.random() - 0.5) * 0.045,
+              hScale: (0.86 + Math.random() * 0.34) * cfg.scale,
+              wScale: (0.88 + Math.random() * 0.3) * cfg.scale,
+              jumpPhase: Math.random() * Math.PI * 2,
+              swayPhase: Math.random() * Math.PI * 2,
+              armMode: Math.random(), // > 0.55 iki el havada, > 0.25 tek el, aksi halde omuz hizası
+              hasCap: Math.random() < 0.22,
+              hasPhone: Math.random() < 0.32,
+              yBase: cfg.yBase,
+              alpha: cfg.alpha
             });
+          }
+        }
+      }
+
+      // --- 7. PARÇACIK & EFEKT TETİKLEYİCİLERİ ---
+      function spawnCo2Plume(originXNorm) {
+        const startX = width * originXNorm;
+        const startY = height * 0.69;
+        const count = width < 640 ? 10 : 16;
+        for (let i = 0; i < count; i++) {
+          smokeParticles.push({
+            x: startX + (Math.random() - 0.5) * 26,
+            y: startY + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 35 + (originXNorm - 0.5) * 30,
+            vy: -(160 + Math.random() * 190),
+            radius: 16 + Math.random() * 24,
+            grow: 52 + Math.random() * 44,
+            life: 1.0,
+            decay: 0.48 + Math.random() * 0.28,
+            isCo2: true
+          });
+        }
+      }
+
+      function triggerCo2Blast() {
+        const jets = [0.16, 0.32, 0.5, 0.68, 0.84];
+        jets.forEach((x) => spawnCo2Plume(x));
+        cameraShake = Math.max(cameraShake, 0.28);
+      }
+
+      function triggerConfettiBurst(amount) {
+        const total = amount || (width < 640 ? 75 : 140);
+        const palette = [
+          currentColors.primary,
+          currentColors.secondary,
+          currentColors.accent,
+          [255, 255, 255],
+          [255, 215, 110]
+        ];
+        for (let i = 0; i < total; i++) {
+          const fromLeft = Math.random() < 0.5;
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          confettiParticles.push({
+            x: fromLeft ? width * (0.08 + Math.random() * 0.22) : width * (0.7 + Math.random() * 0.22),
+            y: height * (0.28 + Math.random() * 0.25),
+            vx: (fromLeft ? 1 : -1) * (45 + Math.random() * 190),
+            vy: -(140 + Math.random() * 240),
+            w: 4 + Math.random() * 6,
+            h: 3 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            sway: Math.random() * Math.PI * 2,
+            color,
+            life: 1.0,
+            decay: 0.14 + Math.random() * 0.08
+          });
+        }
+      }
+
+      function triggerPyroFountain() {
+        const nozzles = [0.22, 0.36, 0.64, 0.78];
+        nozzles.forEach((nx) => {
+          const bx = width * nx;
+          const by = height * 0.67;
+          const count = width < 640 ? 18 : 28;
+          for (let i = 0; i < count; i++) {
+            sparkParticles.push({
+              x: bx + (Math.random() - 0.5) * 14,
+              y: by,
+              vx: (Math.random() - 0.5) * 95,
+              vy: -(210 + Math.random() * 260),
+              size: 1.5 + Math.random() * 2.4,
+              life: 1.0,
+              decay: 0.75 + Math.random() * 0.65,
+              hue: Math.random() < 0.5 ? '#ffe699' : '#ff9f43'
+            });
+          }
+        });
+      }
+
+      function triggerFlash() {
+        flashAlpha = Math.max(flashAlpha, 0.72);
+        cameraShake = Math.max(cameraShake, 0.45);
+      }
+
+      function spawnCrowdFlash() {
+        crowdFlashes.push({
+          x: width * (0.04 + Math.random() * 0.92),
+          y: height * (0.71 + Math.random() * 0.26),
+          size: 8 + Math.random() * 14,
+          life: 1.0,
+          decay: 4.5 + Math.random() * 3.0
+        });
+      }
+
+      // --- 8. FAZ & KONTROL YÖNETİMİ ---
+      function setPhase(idx, manualTrigger = false) {
+        currentPhaseIndex = (idx + PHASES.length) % PHASES.length;
+        const p = PHASES[currentPhaseIndex];
+        phaseElapsed = 0;
+        manualBpm = p.bpm;
+        bpmSlider.value = String(p.bpm);
+        bpmValue.textContent = String(p.bpm);
+        hudBpm.textContent = `${p.bpm} BPM`;
+        hudPhaseName.textContent = p.name;
+
+        if (autoCycle || manualTrigger) {
+          targetThemeKey = p.themeHint;
+          themeSelect.value = p.themeHint;
         }
 
-        function spawnVcConfettiLocal() {
-            const canvas = document.getElementById('vc-stage-canvas');
-            const w = canvas ? canvas.width : 1200;
-            const colors = ['#a855f7', '#22d3ee', '#f59e0b', '#f43f5e', '#ffffff', '#10b981'];
-            for (let i = 0; i < 55; i++) {
-                vcState.confetti.push({
-                    x: w * (0.15 + Math.random() * 0.7),
-                    y: 40 + Math.random() * 60,
-                    vx: (Math.random() - 0.5) * 4.5,
-                    vy: 1.5 + Math.random() * 3.5,
-                    rot: Math.random() * Math.PI * 2,
-                    vrot: (Math.random() - 0.5) * 0.22,
-                    size: 5 + Math.random() * 5,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 1
-                });
-            }
+        phaseButtons.forEach((btn, i) => {
+          btn.classList.toggle('active', i === currentPhaseIndex);
+        });
+
+        if (p.id === 2 || p.id === 5) {
+          triggerCo2Blast();
+          triggerPyroFountain();
+          triggerConfettiBurst(85);
+        }
+        if (manualTrigger) {
+          showToast(`Faz değiştirildi: ${p.name}`);
+        }
+      }
+
+      function resetUiHideTimer() {
+        clearTimeout(uiHideTimer);
+        if (uiVisible) {
+          uiHideTimer = setTimeout(() => {
+            controlBar.classList.add('ui-hidden');
+            uiVisible = false;
+          }, 6500);
+        }
+      }
+
+      function toggleUi(forceShow) {
+        if (typeof forceShow === 'boolean') {
+          uiVisible = forceShow;
+        } else {
+          uiVisible = !uiVisible;
+        }
+        controlBar.classList.toggle('ui-hidden', !uiVisible);
+        if (uiVisible) {
+          resetUiHideTimer();
+        } else {
+          clearTimeout(uiHideTimer);
+        }
+      }
+
+      // --- 9. ÇİZİM KATMANLARI ---
+
+      function drawSkyAndStadium(t, phase) {
+        const theme = THEMES[targetThemeKey] || THEMES.cyber;
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, theme.bgTop);
+        grad.addColorStop(0.55, theme.bgMid);
+        grad.addColorStop(0.75, '#03040a');
+        grad.addColorStop(1, '#010103');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Stadyum Arka Işık Halesi (Haze Glow)
+        const horizonY = height * 0.52;
+        const hazeGrad = ctx.createRadialGradient(
+          width * 0.5, horizonY, width * 0.04,
+          width * 0.5, horizonY, width * 0.65
+        );
+        const glowAlpha = (0.14 + phase.intensity * 0.16 + beatPulse * 0.09);
+        hazeGrad.addColorStop(0, rgba(currentColors.primary, glowAlpha));
+        hazeGrad.addColorStop(0.45, rgba(currentColors.secondary, glowAlpha * 0.45));
+        hazeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hazeGrad;
+        ctx.fillRect(0, 0, width, height * 0.85);
+
+        // Hafif stadyum tribün silüetleri (yanlarda)
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 3, 10, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.25);
+        ctx.lineTo(width * 0.14, height * 0.52);
+        ctx.lineTo(width * 0.14, height * 0.74);
+        ctx.lineTo(0, height * 0.74);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(width, height * 0.25);
+        ctx.lineTo(width * 0.86, height * 0.52);
+        ctx.lineTo(width * 0.86, height * 0.74);
+        ctx.lineTo(width, height * 0.74);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCenterLedScreen(t, phase) {
+        const { sx, sy, screenW, screenH } = getLedScreenRect();
+
+        // LED Ekran Dış Çerçeve Parıltısı (Bloom)
+        ctx.save();
+        ctx.shadowColor = rgba(currentColors.primary, 0.55 + beatPulse * 0.35);
+        ctx.shadowBlur = 35 + beatPulse * 25;
+        ctx.fillStyle = '#070912';
+        ctx.fillRect(sx - 6, sy - 6, screenW + 12, screenH + 12);
+        ctx.restore();
+
+        // Ekran içi kırpma
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, screenW, screenH);
+        ctx.clip();
+
+        // Özel Video / Görsel yüklendiyse çiz
+        let drewCustom = false;
+        if (customMediaType === 'video' && customVideo.readyState >= 2) {
+          ctx.drawImage(customVideo, sx, sy, screenW, screenH);
+          drewCustom = true;
+        } else if (customMediaType === 'image' && customImage.complete && customImage.naturalWidth > 0) {
+          ctx.drawImage(customImage, sx, sy, screenW, screenH);
+          drewCustom = true;
         }
 
-        function triggerVcConfetti() {
-            const now = Date.now();
-            vcLastConfettiAt = now;
-            spawnVcConfettiLocal();
-            initVirtualConcertCloudSync();
-            if (vcCloudRef) {
-                vcCloudRef.update({ confettiAt: now });
-            }
+        if (!drewCustom) {
+          // Prosedürel LED Sahne Görseli (Tünel + Dalga + Ekolayzır)
+          const ledBg = ctx.createLinearGradient(sx, sy, sx, sy + screenH);
+          ledBg.addColorStop(0, '#040510');
+          ledBg.addColorStop(0.5, rgba(currentColors.accent, 0.22 + phase.intensity * 0.14));
+          ledBg.addColorStop(1, '#05060f');
+          ctx.fillStyle = ledBg;
+          ctx.fillRect(sx, sy, screenW, screenH);
+
+          const lcx = sx + screenW * 0.5;
+          const lcy = sy + screenH * 0.5;
+
+          // Perspektif Işık Tüneli Halkaları
+          const ringCount = 9;
+          for (let i = 0; i < ringCount; i++) {
+            const prog = ((i / ringCount) + t * (0.28 + phase.intensity * 0.42)) % 1;
+            const rw = screenW * (0.1 + prog * 1.15);
+            const rh = screenH * (0.1 + prog * 1.15);
+            ctx.strokeStyle = i % 2 === 0
+              ? rgba(currentColors.primary, (1 - prog) * (0.35 + phase.intensity * 0.4))
+              : rgba(currentColors.secondary, (1 - prog) * (0.28 + phase.intensity * 0.35));
+            ctx.lineWidth = 1.5 + prog * 3.5;
+            ctx.strokeRect(lcx - rw / 2, lcy - rh / 2, rw, rh);
+          }
+
+          // Dinamik Ekolayzır Çubukları
+          const bars = 32;
+          const barW = screenW / bars;
+          for (let i = 0; i < bars; i++) {
+            const distFromCenter = Math.abs(i - bars / 2) / (bars / 2);
+            const wave = Math.sin(t * (3.2 + phase.intensity * 3.5) + i * 0.48) * 0.5 + 0.5;
+            const energy = (1 - distFromCenter * 0.55) * (0.2 + phase.intensity * 0.58 + beatPulse * 0.32);
+            const bh = screenH * (0.08 + wave * energy * 0.72);
+            const bx = sx + i * barW + 2;
+            const by = sy + screenH - bh;
+            const barGrad = ctx.createLinearGradient(0, by, 0, sy + screenH);
+            barGrad.addColorStop(0, rgba(currentColors.primary, 0.92));
+            barGrad.addColorStop(0.55, rgba(currentColors.secondary, 0.78));
+            barGrad.addColorStop(1, rgba(currentColors.accent, 0.25));
+            ctx.fillStyle = barGrad;
+            ctx.fillRect(bx, by, barW - 4, bh);
+          }
+
+          // Merkez Güneş / Enerji Çekirdeği
+          const coreRadius = screenH * (0.12 + beatPulse * 0.08 + phase.intensity * 0.05);
+          const coreGrad = ctx.createRadialGradient(lcx, lcy, 2, lcx, lcy, coreRadius * 2.2);
+          coreGrad.addColorStop(0, 'rgba(255,255,255,0.92)');
+          coreGrad.addColorStop(0.35, rgba(currentColors.primary, 0.65));
+          coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(lcx, lcy, coreRadius * 2.2, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        function spawnVcSmokeLocal() {
-            const canvas = document.getElementById('vc-stage-canvas');
-            const w = canvas ? canvas.width : 1200;
-            const h = canvas ? canvas.height : 700;
-            const stageY = h * 0.56;
-            for (const xRatio of [0.22, 0.36, 0.64, 0.78]) {
-                for (let i = 0; i < 8; i++) {
-                    vcState.smokes.push({
-                        x: w * xRatio + (Math.random() - 0.5) * 24,
-                        y: stageY,
-                        vx: (Math.random() - 0.5) * 1.4,
-                        vy: -(2.8 + Math.random() * 3.2),
-                        r: 14 + Math.random() * 20,
-                        life: 1
-                    });
-                }
-            }
+        // İnce LED Piksel / Scanline Dokusu
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        for (let y = sy; y < sy + screenH; y += 4) {
+          ctx.fillRect(sx, y, screenW, 1.5);
+        }
+        ctx.restore();
+
+        // İnce Çerçeve Çizgisi
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx, sy, screenW, screenH);
+
+        // Yan Dikey LED Banner'lar / Line-Array Hoparlör Kuleleri
+        const sideW = Math.max(18, screenW * 0.085);
+        const sideH = screenH * 1.12;
+        const sideY = sy - screenH * 0.05;
+        const leftX = sx - sideW - width * 0.032;
+        const rightX = sx + screenW + width * 0.032;
+
+        [leftX, rightX].forEach((bx, sideIdx) => {
+          ctx.fillStyle = '#070911';
+          ctx.fillRect(bx, sideY, sideW, sideH);
+
+          // Hareketli şerit ışık
+          const pulseH = sideH * (0.28 + phase.intensity * 0.55 + beatPulse * 0.18);
+          const sGrad = ctx.createLinearGradient(0, sideY + sideH - pulseH, 0, sideY + sideH);
+          sGrad.addColorStop(0, rgba(sideIdx === 0 ? currentColors.primary : currentColors.secondary, 0.85));
+          sGrad.addColorStop(1, rgba(currentColors.accent, 0.15));
+          ctx.fillStyle = sGrad;
+          ctx.fillRect(bx + 3, sideY + sideH - pulseH, sideW - 6, pulseH);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, sideY, sideW, sideH);
+        });
+      }
+
+      function drawTrussRig() {
+        const trussY = height * 0.14;
+        const left = width * 0.08;
+        const right = width * 0.92;
+        const trussH = Math.max(14, height * 0.028);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(22, 26, 40, 0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(left, trussY, right - left, trussH);
+
+        // Çapraz truss kafes çizgileri
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(130, 145, 190, 0.25)';
+        const step = 34;
+        ctx.beginPath();
+        for (let x = left; x < right - step; x += step) {
+          ctx.moveTo(x, trussY);
+          ctx.lineTo(x + step, trussY + trussH);
+          ctx.moveTo(x + step, trussY);
+          ctx.lineTo(x, trussY + trussH);
+        }
+        ctx.stroke();
+
+        // Dikey askı kabloları
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        [0.14, 0.32, 0.5, 0.68, 0.86].forEach((nx) => {
+          ctx.beginPath();
+          ctx.moveTo(width * nx, 0);
+          ctx.lineTo(width * nx, trussY);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawVolumetricBeams(t, phase) {
+        const trussY = height * 0.165;
+        const left = width * 0.1;
+        const right = width * 0.9;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        movingHeads.forEach((head) => {
+          const ox = left + (right - left) * head.normX;
+          const oy = trussY;
+
+          // Robot ışık kafa süpürme açısı
+          const sweep = Math.sin(t * phase.beamSpeed * head.speedMult + head.phaseOffset);
+          const angle = Math.PI / 2 + sweep * (0.48 + phase.intensity * 0.36);
+          const beamLen = height * 1.18;
+          const spread = beamLen * head.widthFactor * (0.85 + beatPulse * 0.25);
+
+          const ex = ox + Math.cos(angle) * beamLen;
+          const ey = oy + Math.sin(angle) * beamLen;
+          const perpX = -Math.sin(angle) * spread;
+          const perpY = Math.cos(angle) * spread;
+
+          const color = head.isSecondary ? currentColors.secondary : currentColors.primary;
+          const alpha = (0.065 + phase.intensity * 0.12 + beatPulse * 0.065);
+
+          const bGrad = ctx.createLinearGradient(ox, oy, ex, ey);
+          bGrad.addColorStop(0, rgba(color, Math.min(0.65, alpha * 2.8)));
+          bGrad.addColorStop(0.28, rgba(color, alpha * 1.25));
+          bGrad.addColorStop(0.8, rgba(color, alpha * 0.22));
+          bGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.moveTo(ox - 4, oy);
+          ctx.lineTo(ox + 4, oy);
+          ctx.lineTo(ex + perpX, ey + perpY);
+          ctx.lineTo(ex - perpX, ey - perpY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Spot başlığındaki parlak lens noktası
+          const lensGrad = ctx.createRadialGradient(ox, oy, 1, ox, oy, 14 + beatPulse * 8);
+          lensGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+          lensGrad.addColorStop(0.4, rgba(color, 0.7));
+          lensGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = lensGrad;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 14 + beatPulse * 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.restore();
+      }
+
+      function drawStageDeckAndRunway() {
+        const deckTopY = height * 0.65;
+        const deckBotY = height * 0.725;
+        const cx = width * 0.5;
+
+        // Sahne platformu
+        const stageGrad = ctx.createLinearGradient(0, deckTopY, 0, deckBotY + 30);
+        stageGrad.addColorStop(0, '#090c16');
+        stageGrad.addColorStop(0.4, '#11162a');
+        stageGrad.addColorStop(1, '#04050b');
+        ctx.fillStyle = stageGrad;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.08, deckTopY);
+        ctx.lineTo(width * 0.92, deckTopY);
+        ctx.lineTo(width * 0.98, deckBotY);
+        ctx.lineTo(width * 0.02, deckBotY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sahne zemin yansıması
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const refGrad = ctx.createRadialGradient(cx, deckTopY + 8, 10, cx, deckTopY + 8, width * 0.38);
+        refGrad.addColorStop(0, rgba(currentColors.primary, 0.28 + beatPulse * 0.14));
+        refGrad.addColorStop(0.5, rgba(currentColors.secondary, 0.12));
+        refGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = refGrad;
+        ctx.fillRect(width * 0.08, deckTopY, width * 0.84, deckBotY - deckTopY);
+        ctx.restore();
+
+        // Seyirciye doğru uzanan Catwalk / Podyum
+        ctx.fillStyle = '#070a14';
+        ctx.beginPath();
+        ctx.moveTo(cx - width * 0.055, deckTopY + 6);
+        ctx.lineTo(cx + width * 0.055, deckTopY + 6);
+        ctx.lineTo(cx + width * 0.105, height * 0.79);
+        ctx.lineTo(cx - width * 0.105, height * 0.79);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sahne önü ve podyum kenar LED şeridi
+        ctx.save();
+        ctx.strokeStyle = rgba(currentColors.primary, 0.7 + beatPulse * 0.25);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.04, deckBotY);
+        ctx.lineTo(cx - width * 0.085, deckBotY);
+        ctx.lineTo(cx - width * 0.105, height * 0.79);
+        ctx.lineTo(cx + width * 0.105, height * 0.79);
+        ctx.lineTo(cx + width * 0.085, deckBotY);
+        ctx.lineTo(width * 0.96, deckBotY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawParticles(dt) {
+        // 1. CO₂ Duman Parçacıkları
+        for (let i = smokeParticles.length - 1; i >= 0; i--) {
+          const p = smokeParticles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.97;
+          p.vy *= 0.96;
+          p.radius += p.grow * dt;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) {
+            smokeParticles.splice(i, 1);
+            continue;
+          }
+          const g = ctx.createRadialGradient(p.x, p.y, p.radius * 0.1, p.x, p.y, p.radius);
+          g.addColorStop(0, `rgba(225, 238, 255, ${p.life * 0.34})`);
+          g.addColorStop(0.55, rgba(currentColors.primary, p.life * 0.14));
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        function triggerVcSmoke() {
-            const now = Date.now();
-            vcLastSmokeAt = now;
-            spawnVcSmokeLocal();
-            initVirtualConcertCloudSync();
-            if (vcCloudRef) {
-                vcCloudRef.update({ smokeAt: now });
-            }
+        // 2. Piroteknik Kıvılcım Şelaleleri
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = sparkParticles.length - 1; i >= 0; i--) {
+          const s = sparkParticles[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy += 420 * dt; // yerçekimi
+          s.life -= s.decay * dt;
+          if (s.life <= 0) {
+            sparkParticles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = s.hue;
+          ctx.globalAlpha = Math.max(0, s.life);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
         }
+        ctx.restore();
 
-        function initVcSceneObjects() {
-            vcState.crowd = [];
-            const shirtPalette = ['#1f2937', '#312e81', '#3b0764', '#083344', '#27272a', '#4c0519', '#064e3b', '#3f3f46'];
-            const skinPalette = ['#e8c4a8', '#dfb495', '#d8aa86', '#f0cfb5', '#c99774'];
-            // 3 sıra dans eden kalabalık
-            for (let row = 0; row < 3; row++) {
-                const count = 18 + row * 4;
-                for (let i = 0; i < count; i++) {
-                    vcState.crowd.push({
-                        row,
-                        xNorm: (i + 0.5) / count + (Math.random() - 0.5) * 0.025,
-                        yOffset: (Math.random() - 0.5) * 10,
-                        phase: Math.random() * Math.PI * 2,
-                        speed: 2.8 + Math.random() * 1.6,
-                        handsUp: Math.random() > 0.38,
-                        phoneLight: Math.random() > 0.72,
-                        shirt: shirtPalette[Math.floor(Math.random() * shirtPalette.length)],
-                        skin: skinPalette[Math.floor(Math.random() * skinPalette.length)],
-                        scale: 0.78 + row * 0.14
-                    });
-                }
-            }
-            // Bistro masalar (ön sol ve ön sağ)
-            vcState.tables = [
-                { xNorm: 0.11, yNorm: 0.84, scale: 1.0, drinks: 3 },
-                { xNorm: 0.24, yNorm: 0.88, scale: 1.12, drinks: 2 },
-                { xNorm: 0.76, yNorm: 0.88, scale: 1.12, drinks: 3 },
-                { xNorm: 0.89, yNorm: 0.84, scale: 1.0, drinks: 2 }
-            ];
-            vcState.particles = Array.from({ length: 42 }, () => ({
-                x: Math.random(),
-                y: Math.random(),
-                r: 1 + Math.random() * 2.2,
-                speed: 0.0005 + Math.random() * 0.0012,
-                phase: Math.random() * Math.PI * 2
-            }));
+        // 3. Konfeti Parçacıkları
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const c = confettiParticles[i];
+          c.sway += dt * 4.5;
+          c.x += (c.vx + Math.sin(c.sway) * 28) * dt;
+          c.y += c.vy * dt;
+          c.vy += 170 * dt;
+          c.vx *= 0.99;
+          c.rot += c.rotSpeed * dt;
+          c.life -= c.decay * dt;
+          if (c.life <= 0 || c.y > height + 20) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = rgba(c.color, Math.min(1, c.life * 1.4));
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
         }
+      }
 
-        function getVcPalette() {
-            if (vcState.vibe === 'mono') return { primary: '#e4e4e7', secondary: '#a1a1aa', glow: 'rgba(255,255,255,0.22)', bgTop: '#050507', bgMid: '#121216' };
-            if (vcState.vibe === 'amber') return { primary: '#f59e0b', secondary: '#fbbf24', glow: 'rgba(245,158,11,0.26)', bgTop: '#0b0804', bgMid: '#1d1408' };
-            if (vcState.vibe === 'purple') return { primary: '#a855f7', secondary: '#c084fc', glow: 'rgba(168,85,247,0.28)', bgTop: '#090612', bgMid: '#18102a' };
-            return { primary: '#a855f7', secondary: '#22d3ee', glow: 'rgba(34,211,238,0.24)', bgTop: '#05060c', bgMid: '#111528' };
-        }
+      function drawPhoneSeaAndFlashes(t, phase) {
+        const phoneVisibility = phase.phoneLights;
+        if (phoneVisibility > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          phoneStars.forEach((star) => {
+            const x = star.xNorm * width + Math.sin(t * 1.3 + star.swayPhase) * 8;
+            const y = height * (0.715 + star.yOffset);
+            const twinkle = 0.5 + 0.5 * Math.sin(t * star.twinkleSpeed + star.twinklePhase);
+            const alpha = phoneVisibility * (0.35 + twinkle * 0.65);
 
-        function drawVcArtist(ctx, cx, stageY, t, profile) {
-            const bounce = Math.abs(Math.sin(t * 4.2)) * 9;
-            const sway = Math.sin(t * 2.1) * 14;
-            const x = cx + sway;
-            const y = stageY - bounce;
+            const r = star.warmth > 0.35 ? 255 : 210;
+            const g = star.warmth > 0.35 ? 245 : 235;
+            const b = star.warmth > 0.35 ? 225 : 255;
 
-            ctx.save();
-            // Sahne altı gölge
-            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            const grad = ctx.createRadialGradient(x, y, 0.5, x, y, star.size * 5.2);
+            grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+            grad.addColorStop(0.3, `rgba(${r},${g},${b},${alpha * 0.38})`);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.ellipse(cx + sway * 0.6, stageY + 6, 36, 9, 0, 0, Math.PI * 2);
+            ctx.arc(x, y, star.size * 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // Rastgele patlayan kamera flaşları
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = crowdFlashes.length - 1; i >= 0; i--) {
+          const f = crowdFlashes[i];
+          f.life -= f.decay * 0.016;
+          if (f.life <= 0) {
+            crowdFlashes.splice(i, 1);
+            continue;
+          }
+          const g = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, f.size * 1.9);
+          g.addColorStop(0, `rgba(255,255,255,${f.life})`);
+          g.addColorStop(0.35, `rgba(220,240,255,${f.life * 0.55})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawCrowd(t, phase) {
+        for (let l = 0; l < 3; l++) {
+          const layer = crowdLayers[l];
+          const shade = l === 0 ? '#070a15' : l === 1 ? '#04060d' : '#020205';
+          const rimColor = rgba(currentColors.primary, l === 0 ? 0.16 : l === 1 ? 0.12 : 0.08);
+
+          for (let i = 0; i < layer.length; i++) {
+            const p = layer[i];
+            const bx = p.xNorm * width;
+            const jumpAmp = (3 + phase.crowdJump * 16) * (0.65 + beatPulse * 0.55) * p.hScale;
+            const bounce = Math.abs(Math.sin(beatPhase * Math.PI + p.jumpPhase)) * jumpAmp;
+            const sway = Math.sin(t * 1.6 + p.swayPhase) * (3 + phase.crowdJump * 3.5) * p.wScale;
+            const by = height * (p.yBase + p.yJitter) - bounce;
+
+            const headR = 9.5 * p.hScale;
+            const bodyW = 24 * p.wScale;
+            const bodyH = 44 * p.hScale;
+
+            ctx.fillStyle = shade;
+
+            // Gövde & omuz silüeti
+            ctx.beginPath();
+            ctx.roundRect(bx + sway - bodyW / 2, by + headR * 0.7, bodyW, bodyH + bounce + 24, [10 * p.wScale, 10 * p.wScale, 0, 0]);
             ctx.fill();
 
-            // Bacaklar
-            ctx.strokeStyle = '#09090b';
-            ctx.lineWidth = 14;
-            ctx.lineCap = 'round';
-            const legKick = Math.sin(t * 4.2) * 5;
+            // Kafa silüeti
             ctx.beginPath();
-            ctx.moveTo(x - 11, y - 54);
-            ctx.lineTo(x - 14 - legKick, y);
-            ctx.moveTo(x + 11, y - 54);
-            ctx.lineTo(x + 14 + legKick, y);
+            ctx.arc(bx + sway, by, headR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Şapka detayı
+            if (p.hasCap) {
+              ctx.fillRect(bx + sway - headR * 1.15, by - headR * 0.55, headR * 2.1, headR * 0.42);
+            }
+
+            // Üstten gelen hafif sahne rim-light yansıması
+            ctx.strokeStyle = rimColor;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(bx + sway, by, headR, Math.PI * 1.15, Math.PI * 1.85);
             ctx.stroke();
 
-            // Ayakkabılar (sneaker)
-            ctx.fillStyle = profile.accent;
-            ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(x - 24 - legKick, y - 4, 20, 10, 4) : ctx.rect(x - 24 - legKick, y - 4, 20, 10);
-            ctx.roundRect ? ctx.roundRect(x + 5 + legKick, y - 4, 20, 10, 4) : ctx.rect(x + 5 + legKick, y - 4, 20, 10);
-            ctx.fill();
+            // Havaya kalkmış kollar
+            if (p.armMode > 0.25) {
+              const armW = 4.5 * p.wScale;
+              const armLen = (24 + phase.crowdJump * 14) * p.hScale;
+              const armWave = Math.sin(t * (2.6 + phase.crowdJump * 2) + p.swayPhase) * 6 * p.wScale;
 
-            // Gövde (hoodie/ceket)
-            ctx.fillStyle = profile.outfit;
-            ctx.strokeStyle = profile.accent;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(x - 26, y - 118, 52, 68, 14) : ctx.rect(x - 26, y - 118, 52, 68);
-            ctx.fill();
-            ctx.stroke();
+              // Sağ kol
+              ctx.save();
+              ctx.strokeStyle = shade;
+              ctx.lineWidth = armW;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(bx + sway + bodyW * 0.36, by + headR * 1.2);
+              ctx.lineTo(bx + sway + bodyW * 0.52 + armWave, by - armLen * 0.75);
+              ctx.stroke();
 
-            // Zincir (rapçi kolyesi)
-            if (profile.chain) {
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2.5;
+              // Sol kol (iki el havada olanlarda)
+              if (p.armMode > 0.55) {
                 ctx.beginPath();
-                ctx.arc(x, y - 110, 13, 0.2 * Math.PI, 0.8 * Math.PI);
+                ctx.moveTo(bx + sway - bodyW * 0.36, by + headR * 1.2);
+                ctx.lineTo(bx + sway - bodyW * 0.52 - armWave, by - armLen * 0.72);
                 ctx.stroke();
+              }
+              ctx.restore();
             }
+          }
+        }
+      }
 
-            // Sol kol (ritimle sallanan el)
-            const armWave = Math.sin(t * 4.2 + 1) * 18;
-            ctx.strokeStyle = profile.outfit;
-            ctx.lineWidth = 12;
-            ctx.beginPath();
-            ctx.moveTo(x - 24, y - 104);
-            ctx.lineTo(x - 46, y - 92 - armWave);
-            ctx.stroke();
-            ctx.fillStyle = profile.skin;
-            ctx.beginPath();
-            ctx.arc(x - 46, y - 92 - armWave, 7, 0, Math.PI * 2);
-            ctx.fill();
+      // --- 10. ANA ANİMASYON DÖNGÜSÜ ---
+      let lastTime = performance.now();
 
-            // Sağ kol (mikrofon tutan el)
-            const micLift = Math.sin(t * 2.1) * 5;
-            ctx.strokeStyle = profile.outfit;
-            ctx.lineWidth = 12;
-            ctx.beginPath();
-            ctx.moveTo(x + 24, y - 104);
-            ctx.lineTo(x + 34, y - 122 + micLift);
-            ctx.stroke();
-            ctx.fillStyle = profile.skin;
-            ctx.beginPath();
-            ctx.arc(x + 34, y - 122 + micLift, 7, 0, Math.PI * 2);
-            ctx.fill();
-            // Mikrofon
-            ctx.strokeStyle = '#e4e4e7';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(x + 34, y - 122 + micLift);
-            ctx.lineTo(x + 18, y - 134 + micLift);
-            ctx.stroke();
-            ctx.fillStyle = '#a1a1aa';
-            ctx.beginPath();
-            ctx.arc(x + 16, y - 135 + micLift, 6, 0, Math.PI * 2);
-            ctx.fill();
+      function frame(now) {
+        if (vcModalOpen) { vcRafId = requestAnimationFrame(frame); }
+        const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
 
-            // Kafa (Gerçek fotoğraf varsa kırpılmış portre, yoksa karakteristik çizim)
-            const headY = y - 144;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x, headY, 24, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.fillStyle = profile.skin;
-            ctx.fill();
-            if (vcState.artistImg) {
-                ctx.save();
-                ctx.clip();
-                ctx.drawImage(vcState.artistImg, x - 26, headY - 26, 52, 52);
-                ctx.restore();
-                ctx.strokeStyle = profile.accent;
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(x, headY, 24, 0, Math.PI * 2);
-                ctx.stroke();
-            } else {
-                // Saç / Şapka / Bere
-                ctx.fillStyle = profile.hair;
-                if (profile.hat === 'cap') {
-                    ctx.fillStyle = '#18181b';
-                    ctx.beginPath();
-                    ctx.arc(x, headY - 6, 24, Math.PI, 0);
-                    ctx.fill();
-                    ctx.fillStyle = profile.accent;
-                    ctx.fillRect(x - 2, headY - 12, 30, 6);
-                } else if (profile.hat === 'beanie') {
-                    ctx.fillStyle = profile.accent;
-                    ctx.beginPath();
-                    ctx.arc(x, headY - 8, 25, Math.PI, 0);
-                    ctx.fill();
-                } else {
-                    ctx.beginPath();
-                    ctx.arc(x, headY - 6, 22, Math.PI, 0);
-                    ctx.fill();
-                }
-                // Gözlük / Gözler
-                if (profile.glasses) {
-                    ctx.fillStyle = '#09090b';
-                    ctx.fillRect(x - 16, headY - 4, 13, 8);
-                    ctx.fillRect(x + 3, headY - 4, 13, 8);
-                    ctx.fillRect(x - 3, headY - 2, 6, 2);
-                } else {
-                    ctx.fillStyle = '#18181b';
-                    ctx.beginPath();
-                    ctx.arc(x - 8, headY - 1, 2.5, 0, Math.PI * 2);
-                    ctx.arc(x + 8, headY - 1, 2.5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                // Sakal
-                if (profile.beard === 'full') {
-                    ctx.fillStyle = 'rgba(24,24,27,0.72)';
-                    ctx.beginPath();
-                    ctx.arc(x, headY + 6, 17, 0.1 * Math.PI, 0.9 * Math.PI);
-                    ctx.fill();
-                } else if (profile.beard === 'goatee') {
-                    ctx.fillStyle = 'rgba(24,24,27,0.8)';
-                    ctx.beginPath();
-                    ctx.arc(x, headY + 13, 6, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                // Ağız (şarkı söylerken açılıp kapanır)
-                ctx.fillStyle = '#450a0a';
-                const mouthH = 2 + Math.abs(Math.sin(t * 7.5)) * 4;
-                ctx.beginPath();
-                ctx.ellipse(x, headY + 11, 5, mouthH, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
+        const dt = isPlaying ? rawDt : 0;
+        const phase = PHASES[currentPhaseIndex];
+        const targetTheme = THEMES[targetThemeKey] || THEMES.cyber;
 
-            // İsim etiketi
-            ctx.font = 'bold 12px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = 'rgba(9,9,11,0.75)';
-            const label = (vcState.artistName || profile.label || 'SANATÇI').toUpperCase();
-            const tw = ctx.measureText(label).width + 18;
-            ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(x - tw / 2, headY - 48, tw, 20, 10) : ctx.rect(x - tw / 2, headY - 48, tw, 20);
-            ctx.fill();
-            ctx.strokeStyle = profile.accent;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(label, x, headY - 34);
-            ctx.restore();
+        // Renklerin yumuşak geçişi (Lerp)
+        for (let c = 0; c < 3; c++) {
+          currentColors.primary[c] = lerp(currentColors.primary[c], targetTheme.primary[c], rawDt * 2.2);
+          currentColors.secondary[c] = lerp(currentColors.secondary[c], targetTheme.secondary[c], rawDt * 2.2);
+          currentColors.accent[c] = lerp(currentColors.accent[c], targetTheme.accent[c], rawDt * 2.2);
         }
 
-        function drawVcBistroTable(ctx, tx, ty, s, drinks, pal, t) {
-            ctx.save();
-            ctx.translate(tx, ty);
-            ctx.scale(s, s);
-            // Zemin parlaması
-            ctx.fillStyle = pal.glow;
-            ctx.beginPath();
-            ctx.ellipse(0, 28, 38, 10, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // Ayak ve taban
-            ctx.strokeStyle = '#3f3f46';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(0, -10);
-            ctx.lineTo(0, 26);
-            ctx.stroke();
-            ctx.fillStyle = '#27272a';
-            ctx.beginPath();
-            ctx.ellipse(0, 26, 20, 6, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // Bistro masa tablası
-            ctx.fillStyle = '#18181b';
-            ctx.strokeStyle = pal.secondary;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.ellipse(0, -10, 34, 11, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            // Masa üstü bardaklar & mum ışığı
-            for (let i = 0; i < drinks; i++) {
-                const bx = (i - (drinks - 1) / 2) * 16;
-                ctx.fillStyle = i % 2 === 0 ? 'rgba(34,211,238,0.65)' : 'rgba(245,158,11,0.7)';
-                ctx.fillRect(bx - 3, -22, 6, 11);
+        if (isPlaying) {
+          totalElapsed += dt;
+          phaseElapsed += dt;
+
+          // Otomatik faz geçişi
+          if (autoCycle && phaseElapsed >= phase.duration) {
+            setPhase(currentPhaseIndex + 1, false);
+          }
+
+          // BPM ritim senkronizasyonu
+          const beatsPerSec = manualBpm / 60;
+          beatPhase += dt * beatsPerSec;
+          if (beatPhase >= 1) {
+            beatPhase -= Math.floor(beatPhase);
+            beatCount++;
+            beatPulse = 1.0;
+
+            // Ritme bağlı rastgele sahne aksiyonları
+            if (Math.random() < phase.co2Rate * 0.28) {
+              spawnCo2Plume(0.16 + Math.random() * 0.68);
             }
-            const flicker = 0.75 + Math.sin(t * 6 + tx) * 0.25;
-            ctx.fillStyle = `rgba(251,191,36,${flicker})`;
-            ctx.beginPath();
-            ctx.arc(0, -16, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            if (Math.random() < phase.pyroRate * 0.25) {
+              triggerPyroFountain();
+            }
+            if (Math.random() < phase.confettiRate * 0.14) {
+              triggerConfettiBurst(24);
+            }
+            if (Math.random() < phase.strobeRate * 0.35) {
+              flashAlpha = Math.max(flashAlpha, 0.28 + phase.intensity * 0.24);
+            }
+            if (beatCount % 4 === 0 && phase.intensity > 0.7) {
+              cameraShake = Math.max(cameraShake, 0.18);
+            }
+          }
+
+          // Rastgele seyirci kamera flaşı
+          if (Math.random() < (0.08 + phase.intensity * 0.22)) {
+            spawnCrowdFlash();
+          }
+
+          hudTimer.textContent = formatTime(totalElapsed);
         }
 
-        function renderVcFrame(now) {
-            if (!vcState.running) return;
-            const canvas = document.getElementById('vc-stage-canvas');
-            if (!canvas) return;
-            const parent = canvas.parentElement;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const w = parent.clientWidth || 1000;
-            const h = parent.clientHeight || 560;
-            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-                canvas.width = Math.floor(w * dpr);
-                canvas.height = Math.floor(h * dpr);
-            }
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        beatPulse = Math.max(0, beatPulse - rawDt * 3.8);
+        flashAlpha = Math.max(0, flashAlpha - rawDt * 2.4);
+        cameraShake = Math.max(0, cameraShake - rawDt * 1.9);
 
-            const t = (now - vcState.startTime) * 0.001;
-            const pal = getVcPalette();
-            const stageY = h * 0.56;
+        // Sinematik el kamerası salınımı + beat sarsıntısı
+        const swayX = Math.sin(totalElapsed * 0.48) * 10 * phase.cameraSway + (Math.random() - 0.5) * cameraShake * 10;
+        const swayY = Math.cos(totalElapsed * 0.37) * 6 * phase.cameraSway + (Math.random() - 0.5) * cameraShake * 8;
+        const zoom = 1.02 + beatPulse * 0.008 * phase.intensity;
 
-            // Arka plan gradyan
-            const bg = ctx.createLinearGradient(0, 0, 0, h);
-            bg.addColorStop(0, pal.bgTop);
-            bg.addColorStop(0.58, pal.bgMid);
-            bg.addColorStop(1, '#040509');
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        ctx.translate(width / 2 + swayX, height / 2 + swayY);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-width / 2, -height / 2);
 
-            // Hareketli spot ışıkları (lazer demetleri)
-            const beamCount = 5;
-            for (let i = 0; i < beamCount; i++) {
-                const bx = (w / (beamCount + 1)) * (i + 1);
-                const swing = Math.sin(t * (1.2 + i * 0.25) + i) * w * 0.16;
-                const grad = ctx.createLinearGradient(bx, 0, bx + swing, h * 0.85);
-                grad.addColorStop(0, i % 2 === 0 ? pal.glow : 'rgba(168,85,247,0.22)');
-                grad.addColorStop(1, 'transparent');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.moveTo(bx - 10, 0);
-                ctx.lineTo(bx + 10, 0);
-                ctx.lineTo(bx + swing + 95, h * 0.88);
-                ctx.lineTo(bx + swing - 95, h * 0.88);
-                ctx.closePath();
-                ctx.fill();
-            }
+        // Katmanların çizim sırası (gerçek derinlik)
+        drawSkyAndStadium(totalElapsed, phase);
+        drawCenterLedScreen(totalElapsed, phase);
+        drawTrussRig();
+        drawVolumetricBeams(totalElapsed, phase);
+        drawStageDeckAndRunway();
+        drawParticles(dt);
+        drawPhoneSeaAndFlashes(totalElapsed, phase);
+        drawCrowd(totalElapsed, phase);
 
-            // Sahne zemin platformu
-            ctx.fillStyle = '#0e101c';
-            ctx.beginPath();
-            ctx.moveTo(0, stageY + 14);
-            ctx.lineTo(w, stageY + 14);
-            ctx.lineTo(w, stageY - 22);
-            ctx.lineTo(0, stageY - 22);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = pal.primary;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(0, stageY + 14);
-            ctx.lineTo(w, stageY + 14);
-            ctx.stroke();
+        ctx.restore();
 
-            // Sağ ve sol hoparlör kuleleri (basla titreyen)
-            const bassPulse = 1 + Math.abs(Math.sin(t * 5.2)) * 0.12;
-            for (const sx of [w * 0.08, w * 0.92]) {
-                ctx.fillStyle = '#0b0c14';
-                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-                ctx.lineWidth = 1.5;
-                ctx.fillRect(sx - 28, stageY - 120, 56, 128);
-                ctx.strokeRect(sx - 28, stageY - 120, 56, 128);
-                for (const cy of [stageY - 88, stageY - 36]) {
-                    ctx.fillStyle = '#18181b';
-                    ctx.beginPath();
-                    ctx.arc(sx, cy, 18 * bassPulse, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = pal.secondary;
-                    ctx.stroke();
-                }
-            }
-
-            // Uçuşan ışık tozları
-            for (const p of vcState.particles) {
-                p.y -= p.speed;
-                if (p.y < 0) p.y = 1;
-                const alpha = 0.25 + 0.35 * Math.sin(t * 2 + p.phase);
-                ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-                ctx.beginPath();
-                ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Sanatçı (sahnede canlı performans)
-            drawVcArtist(ctx, w * 0.5, stageY + 6, t, vcState.artistProfile || getVcDefaultProfile(vcState.artistName));
-
-            // CO2 Duman efektleri
-            for (let i = vcState.smokes.length - 1; i >= 0; i--) {
-                const s = vcState.smokes[i];
-                s.x += s.vx;
-                s.y += s.vy;
-                s.r += 0.9;
-                s.life -= 0.018;
-                if (s.life <= 0) { vcState.smokes.splice(i, 1); continue; }
-                ctx.fillStyle = `rgba(226,232,240,${s.life * 0.35})`;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Dans eden kalabalık (3 sıra)
-            const crowdBaseY = [stageY + 58, stageY + 98, stageY + 142];
-            for (const c of vcState.crowd) {
-                const cx = c.xNorm * w;
-                const bob = Math.abs(Math.sin(t * c.speed + c.phase)) * 11;
-                const cy = Math.min(h - 14, crowdBaseY[c.row] + c.yOffset - bob);
-                const s = c.scale;
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.scale(s, s);
-                // Gövde
-                ctx.fillStyle = c.shirt;
-                ctx.beginPath();
-                ctx.roundRect ? ctx.roundRect(-11, -24, 22, 28, 7) : ctx.rect(-11, -24, 22, 28);
-                ctx.fill();
-                // Kafa
-                ctx.fillStyle = c.skin;
-                ctx.beginPath();
-                ctx.arc(0, -34, 9, 0, Math.PI * 2);
-                ctx.fill();
-                // Eller havada
-                if (c.handsUp) {
-                    const wave = Math.sin(t * c.speed * 1.3 + c.phase) * 5;
-                    ctx.strokeStyle = c.shirt;
-                    ctx.lineWidth = 5;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(-10, -20);
-                    ctx.lineTo(-16 + wave, -44);
-                    ctx.moveTo(10, -20);
-                    ctx.lineTo(16 - wave, -44);
-                    ctx.stroke();
-                    if (c.phoneLight) {
-                        ctx.fillStyle = '#fef08a';
-                        ctx.beginPath();
-                        ctx.arc(16 - wave, -46, 3.2, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-                ctx.restore();
-            }
-
-            // Ön plandaki bistro masalar
-            for (const tb of vcState.tables) {
-                drawVcBistroTable(ctx, tb.xNorm * w, Math.min(h - 56, tb.yNorm * h), tb.scale, tb.drinks, pal, t);
-            }
-
-            // Konfeti parçacıkları
-            for (let i = vcState.confetti.length - 1; i >= 0; i--) {
-                const f = vcState.confetti[i];
-                f.x += f.vx;
-                f.y += f.vy;
-                f.rot += f.vrot;
-                f.life -= 0.005;
-                if (f.y > h + 20 || f.life <= 0) { vcState.confetti.splice(i, 1); continue; }
-                ctx.save();
-                ctx.translate(f.x, f.y);
-                ctx.rotate(f.rot);
-                ctx.fillStyle = f.color;
-                ctx.globalAlpha = Math.max(0, f.life);
-                ctx.fillRect(-f.size / 2, -f.size / 3, f.size, f.size * 0.65);
-                ctx.restore();
-            }
-
-            vcState.rafId = requestAnimationFrame(renderVcFrame);
+        // YouTube oynatıcısını dev LED ekran konumuyla senkronize tut
+        if (activeYoutubeId) {
+          syncYoutubeOverlay(swayX, swayY, zoom);
         }
 
-        function openVirtualConcertModal() {
+        // Genel Strob / Flaş patlaması
+        if (flashAlpha > 0.01) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      // --- 11. ETKİLEŞİM & EVENT LİSTENERLAR ---
+      window.addEventListener('resize', resizeCanvas);
+
+      // UI Otomatik Göster / Gizle
+      btnToggleUi.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleUi();
+      });
+
+      window.addEventListener('mousemove', () => {
+        if (uiVisible) resetUiHideTimer();
+      });
+      window.addEventListener('touchstart', () => {
+        if (uiVisible) resetUiHideTimer();
+      }, { passive: true });
+
+      // Kanvasa tıklayarak kontrol barını aç/kapat
+      canvas.addEventListener('click', () => {
+        toggleUi();
+      });
+
+      // Tam Ekran
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            iconFsEnter.classList.add('hidden');
+            iconFsExit.classList.remove('hidden');
+          } else {
+            await document.exitFullscreen();
+            iconFsEnter.classList.remove('hidden');
+            iconFsExit.classList.add('hidden');
+          }
+        } catch (err) {
+          showToast('Tam ekran modu tarayıcı tarafından engellendi.');
+        }
+      });
+
+      // Faz Butonları
+      phaseButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.phase);
+          setPhase(idx, true);
+          resetUiHideTimer();
+        });
+      });
+
+      // Otomatik Akış
+      btnAutoCycle.addEventListener('click', () => {
+        autoCycle = !autoCycle;
+        btnAutoCycle.classList.toggle('active', autoCycle);
+        btnAutoCycle.textContent = autoCycle ? 'Oto Geçiş: AÇIK' : 'Oto Geçiş: KAPALI';
+        showToast(autoCycle ? 'Otomatik şov akışı açıldı.' : 'Otomatik şov akışı kapatıldı (Manuel).');
+        resetUiHideTimer();
+      });
+
+      // Oynat / Duraklat
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playPauseText.textContent = isPlaying ? 'Duraklat' : 'Devam Et';
+        showToast(isPlaying ? 'Şov devam ediyor.' : 'Şov duraklatıldı.');
+        resetUiHideTimer();
+      });
+
+      // Aydınlatma Teması
+      themeSelect.addEventListener('change', (e) => {
+        targetThemeKey = e.target.value;
+        showToast(`Tema: ${THEMES[targetThemeKey].name}`);
+        resetUiHideTimer();
+      });
+
+      // BPM Slider
+      bpmSlider.addEventListener('input', (e) => {
+        manualBpm = Number(e.target.value);
+        bpmValue.textContent = String(manualBpm);
+        hudBpm.textContent = `${manualBpm} BPM`;
+        resetUiHideTimer();
+      });
+
+      // Anlık FX Butonları
+      fxCo2Btn.addEventListener('click', () => {
+        triggerCo2Blast();
+        showToast('CO₂ duman patlatıldı!');
+        resetUiHideTimer();
+      });
+      fxConfettiBtn.addEventListener('click', () => {
+        triggerConfettiBurst(150);
+        showToast('Konfeti yağmuru başlatıldı!');
+        resetUiHideTimer();
+      });
+      fxFlashBtn.addEventListener('click', () => {
+        triggerFlash();
+        showToast('Flaş patlatıldı!');
+        resetUiHideTimer();
+      });
+      fxPyroBtn.addEventListener('click', () => {
+        triggerPyroFountain();
+        showToast('Piroteknik kıvılcım ateşlendi!');
+        resetUiHideTimer();
+      });
+
+      // LED Ekran Medya Yükleme (Görsel veya Video)
+      ledMediaInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (customMediaUrl) {
+          URL.revokeObjectURL(customMediaUrl);
+        }
+        customMediaUrl = URL.createObjectURL(file);
+
+        if (file.type.startsWith('video/')) {
+          customMediaType = 'video';
+          customVideo.src = customMediaUrl;
+          customVideo.play().catch(() => {});
+          showToast('Özel video LED ekrana yüklendi.');
+        } else if (file.type.startsWith('image/')) {
+          customMediaType = 'image';
+          customImage.src = customMediaUrl;
+          showToast('Özel görsel LED ekrana yüklendi.');
+        }
+        btnClearMedia.classList.remove('hidden');
+        resetUiHideTimer();
+      });
+
+      btnClearMedia.addEventListener('click', () => {
+        customMediaType = null;
+        if (customMediaUrl) {
+          URL.revokeObjectURL(customMediaUrl);
+          customMediaUrl = null;
+        }
+        customVideo.removeAttribute('src');
+        customImage.removeAttribute('src');
+        ledMediaInput.value = '';
+        btnClearMedia.classList.add('hidden');
+        showToast('Varsayılan LED görseline dönüldü.');
+        resetUiHideTimer();
+      });
+
+      // YouTube LED Oynatıcı Kontrolleri
+      btnYtPlay.addEventListener('click', loadYoutubeVideo);
+      btnYtClose.addEventListener('click', closeYoutubeVideo);
+      ytUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          loadYoutubeVideo();
+        }
+      });
+
+      // --- 12. BAŞLATMA ---
+      window.addEventListener('load', () => {
+        if (vcModalOpen) resizeCanvas();
+        setPhase(0, false);
+        resetUiHideTimer();
+        if (vcModalOpen) { vcRafId = requestAnimationFrame(frame); }
+      });
+
+          // Canlı yayın (Firebase) etkileşim kancaları
+          const _origLoadYt = loadYoutubeVideo;
+          loadYoutubeVideo = function () {
+            const raw = (ytUrlInput && ytUrlInput.value ? ytUrlInput.value : '').trim();
+            _origLoadYt();
+            if (raw && state.youtubeVideoId) {
+              vcPushCloud({
+                active: true,
+                videoUrl: raw,
+                youtubeVideoId: state.youtubeVideoId,
+                isPlaying: true
+              });
+            }
+          };
+
+          const _origCloseYt = closeYoutubeVideo;
+          closeYoutubeVideo = function () {
+            _origCloseYt();
+            vcPushCloud({ active: false, videoUrl: '', youtubeVideoId: '' });
+          };
+
+          const _origSetPhase = setPhase;
+          setPhase = function (idx, manualTrigger = false) {
+            _origSetPhase(idx, manualTrigger);
+            if (manualTrigger) {
+              vcPushCloud({ phaseIndex: idx });
+            }
+          };
+
+          if (typeof themeSelect !== 'undefined' && themeSelect) {
+            themeSelect.addEventListener('change', () => {
+              vcPushCloud({ theme: state.theme });
+            });
+          }
+          if (typeof bpmSlider !== 'undefined' && bpmSlider) {
+            bpmSlider.addEventListener('change', () => {
+              vcPushCloud({ bpm: state.bpm });
+            });
+          }
+          if (typeof btnPlayPause !== 'undefined' && btnPlayPause) {
+            btnPlayPause.addEventListener('click', () => {
+              vcPushCloud({ isPlaying: state.playing });
+            });
+          }
+
+          const _fxCo2Btn = document.getElementById('fx-co2');
+          if (_fxCo2Btn) _fxCo2Btn.addEventListener('click', () => vcPushCloud({ co2At: Date.now() }));
+          const _fxConfBtn = document.getElementById('fx-confetti');
+          if (_fxConfBtn) _fxConfBtn.addEventListener('click', () => vcPushCloud({ confettiAt: Date.now() }));
+          const _fxFlashBtn = document.getElementById('fx-flash');
+          if (_fxFlashBtn) _fxFlashBtn.addEventListener('click', () => vcPushCloud({ flashAt: Date.now() }));
+          const _fxPyroBtn = document.getElementById('fx-pyro');
+          if (_fxPyroBtn) _fxPyroBtn.addEventListener('click', () => vcPushCloud({ pyroAt: Date.now() }));
+
+          window.loadYoutubeVideo = loadYoutubeVideo;
+          window.closeYoutubeVideo = closeYoutubeVideo;
+
+          window.openVirtualConcertModal = function () {
             const modal = document.getElementById('virtual-concert-modal');
             if (!modal) return;
-            populateVcArtistSelect();
-            if (!vcState.crowd.length) initVcSceneObjects();
-            if (!vcState.artistProfile) {
-                vcState.artistName = 'Ceza';
-                vcState.artistProfile = getVcDefaultProfile('Ceza');
-                const sel = document.getElementById('vc-artist-select');
-                if (sel) sel.value = 'Ceza';
-                loadVcArtistPhoto('Ceza');
-            }
             modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-
-            initVirtualConcertCloudSync();
+            vcModalOpen = true;
+            resizeCanvas();
+            if (!vcRafId) {
+              vcRafId = requestAnimationFrame(frame);
+            }
+            vcInitCloud();
             if (vcCloudRef) {
-                vcCloudRef.once('value').then((snap) => {
-                    const data = snap.val();
-                    if (data && data.active && data.videoUrl) applyVirtualConcertPayload(data);
-                }).catch(() => {});
+              vcCloudRef.once('value').then((snap) => {
+                const data = snap.val();
+                if (data) vcApplyRemoteState(data);
+              }).catch(() => {});
             }
-            if (!vcState.running) {
-                vcState.running = true;
-                vcState.startTime = performance.now();
-                vcState.rafId = requestAnimationFrame(renderVcFrame);
-            }
-        }
+          };
 
-        function closeVirtualConcertModal() {
+          window.closeVirtualConcertModal = function () {
             const modal = document.getElementById('virtual-concert-modal');
             if (!modal) return;
             modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            vcState.running = false;
-            if (vcState.rafId) {
-                cancelAnimationFrame(vcState.rafId);
-                vcState.rafId = null;
+            vcModalOpen = false;
+            if (vcRafId) {
+              cancelAnimationFrame(vcRafId);
+              vcRafId = null;
             }
-            const container = document.getElementById('vc-video-container');
-            if (container) container.innerHTML = '';
-        }
+            if (ytIframe && ytIframe.src !== 'about:blank') {
+              ytIframe.src = 'about:blank';
+            }
+          };
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const vcModal = document.getElementById('virtual-concert-modal');
-                if (vcModal && !vcModal.classList.contains('hidden')) {
-                    closeVirtualConcertModal();
-                }
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && vcModalOpen) {
+              window.closeVirtualConcertModal();
             }
-        });
+          });
+        })();
+
     </script>
 </body>
 </html>
