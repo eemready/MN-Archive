@@ -11546,7 +11546,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             co2At: 0,
             confettiAt: 0,
             flashAt: 0,
-            pyroAt: 0
+            pyroAt: 0,
+            isPlaying: null
           };
           let vcModalOpen = false;
           let vcRafId = null;
@@ -11619,7 +11620,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
               } else if (data.active === false && (activeYoutubeId || state.youtubeVideoId)) {
                 closeYoutubeVideo();
               }
-              if (typeof data.isPlaying === 'boolean') {
+              if (typeof data.isPlaying === 'boolean' && data.isPlaying !== vcLastApplied.isPlaying) {
+                vcLastApplied.isPlaying = data.isPlaying;
                 state.playing = data.isPlaying;
                 if (playPauseText) playPauseText.textContent = state.playing ? 'Duraklat' : 'Devam Et';
                 vcSendYtCommand(state.playing ? 'playVideo' : 'pauseVideo');
