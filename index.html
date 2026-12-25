@@ -11617,8 +11617,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                   if (btnYtClose) btnYtClose.classList.remove('hidden');
                   syncYoutubeOverlay();
                 }
-              } else if (data.active === false && (activeYoutubeId || state.youtubeVideoId)) {
-                closeYoutubeVideo();
+              } else if (data.active === false && !remoteYtId && (activeYoutubeId || state.youtubeVideoId)) {
+                closeYoutubeVideo(true);
               }
               if (typeof data.isPlaying === 'boolean' && data.isPlaying !== vcLastApplied.isPlaying) {
                 vcLastApplied.isPlaying = data.isPlaying;
@@ -12935,8 +12935,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
       });
 
       // YouTube LED Oynatıcı Kontrolleri
-      btnYtPlay.addEventListener('click', loadYoutubeVideo);
-      btnYtClose.addEventListener('click', closeYoutubeVideo);
+      btnYtPlay.addEventListener('click', () => loadYoutubeVideo());
+      btnYtClose.addEventListener('click', () => closeYoutubeVideo());
       ytUrlInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           loadYoutubeVideo();
@@ -12968,9 +12968,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
           };
 
           const _origCloseYt = closeYoutubeVideo;
-          closeYoutubeVideo = function () {
+          closeYoutubeVideo = function (fromRemote = false) {
             _origCloseYt();
-            vcPushCloud({ active: false, videoUrl: '', youtubeVideoId: '' });
+            if (!fromRemote) {
+              vcPushCloud({ active: false, videoUrl: '', youtubeVideoId: '', isPlaying: false });
+            }
           };
 
           const _origSetPhase = setPhase;
