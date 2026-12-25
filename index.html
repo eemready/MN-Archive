@@ -13004,6 +13004,44 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             });
           }
 
+          // YouTube iframe içinden doğrudan durdurma/oynatma yapıldığında diğer cihazlarla senkronize et
+          if (typeof ytIframe !== 'undefined' && ytIframe) {
+            const vcSendYtListening = () => {
+              try {
+                if (ytIframe.contentWindow && ytIframe.src && ytIframe.src !== 'about:blank') {
+                  ytIframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+                }
+              } catch (e) {}
+            };
+            ytIframe.addEventListener('load', () => {
+              vcSendYtListening();
+              setTimeout(vcSendYtListening, 500);
+              setTimeout(vcSendYtListening, 1500);
+            });
+            vcSendYtListening();
+          }
+
+          window.addEventListener('message', (event) => {
+            if (!event.origin || !/youtube(-nocookie)?\.com$/i.test(new URL(event.origin).hostname)) return;
+            let payload = null;
+            try {
+              payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+            } catch (e) {
+              return;
+            }
+            if (!payload || payload.event !== 'infoDelivery' || !payload.info) return;
+            const pState = payload.info.playerState;
+            // 1 = PLAYING, 2 = PAUSED
+            if (pState !== 1 && pState !== 2) return;
+            if (vcSuppressRemote) return;
+            const isNowPlaying = (pState === 1);
+            if (vcLastApplied.isPlaying === isNowPlaying && state.playing === isNowPlaying) return;
+            vcLastApplied.isPlaying = isNowPlaying;
+            state.playing = isNowPlaying;
+            if (playPauseText) playPauseText.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+            vcPushCloud({ isPlaying: state.playing, active: !!state.youtubeVideoId || true });
+          });
+
           const _fxCo2Btn = document.getElementById('fx-co2');
           if (_fxCo2Btn) _fxCo2Btn.addEventListener('click', () => vcPushCloud({ co2At: Date.now() }));
           const _fxConfBtn = document.getElementById('fx-confetti');
