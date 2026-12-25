@@ -1863,8 +1863,8 @@
     <!-- ========================================== -->
     <!-- MODAL 4: SANATÇI SAYFASI (DİNAMİK PROFİL)  -->
     <!-- ========================================== -->
-    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeArtistPageModal()">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl relative my-auto overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
+    <div id="artist-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 pb-24 sm:pb-24 overflow-y-auto" onclick="if(event.target===this) closeArtistPageModal()">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl relative my-auto overflow-hidden flex flex-col md:flex-row max-h-[calc(100vh-115px)]">
             
             <aside class="w-full md:w-72 lg:w-80 bg-zinc-950/95 border-b md:border-b-0 md:border-r border-zinc-800/90 p-5 flex flex-col justify-between shrink-0 overflow-y-auto">
                 <div class="space-y-4">
@@ -1921,13 +1921,7 @@
 
                         <p id="artist-page-stats" class="text-[11px] text-zinc-400 leading-relaxed"></p>
 
-                        <!-- Kadın Sanatçı Etiketi -->
-                        <div class="pt-1">
-                            <button type="button" id="artist-page-female-toggle" onclick="toggleCurrentArtistFemaleStatus()" class="w-full py-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-pink-500/15 text-zinc-300 hover:text-pink-200 border border-zinc-800 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pink-400"></i>
-                                <span id="artist-page-female-toggle-label">Kadın Sanatçılar Listesine Ekle</span>
-                            </button>
-                        </div>
+
 
                         <!-- Kolektifler / Ekipler Bölümü -->
                         <div class="pt-2 border-t border-zinc-800/90 space-y-2">
@@ -3106,6 +3100,19 @@
             return `<span class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold border shadow-sm backdrop-blur-sm ${colorClasses}" title="Ortalama Puan: ${val.toFixed(2)}">${val.toFixed(1)}</span>`;
         }
 
+        // ==========================================
+        // GİZLENECEK SANATÇILAR (KOD İÇİNDEN YÖNETİM)
+        // Buraya gizlemek istediğin sanatçı adlarını ekle (büyük/küçük harf duyarsızdır).
+        // Örnek: const HIDDEN_ARTISTS = ['Cem Adrian', 'Örnek Sanatçı'];
+        // ==========================================
+        const HIDDEN_ARTISTS = ['Cem Adrian'];
+
+        function isArtistHidden(name) {
+            const norm = normalizeCompareString(name);
+            if (!norm) return false;
+            return HIDDEN_ARTISTS.some(h => normalizeCompareString(h) === norm);
+        }
+
         function getUniqueArtistsList() {
             const artistMap = new Map();
             state.records.forEach(r => {
@@ -3134,10 +3141,12 @@
                     }
                 });
             });
-            return [...artistMap.values()].map(entry => {
-                entry.avgRating = entry.ratingCount > 0 ? (entry.ratingSum / entry.ratingCount) : null;
-                return entry;
-            }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+            return [...artistMap.values()]
+                .filter(entry => !isArtistHidden(entry.name))
+                .map(entry => {
+                    entry.avgRating = entry.ratingCount > 0 ? (entry.ratingSum / entry.ratingCount) : null;
+                    return entry;
+                }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
         }
 
         function updateTabNavigationUI() {
@@ -5848,7 +5857,7 @@
                             ? `<img src="${escapeHTML(artistPhoto)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
                             : `<div class="w-full h-full flex items-center justify-center bg-zinc-900"><i data-lucide="mic-2" class="w-7 h-7 text-zinc-600"></i></div>`;
                         return `
-                        <button type="button" onclick="goToArchiveWithArtist('${safeName}')" class="group shrink-0 w-36 sm:w-40 text-left bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-cyan-500/40 rounded-2xl p-2.5 transition-all">
+                        <button type="button" onclick="openArtistPage('${safeName}')" class="group shrink-0 w-36 sm:w-40 text-left bg-zinc-950/70 hover:bg-zinc-900 border border-zinc-800/80 hover:border-cyan-500/40 rounded-2xl p-2.5 transition-all">
                             <div class="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-zinc-700/80 mb-2 shadow-md">
                                 ${coverHtml}
                             </div>
@@ -7409,6 +7418,34 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
         let artistsSearchQuery = '';
         let artistsSortBy = 'count-desc';
+        const ARTISTS_PAGE_SIZE = 30;
+        let artistsVisibleCount = ARTISTS_PAGE_SIZE;
+        let artistsObserver = null;
+
+        function resetArtistsPagination() {
+            artistsVisibleCount = ARTISTS_PAGE_SIZE;
+        }
+
+        function observeArtistsScroll() {
+            if (artistsObserver) {
+                artistsObserver.disconnect();
+                artistsObserver = null;
+            }
+            const sentinel = document.getElementById('artists-infinite-sentinel');
+            if (!sentinel) return;
+            if ('IntersectionObserver' in window) {
+                artistsObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        const total = getFilteredSortedArtists().length;
+                        if (artistsVisibleCount < total) {
+                            artistsVisibleCount = Math.min(artistsVisibleCount + ARTISTS_PAGE_SIZE, total);
+                            updateArtistsCardsGrid(true);
+                        }
+                    }
+                }, { root: null, rootMargin: '300px 0px', threshold: 0.01 });
+                artistsObserver.observe(sentinel);
+            }
+        }
 
         function getFilteredSortedArtists() {
             const q = (artistsSearchQuery || '').trim().toLocaleLowerCase('tr-TR');
@@ -7425,17 +7462,19 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             return list;
         }
 
-        function updateArtistsCardsGrid() {
+        function updateArtistsCardsGrid(isLoadMore = false) {
             const grid = document.getElementById('artists-cards-grid');
             const countBadge = document.getElementById('artists-filtered-count');
             if (!grid) return;
+            if (!isLoadMore) resetArtistsPagination();
             const artists = getFilteredSortedArtists();
             if (countBadge) countBadge.textContent = `${artists.length} Benzersiz Sanatçı`;
             if (artists.length === 0) {
                 grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-xs text-zinc-400">Aramanıza uygun sanatçı bulunamadı.</div>`;
                 return;
             }
-            grid.innerHTML = artists.map(a => {
+            const visibleArtists = artists.slice(0, artistsVisibleCount);
+            grid.innerHTML = visibleArtists.map(a => {
                 const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
                 const imgSrc = customPhoto || a.cover || '';
                 return `
@@ -7460,6 +7499,15 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     </article>
                 `;
             }).join('');
+            const oldSentinel = document.getElementById('artists-infinite-sentinel');
+            if (oldSentinel) oldSentinel.remove();
+            if (artistsVisibleCount < artists.length) {
+                const sentinel = document.createElement('div');
+                sentinel.id = 'artists-infinite-sentinel';
+                sentinel.className = 'col-span-full h-8';
+                grid.appendChild(sentinel);
+                observeArtistsScroll();
+            }
             if (window.lucide) lucide.createIcons();
         }
 
@@ -9273,20 +9321,67 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             }
         }
 
+        let playerLoopEnabled = false;
+
+        function togglePlayerLoop() {
+            playerLoopEnabled = !playerLoopEnabled;
+            const audio = document.getElementById('bg-audio-element');
+            if (audio) audio.loop = playerLoopEnabled;
+            const btn = document.getElementById('player-loop-btn');
+            if (btn) {
+                btn.className = playerLoopEnabled
+                    ? 'p-2 rounded-xl bg-amber-500/25 text-amber-200 border border-amber-500/45 transition-colors'
+                    : 'p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-transparent transition-colors';
+                btn.title = playerLoopEnabled ? 'Tek Şarkı Döngü (Loop): Açık' : 'Tek Şarkı Döngü (Loop): Kapalı';
+            }
+            if (typeof showToast === 'function') {
+                showToast(playerLoopEnabled ? 'Döngü (Loop) açıldı.' : 'Döngü (Loop) kapatıldı.', 'info');
+            }
+        }
+
+        function getCurrentPlayingQueryString() {
+            const titleEl = document.getElementById('player-track-title');
+            const artistEl = document.getElementById('player-track-artist');
+            const t = (titleEl?.innerText || '').trim();
+            const a = (artistEl?.innerText || '').replace(/\s*\(\d{4}\)\s*$/, '').trim();
+            if (!t || t === 'Henüz şarkı yok' || t === 'Gizli Parça (Oyun)') return '';
+            return `${a && a !== '-' ? a + ' ' : ''}${t}`.trim();
+        }
+
+        function openCurrentPlayingOnSpotify() {
+            const q = getCurrentPlayingQueryString();
+            if (!q) {
+                if (typeof showToast === 'function') showToast('Önce bir şarkı seç veya çal.', 'info');
+                return;
+            }
+            window.open(`https://open.spotify.com/search/${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openCurrentPlayingOnYouTube() {
+            const q = getCurrentPlayingQueryString();
+            if (!q) {
+                if (typeof showToast === 'function') showToast('Önce bir şarkı seç veya çal.', 'info');
+                return;
+            }
+            window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+        }
+
         function positionPlayerQueuePopover() {
             const pop = document.getElementById('player-queue-popover');
             const btn = document.getElementById('player-queue-btn');
             if (!pop || !btn || pop.classList.contains('hidden')) return;
             const rect = btn.getBoundingClientRect();
             const popWidth = Math.min(window.innerWidth * 0.94, 448);
-            const topPos = Math.round(rect.bottom + 10);
+            const bottomPos = Math.round(window.innerHeight - rect.top + 12);
             let leftPos = Math.round(rect.right - popWidth);
             if (leftPos < 12) leftPos = Math.max(12, Math.round((window.innerWidth - popWidth) / 2));
             if (leftPos + popWidth > window.innerWidth - 12) {
                 leftPos = Math.max(12, window.innerWidth - popWidth - 12);
             }
-            pop.style.top = `${topPos}px`;
+            pop.style.top = 'auto';
+            pop.style.bottom = `${Math.max(82, bottomPos)}px`;
             pop.style.left = `${leftPos}px`;
+            pop.style.maxHeight = `${Math.max(200, window.innerHeight - Math.max(82, bottomPos) - 20)}px`;
         }
 
         function togglePlayerQueueDrawer(e) {
@@ -10403,8 +10498,8 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
             if (!modalRoot) return;
             modalRoot.innerHTML = activeTour ? `
-                <div id="freestyle-bracket-modal" onclick="if(event.target===this) selectFreestyleTournament(null)" class="fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-                    <div class="relative w-full max-w-6xl max-h-[92vh] overflow-y-auto glass-panel rounded-3xl border border-emerald-500/40 shadow-2xl p-5 sm:p-6 space-y-5 my-auto">
+                <div id="freestyle-bracket-modal" onclick="if(event.target===this) selectFreestyleTournament(null)" class="fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 pb-24 overflow-y-auto">
+                    <div class="relative w-full max-w-[97vw] max-h-[calc(100vh-110px)] overflow-y-auto overflow-x-auto glass-panel rounded-3xl border border-emerald-500/40 shadow-2xl p-4 sm:p-5 space-y-4 my-auto">
                         <!-- Modal Üst Bar -->
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/90">
                             <div class="flex items-center gap-3 min-w-0">
@@ -11108,10 +11203,19 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 <button type="button" id="player-autoplay-btn" onclick="togglePlayerAutoAdvance()" class="p-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 transition-colors" title="Sıralı Otomatik Geçiş: Açık">
                     <i data-lucide="repeat" class="w-4 h-4"></i>
                 </button>
+                <button type="button" id="player-loop-btn" onclick="togglePlayerLoop()" class="p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white border border-transparent transition-colors" title="Tek Şarkı Döngü (Loop): Kapalı">
+                    <i data-lucide="repeat-1" class="w-4 h-4"></i>
+                </button>
             </div>
 
-            <!-- Sağ: Sözler & Kuyruk -->
-            <div class="flex items-center justify-end gap-2 shrink-0 flex-1 max-w-md">
+            <!-- Sağ: Spotify, YouTube, Sözler & Kuyruk -->
+            <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 flex-1 max-w-md">
+                <button type="button" onclick="openCurrentPlayingOnSpotify()" class="p-2 rounded-xl bg-[#1DB954]/15 hover:bg-[#1DB954]/25 border border-[#1DB954]/35 text-[#1DB954] hover:text-white transition-all active:scale-95 shrink-0" title="Spotify'da Aç">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.372 0 0 5.373 0 12s5.372 12 12 12 12-5.373 12-12S18.628 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                </button>
+                <button type="button" onclick="openCurrentPlayingOnYouTube()" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-400 hover:text-white transition-all active:scale-95 shrink-0" title="YouTube'da Aç">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </button>
                 <button type="button" onclick="openCurrentPlayingLyrics()" class="px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all active:scale-95" title="Çalan parçanın sözlerine bak">
                     <i data-lucide="mic" class="w-3.5 h-3.5 text-purple-300"></i>
                     <span class="hidden sm:inline">Sözler</span>
