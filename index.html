@@ -11594,17 +11594,22 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 if (bpmValue) bpmValue.textContent = String(data.bpm);
                 if (hudBpm) hudBpm.textContent = data.bpm + ' BPM';
               }
-              if (typeof data.isPlaying === 'boolean' && data.isPlaying !== state.playing) {
-                state.playing = data.isPlaying;
-                if (playPauseText) playPauseText.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+              function vcSendYtCommand(cmd) {
+                try {
+                  if (ytIframe && ytIframe.contentWindow && ytIframe.src && ytIframe.src !== 'about:blank') {
+                    ytIframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: [] }), '*');
+                  }
+                } catch (e) {}
               }
               if (data.videoUrl && typeof data.videoUrl === 'string') {
                 const ytId = extractYouTubeId(data.videoUrl);
-                if (ytId && ytId !== state.youtubeVideoId) {
+                const needsLoad = ytId && (ytId !== state.youtubeVideoId || !ytIframe || !ytIframe.src || ytIframe.src === 'about:blank');
+                if (needsLoad) {
                   if (ytUrlInput) ytUrlInput.value = data.videoUrl;
                   state.youtubeVideoId = ytId;
                   if (ytIframe) {
-                    ytIframe.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+                    const auto = (data.isPlaying === false) ? '0' : '1';
+                    ytIframe.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=' + auto + '&rel=0&modestbranding=1&playsinline=1&enablejsapi=1';
                   }
                   if (ytWrapper) ytWrapper.classList.add('active');
                   if (btnYtClose) btnYtClose.classList.remove('hidden');
@@ -11612,6 +11617,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 }
               } else if (data.active === false && state.youtubeVideoId) {
                 closeYoutubeVideo();
+              }
+              if (typeof data.isPlaying === 'boolean') {
+                state.playing = data.isPlaying;
+                if (playPauseText) playPauseText.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+                vcSendYtCommand(state.playing ? 'playVideo' : 'pauseVideo');
               }
               if (data.co2At && Number(data.co2At) > vcLastApplied.co2At) {
                 vcLastApplied.co2At = Number(data.co2At);
@@ -12344,29 +12354,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
         ctx.lineWidth = 2;
         ctx.strokeRect(sx, sy, screenW, screenH);
 
-        // Yan Dikey LED Banner'lar / Line-Array Hoparlör Kuleleri
-        const sideW = Math.max(18, screenW * 0.085);
-        const sideH = screenH * 1.12;
-        const sideY = sy - screenH * 0.05;
-        const leftX = sx - sideW - width * 0.032;
-        const rightX = sx + screenW + width * 0.032;
-
-        [leftX, rightX].forEach((bx, sideIdx) => {
-          ctx.fillStyle = '#070911';
-          ctx.fillRect(bx, sideY, sideW, sideH);
-
-          // Hareketli şerit ışık
-          const pulseH = sideH * (0.28 + phase.intensity * 0.55 + beatPulse * 0.18);
-          const sGrad = ctx.createLinearGradient(0, sideY + sideH - pulseH, 0, sideY + sideH);
-          sGrad.addColorStop(0, rgba(sideIdx === 0 ? currentColors.primary : currentColors.secondary, 0.85));
-          sGrad.addColorStop(1, rgba(currentColors.accent, 0.15));
-          ctx.fillStyle = sGrad;
-          ctx.fillRect(bx + 3, sideY + sideH - pulseH, sideW - 6, pulseH);
-
-          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(bx, sideY, sideW, sideH);
-        });
+        // Yan dikey ışık barları kaldırıldı
       }
 
       function drawTrussRig() {
@@ -12999,7 +12987,12 @@ if (state.filters.era === '2026' && y !== 2026) return false;
           }
           if (typeof btnPlayPause !== 'undefined' && btnPlayPause) {
             btnPlayPause.addEventListener('click', () => {
-              vcPushCloud({ isPlaying: state.playing });
+              vcPushCloud({ isPlaying: state.playing, active: !!state.youtubeVideoId || true });
+              try {
+                if (ytIframe && ytIframe.contentWindow && ytIframe.src && ytIframe.src !== 'about:blank') {
+                  ytIframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: state.playing ? 'playVideo' : 'pauseVideo', args: [] }), '*');
+                }
+              } catch (e) {}
             });
           }
 
