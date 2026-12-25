@@ -909,7 +909,27 @@
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
-</style>
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .era-btn { white-space: nowrap; flex-shrink: 0; }
+        #vibe-pills button { white-space: nowrap; flex-shrink: 0; }
+        .podium-gold {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(24, 24, 27, 0.92));
+            border-color: rgba(251, 191, 36, 0.65) !important;
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+        }
+        .podium-silver {
+            background: linear-gradient(145deg, rgba(203, 213, 225, 0.18), rgba(24, 24, 27, 0.92));
+            border-color: rgba(203, 213, 225, 0.55) !important;
+            box-shadow: 0 0 22px rgba(148, 163, 184, 0.18), inset 0 1px 0 rgba(241, 245, 249, 0.3);
+        }
+        .podium-bronze {
+            background: linear-gradient(145deg, rgba(217, 119, 6, 0.20), rgba(24, 24, 27, 0.92));
+            border-color: rgba(180, 83, 9, 0.6) !important;
+            box-shadow: 0 0 20px rgba(180, 83, 9, 0.18), inset 0 1px 0 rgba(254, 215, 170, 0.25);
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-purple-500/30 selection:text-purple-200 pb-24">
     <!-- TAM EKRAN YÜKLEME EKRANI (SPLASH LOADER) -->
@@ -1209,6 +1229,23 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <input id="custom-year-input" type="number" min="1950" max="2030" oninput="debouncedArchiveSearch()" placeholder="Yıl" class="w-20 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
 
+                            <select id="vibe-filter-select" onchange="setVibeFilter(this.value)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-purple-500" title="Mod (Vibe) Filtresi">
+                                <option value="all">Mod: Tümü</option>
+                                <option value="Gece">Gece</option>
+                                <option value="Efkar">Efkar</option>
+                                <option value="Hype">Hype</option>
+                                <option value="Chill">Chill</option>
+                                <option value="Diss">Diss</option>
+                                <option value="Protest">Protest</option>
+                                <option value="Efsane">Efsane</option>
+                            </select>
+
+                            <select id="user-filter-select" onchange="setUserFilter(this.value)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-purple-500" title="Kim Tarafından Eklendi">
+                                <option value="all">Ekleyen: Herkes</option>
+                                <option id="user-opt-u1" value="user1">Marwin</option>
+                                <option id="user-opt-u2" value="user2">Ruans</option>
+                            </select>
+
                             <select id="status-filter" onchange="resetArchivePagination(); renderApp()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-purple-500">
                                 <option value="all">Durum: Tümü</option>
                                 <option value="unheard">Sırada (Puansız)</option>
@@ -1233,45 +1270,14 @@
                                 <button id="view-btn-list" type="button" onclick="setView('list')" class="p-1.5 rounded-lg text-zinc-400 hover:text-white" title="Liste Görünümü">
                                     <i data-lucide="list" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <button id="view-btn-timeline" type="button" onclick="setView('timeline')" class="p-1.5 rounded-lg text-zinc-400 hover:text-white" title="Zaman Tüneli">
-                                    <i data-lucide="git-commit-vertical" class="w-3.5 h-3.5"></i>
-                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Dönem & Öneren Filtreleri -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-xs text-zinc-500 mr-1 font-medium">Dönem:</span>
-                            <button type="button" data-era="all" onclick="setEraFilter('all')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white">Tümü</button>
-                            <button type="button" data-era="2000s" onclick="setEraFilter('2000s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2000–2009</button>
-                            <button type="button" data-era="2010s" onclick="setEraFilter('2010s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2010–2014</button>
-                            <button type="button" data-era="2015s" onclick="setEraFilter('2015s')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2015–2019</button>           
-                            <button type="button" data-era="2020" onclick="setEraFilter('2020')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2020</button>
-                            <button type="button" data-era="2021" onclick="setEraFilter('2021')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2021</button>
-                            <button type="button" data-era="2022" onclick="setEraFilter('2022')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2022</button>
-                            <button type="button" data-era="2023" onclick="setEraFilter('2023')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2023</button>
-                            <button type="button" data-era="2024" onclick="setEraFilter('2024')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2024</button>
-                            <button type="button" data-era="2025" onclick="setEraFilter('2025')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2025</button>
-                            <button type="button" data-era="2026" onclick="setEraFilter('2026')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2026</button>
-                            <button type="button" data-era="2027" onclick="setEraFilter('2027')" class="era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 border border-zinc-800">2027</button>
-                        </div>
-
-                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-xl p-1 text-xs">
-                            <button type="button" data-user="all" onclick="setUserFilter('all')" class="user-btn px-2.5 py-1 rounded-lg font-semibold bg-zinc-800 text-white">Herkes</button>
-                            <button id="filter-btn-user1" type="button" data-user="user1" onclick="setUserFilter('user1')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Marwin</button>
-                            <button id="filter-btn-user2" type="button" data-user="user2" onclick="setUserFilter('user2')" class="user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400">Ruans</button>
-                        </div>
-                    </div>
-
-                    <!-- Mod (Vibe) Filtreleri & Sonuç Sayısı -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
-                        <div id="vibe-pills" class="flex flex-wrap items-center gap-1.5"></div>
-                        <div class="flex items-center gap-3 text-xs">
-                            <span id="result-count-text" class="font-mono text-zinc-400">0 kayıt listeleniyor</span>
-                            <button type="button" onclick="resetFilters()" class="text-zinc-500 hover:text-cyan-400 underline underline-offset-2">Sıfırla</button>
-                        </div>
+                    <!-- Sonuç Sayısı & Sıfırla -->
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/70 text-xs whitespace-nowrap">
+                        <span id="result-count-text" class="font-mono text-zinc-400">0 kayıt listeleniyor</span>
+                        <button type="button" onclick="resetFilters()" class="text-zinc-500 hover:text-cyan-400 underline underline-offset-2">Sıfırla</button>
                     </div>
                 </div>
 
@@ -1308,6 +1314,9 @@
 
             <!-- SEKME 10: KADIN SANATÇILAR -->
             <section id="female-artists-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 11: GENEL ARAMA SONUÇLARI -->
+            <section id="search-results-main-section" class="hidden space-y-6"></section>
         </main>
 
         <!-- SAĞ PANEL (RELEASE NIGHT & ARŞİV ÖZETİ) -->
@@ -3046,25 +3055,54 @@
             renderApp();
         }
 
+        function getArtistAvgRatingBadgeHTML(avgRating) {
+            if (avgRating === null || avgRating === undefined || isNaN(avgRating)) return '';
+            const val = Number(avgRating);
+            let colorClasses = 'bg-emerald-500/25 text-emerald-300 border-emerald-400/60';
+            if (val < 2.0) {
+                colorClasses = 'bg-red-500/25 text-red-300 border-red-400/60';
+            } else if (val < 3.0) {
+                colorClasses = 'bg-orange-500/25 text-orange-300 border-orange-400/60';
+            } else if (val < 3.8) {
+                colorClasses = 'bg-yellow-500/25 text-yellow-200 border-yellow-400/60';
+            } else if (val < 4.5) {
+                colorClasses = 'bg-lime-500/25 text-lime-200 border-lime-400/60';
+            }
+            return `<span class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold border shadow-sm backdrop-blur-sm ${colorClasses}" title="Ortalama Puan: ${val.toFixed(2)}">${val.toFixed(1)}</span>`;
+        }
+
         function getUniqueArtistsList() {
             const artistMap = new Map();
             state.records.forEach(r => {
                 const parts = splitArtists(r.artist);
                 const seenInRecord = new Set();
+                const r1 = Number(r.rating1) || 0;
+                const r2 = Number(r.rating2) || 0;
                 parts.forEach(name => {
                     const canonicalName = resolveArtistAlias(name);
                     const key = normalizeCompareString(canonicalName);
                     if (!key || seenInRecord.has(key)) return;
                     seenInRecord.add(key);
                     if (!artistMap.has(key)) {
-                        artistMap.set(key, { name: canonicalName, count: 0, cover: r.cover || '' });
+                        artistMap.set(key, { name: canonicalName, count: 0, cover: r.cover || '', ratingSum: 0, ratingCount: 0, avgRating: null });
                     }
                     const entry = artistMap.get(key);
                     entry.count += 1;
                     if (!entry.cover && r.cover) entry.cover = r.cover;
+                    if (r1 > 0) {
+                        entry.ratingSum += r1;
+                        entry.ratingCount += 1;
+                    }
+                    if (r2 > 0) {
+                        entry.ratingSum += r2;
+                        entry.ratingCount += 1;
+                    }
                 });
             });
-            return [...artistMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+            return [...artistMap.values()].map(entry => {
+                entry.avgRating = entry.ratingCount > 0 ? (entry.ratingSum / entry.ratingCount) : null;
+                return entry;
+            }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
         }
 
         function updateTabNavigationUI() {
@@ -3145,6 +3183,7 @@
             const dissMain = document.getElementById('diss-main-section');
             const freestyleMain = document.getElementById('freestyle-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
+            const searchResultsMain = document.getElementById('search-results-main-section');
 
             if (homeMain) homeMain.classList.toggle('hidden', state.activeTab !== 'home');
             if (archiveMain) archiveMain.classList.toggle('hidden', state.activeTab !== 'archive');
@@ -3157,6 +3196,7 @@
             if (dissMain) dissMain.classList.toggle('hidden', state.activeTab !== 'diss');
             if (freestyleMain) freestyleMain.classList.toggle('hidden', state.activeTab !== 'freestyle');
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
+            if (searchResultsMain) searchResultsMain.classList.toggle('hidden', state.activeTab !== 'search');
             curatedMain.classList.toggle(
                 'hidden',
                 state.activeTab === 'home' ||
@@ -3169,7 +3209,8 @@
                 state.activeTab === 'goat' ||
                 state.activeTab === 'diss' ||
                 state.activeTab === 'freestyle' ||
-                state.activeTab === 'female_artists'
+                state.activeTab === 'female_artists' ||
+                state.activeTab === 'search'
             );
         }
 
@@ -4497,6 +4538,12 @@
             `;
         }
 
+        function toggleRecordListExpand(recordId) {
+            const el = document.getElementById('list-expand-' + recordId);
+            if (!el) return;
+            el.classList.toggle('hidden');
+        }
+
         let curatedDragState = {
             listKey: null,
             fromIndex: null,
@@ -4709,64 +4756,97 @@
                             <i data-lucide="plus" class="w-4 h-4"></i> İlk Şarkıyı Ekle
                         </button>
                     </div>
-                ` : `
-                    <div id="curated-sortable-list" class="space-y-2.5">
-                        ${list.map((item, idx) => {
-                            const rank = idx + 1;
-                            const rankStyle = rank === 1
-                                ? 'text-amber-400 bg-amber-500/15 border-amber-500/40'
-                                : (rank <= 3 ? `${accentText} ${accentBadge}` : 'text-zinc-400 bg-zinc-900 border-zinc-800');
+                ` : (() => {
+                    const isTop100 = cfg.key.includes('top100');
+                    const isRecent15 = cfg.key.includes('recent15');
 
-                            return `
-                                <div draggable="true" data-index="${idx}" class="curated-drag-item glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 select-none">
-                                    <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-                                        <div class="drag-handle p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 transition-colors shrink-0" title="Sırayı değiştirmek için tutup sürükle">
-                                            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
-                                        </div>
+                    const renderSquareCard = (item, idx, opts = {}) => {
+                        const rank = idx + 1;
+                        const medal = opts.medal || '';
+                        const medalClass = medal === 'gold'
+                            ? 'podium-gold'
+                            : (medal === 'silver' ? 'podium-silver' : (medal === 'bronze' ? 'podium-bronze' : 'border-zinc-800/90 hover:border-zinc-600'));
+                        const badgeClass = medal === 'gold'
+                            ? 'bg-amber-400 text-zinc-950 shadow-amber-400/40'
+                            : (medal === 'silver' ? 'bg-slate-200 text-zinc-950 shadow-slate-200/30' : (medal === 'bronze' ? 'bg-amber-700 text-amber-50 shadow-amber-700/40' : 'bg-black/75 text-white border border-white/15'));
+                        const coverSrc = item.cover || '';
+                        const showRank = opts.showRank !== false;
+                        const scaleClass = medal === 'gold' ? 'sm:-translate-y-4 sm:scale-[1.03] z-10' : (medal ? 'z-0' : '');
 
-                                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border font-mono font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 ${rankStyle}">
-                                            #${rank}
-                                        </div>
-
-                                        ${getCoverThumbnailHTML(item, 'w-12 h-12 sm:w-14 sm:h-14')}
-
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex items-center gap-2">
-                                                <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(item.title)}</h4>
-                                                ${item.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${item.year}</span>` : ''}
-                                            </div>
-                                            <div class="text-xs sm:text-sm text-zinc-400 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
-                                            ${item.note ? `<p class="text-[11px] text-zinc-500 mt-0.5 italic truncate">"${escapeHTML(item.note)}"</p>` : ''}
-                                        </div>
+                        return `
+                            <div draggable="true" data-index="${idx}" class="curated-drag-item glass-panel rounded-2xl p-2.5 border transition-all duration-200 flex flex-col gap-2 relative group select-none ${medalClass} ${scaleClass}">
+                                ${showRank ? `
+                                    <div class="absolute top-3.5 left-3.5 z-10 min-w-[26px] h-[26px] px-1.5 rounded-lg font-mono font-extrabold text-xs flex items-center justify-center shadow-lg ${badgeClass}">
+                                        ${rank}
                                     </div>
-
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <div class="hidden sm:flex">
-                                            ${getExternalLinksHTML(item)}
-                                        </div>
-
-                                        <button onclick="refreshCuratedItemMetadata('${cfg.key}', ${idx})" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800 transition-colors" title="Kapak & Yılı İnternetten Çek">
-                                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                                ` : ''}
+                                <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/5">
+                                    ${coverSrc
+                                        ? `<img src="${escapeHTML(coverSrc)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                                        : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 text-zinc-500"><i data-lucide="music" class="w-8 h-8"></i></div>`
+                                    }
+                                    <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                        <button onclick="event.stopPropagation(); moveCuratedItem('${cfg.key}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-md bg-black/75 text-white hover:bg-zinc-700 disabled:opacity-30" title="Üste/Öne Taşı">
+                                            <i data-lucide="chevron-left" class="w-3 h-3"></i>
                                         </button>
-
-                                        <div class="flex flex-col bg-zinc-950 border border-zinc-800 rounded-lg overflow-hidden">
-                                            <button onclick="moveCuratedItem('${cfg.key}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-zinc-400 hover:text-white hover:bg-zinc-800 disabled:opacity-25 disabled:pointer-events-none" title="Üste Taşı">
-                                                <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                            <button onclick="moveCuratedItem('${cfg.key}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-zinc-400 hover:text-white hover:bg-zinc-800 disabled:opacity-25 disabled:pointer-events-none border-t border-zinc-800/80" title="Alta Taşı">
-                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                        </div>
-
-                                        <button onclick="removeCuratedItem('${cfg.key}', ${idx})" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="Listeden Çıkar">
-                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        <button onclick="event.stopPropagation(); moveCuratedItem('${cfg.key}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="p-1 rounded-md bg-black/75 text-white hover:bg-zinc-700 disabled:opacity-30" title="Alta/Arkaya Taşı">
+                                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                        </button>
+                                        <button onclick="event.stopPropagation(); removeCuratedItem('${cfg.key}', ${idx})" class="p-1 rounded-md bg-black/75 text-rose-400 hover:bg-rose-500 hover:text-white" title="Listeden Çıkar">
+                                            <i data-lucide="trash-2" class="w-3 h-3"></i>
                                         </button>
                                     </div>
                                 </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `}
+                                <div class="min-w-0 px-0.5 text-center">
+                                    <h4 class="font-bold text-white ${medal === 'gold' ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</h4>
+                                    <div class="text-[11px] text-zinc-400 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
+                                </div>
+                            </div>
+                        `;
+                    };
+
+                    if (isTop100) {
+                        const podiumOrder = [
+                            list[1] ? renderSquareCard(list[1], 1, { medal: 'silver', showRank: true }) : '<div></div>',
+                            list[0] ? renderSquareCard(list[0], 0, { medal: 'gold', showRank: true }) : '<div></div>',
+                            list[2] ? renderSquareCard(list[2], 2, { medal: 'bronze', showRank: true }) : '<div></div>'
+                        ];
+                        const rest = list.slice(3);
+                        const hasLoneLast = rest.length > 0 && rest.length % 6 === 1;
+                        const gridItems = hasLoneLast ? rest.slice(0, -1) : rest;
+                        const lastItem = hasLoneLast ? rest[rest.length - 1] : null;
+
+                        return `
+                            <div id="curated-sortable-list" class="space-y-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-4 pb-2 items-end">
+                                    ${podiumOrder.join('')}
+                                </div>
+                                ${gridItems.length > 0 ? `
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                                        ${gridItems.map((it, i) => renderSquareCard(it, i + 3, { showRank: true })).join('')}
+                                    </div>
+                                ` : ''}
+                                ${lastItem ? `
+                                    <div class="flex justify-center pt-1">
+                                        <div class="w-1/2 sm:w-1/3 md:w-[calc(16.666%-0.625rem)]">
+                                            ${renderSquareCard(lastItem, list.length - 1, { showRank: true })}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+
+                    if (isRecent15) {
+                        return `
+                            <div id="curated-sortable-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                                ${list.map((it, i) => renderSquareCard(it, i, { showRank: false })).join('')}
+                            </div>
+                        `;
+                    }
+
+                    return `<div id="curated-sortable-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">${list.map((it, i) => renderSquareCard(it, i, { showRank: true })).join('')}</div>`;
+                })()}
             `;
 
             if (list.length > 0) {
@@ -5015,8 +5095,14 @@
             if (u1Input) u1Input.value = state.settings.user1Name;
             if (u2Input) u2Input.value = state.settings.user2Name;
             
-            document.getElementById('filter-btn-user1').innerText = state.settings.user1Name;
-            document.getElementById('filter-btn-user2').innerText = state.settings.user2Name;
+            const fbU1 = document.getElementById('filter-btn-user1');
+            const fbU2 = document.getElementById('filter-btn-user2');
+            if (fbU1) fbU1.innerText = state.settings.user1Name;
+            if (fbU2) fbU2.innerText = state.settings.user2Name;
+            const uOpt1 = document.getElementById('user-opt-u1');
+            const uOpt2 = document.getElementById('user-opt-u2');
+            if (uOpt1) uOpt1.innerText = state.settings.user1Name;
+            if (uOpt2) uOpt2.innerText = state.settings.user2Name;
             
             document.getElementById('option-user1').innerText = state.settings.user1Name;
             document.getElementById('option-user2').innerText = state.settings.user2Name;
@@ -5090,17 +5176,19 @@
         }
 
         function renderVibePills() {
-            const container = document.getElementById('vibe-pills');
-            if (!container) return;
+            const selectEl = document.getElementById('vibe-filter-select');
             const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
             const extraVibes = state.records.map(r => r.vibe).filter(Boolean);
             const vibes = ['all', ...new Set([...defaultVibes, ...extraVibes])];
 
-            container.innerHTML = `<span class="text-xs text-zinc-500 mr-1 font-medium">Mod:</span>` + vibes.map(v => {
-                const isActive = state.filters.vibe === v;
-                const label = v === 'all' ? 'Tümü' : v;
-                return `<button type="button" onclick="setVibeFilter('${String(v).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs transition-all ${isActive ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-zinc-700'}">${escapeHTML(label)}</button>`;
-            }).join('');
+            if (selectEl) {
+                const currentVal = state.filters.vibe || 'all';
+                selectEl.innerHTML = vibes.map(v => {
+                    const label = v === 'all' ? 'Mod: Tümü' : v;
+                    return `<option value="${escapeHTML(v)}" ${currentVal === v ? 'selected' : ''}>${escapeHTML(label)}</option>`;
+                }).join('');
+                selectEl.value = vibes.includes(currentVal) ? currentVal : 'all';
+            }
         }
 
         function setView(viewMode) {
@@ -5116,6 +5204,10 @@
             document.getElementById('custom-year-input').value = '';
             document.getElementById('status-filter').value = 'all';
             document.getElementById('sort-select').value = 'newest';
+            const vf = document.getElementById('vibe-filter-select');
+            if (vf) vf.value = 'all';
+            const uf = document.getElementById('user-filter-select');
+            if (uf) uf.value = 'all';
             renderApp();
         }
 
@@ -5449,28 +5541,189 @@
             el.scrollBy({ left: delta, behavior: 'smooth' });
         }
 
+        let globalSearchQuery = '';
+        let globalSearchDebounceTimer = null;
+
         function onHeaderSearchInput(val) {
-            const archiveInput = document.getElementById('search-input');
-            if (archiveInput) archiveInput.value = val;
-            if (state.activeTab !== 'archive') {
-                state.activeTab = 'archive';
-                renderApp();
+            globalSearchQuery = String(val || '');
+            if (globalSearchDebounceTimer) clearTimeout(globalSearchDebounceTimer);
+            if (!globalSearchQuery.trim()) {
+                if (state.activeTab === 'search') {
+                    state.activeTab = 'home';
+                    renderApp();
+                }
                 return;
             }
-            if (typeof debouncedArchiveSearch === 'function') {
-                debouncedArchiveSearch();
-            } else {
-                resetArchivePagination();
+            globalSearchDebounceTimer = setTimeout(() => {
+                globalSearchDebounceTimer = null;
+                state.activeTab = 'search';
                 renderApp();
-            }
+            }, 140);
         }
 
         function onHeaderSearchSubmit(val) {
-            const archiveInput = document.getElementById('search-input');
-            if (archiveInput) archiveInput.value = val;
-            state.activeTab = 'archive';
-            resetArchivePagination();
+            globalSearchQuery = String(val || '');
+            if (!globalSearchQuery.trim()) {
+                state.activeTab = 'home';
+                renderApp();
+                return;
+            }
+            state.activeTab = 'search';
             renderApp();
+        }
+
+        function clearGlobalSearch() {
+            globalSearchQuery = '';
+            const input = document.getElementById('header-search-input');
+            if (input) input.value = '';
+            state.activeTab = 'home';
+            renderApp();
+        }
+
+        function renderGlobalSearchView() {
+            const container = document.getElementById('search-results-main-section');
+            if (!container) return;
+
+            const rawQ = (globalSearchQuery || '').trim();
+            const q = rawQ.toLocaleLowerCase('tr-TR');
+
+            if (!q) {
+                container.innerHTML = `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-3 border border-zinc-800/80">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center text-purple-400">
+                            <i data-lucide="search" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-zinc-200">Aramak istediğin kelimeyi yaz</h3>
+                        <p class="text-xs text-zinc-400">Sanatçılar ve şarkılar rotasyon tarzı kare kutucuklarla burada listelenir.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 1. Sanatçı eşleşmeleri
+            const allArtists = typeof getUniqueArtistsList === 'function' ? getUniqueArtistsList() : [];
+            const matchedArtists = allArtists.filter(a => {
+                const nameLower = String(a.name || '').toLocaleLowerCase('tr-TR');
+                return nameLower.includes(q);
+            });
+
+            // 2. Şarkı eşleşmeleri (Ortak arşiv)
+            const matchedSongs = (Array.isArray(state.records) ? state.records : []).filter(r => {
+                const haystack = `${r.title || ''} ${r.artist || ''} ${r.year || ''} ${r.vibe || ''} ${r.note || ''}`.toLocaleLowerCase('tr-TR');
+                return haystack.includes(q);
+            });
+
+            const totalMatches = matchedArtists.length + matchedSongs.length;
+
+            const artistCardHTML = (a) => {
+                const photoKey = getArtistPhotoKey(a.name);
+                const customPhoto = state.artistPhotos && state.artistPhotos[photoKey];
+                const imgSrc = customPhoto || a.cover || '';
+                const avgBadge = typeof getArtistAvgRatingBadgeHTML === 'function' ? getArtistAvgRatingBadgeHTML(a.avgRating) : '';
+                return `
+                    <button type="button" onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\\'")}')" class="glass-panel rounded-2xl p-2.5 border border-zinc-800/90 hover:border-cyan-500/45 transition-all duration-200 flex flex-col gap-2 relative group text-left">
+                        ${avgBadge ? `<div class="absolute top-3.5 right-3.5 z-10">${avgBadge}</div>` : ''}
+                        <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/5 flex items-center justify-center">
+                            ${imgSrc
+                                ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                                : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-950/70 via-zinc-900 to-purple-950/60 text-cyan-400"><i data-lucide="mic-2" class="w-9 h-9"></i></div>`
+                            }
+                        </div>
+                        <div class="min-w-0 px-0.5 text-center">
+                            <h4 class="font-bold text-white text-xs sm:text-sm truncate" title="${escapeHTML(a.name)}">${escapeHTML(a.name)}</h4>
+                            <div class="text-[11px] font-mono text-zinc-400 truncate">${a.count} parça</div>
+                        </div>
+                    </button>
+                `;
+            };
+
+            const songCardHTML = (item) => {
+                const coverSrc = item.cover || '';
+                const trackKey = getTrackPlayKey(item.title, item.artist);
+                const isPlayingThis = !!(bgAudioEl && bgAudioEl.src && !bgAudioEl.paused && activeCoverTrackKey === trackKey);
+                const encTitle = encodeURIComponent(item.title || '').replace(/'/g, '%27');
+                const encArtist = encodeURIComponent(item.artist || '').replace(/'/g, '%27');
+                const encCover = encodeURIComponent(item.cover || '').replace(/'/g, '%27');
+
+                return `
+                    <div onclick="openTrackNoteModal('${item.id}')" class="glass-panel rounded-2xl p-2.5 border border-zinc-800/90 hover:border-purple-500/45 transition-all duration-200 flex flex-col gap-2 relative group cursor-pointer select-none">
+                        ${item.year ? `<div class="absolute top-3.5 left-3.5 z-10 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 font-mono text-[10px] font-bold text-amber-300">${escapeHTML(String(item.year))}</div>` : ''}
+                        <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/5">
+                            ${coverSrc
+                                ? `<img src="${escapeHTML(coverSrc)}" alt="${escapeHTML(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                                : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 text-zinc-500"><i data-lucide="music" class="w-8 h-8"></i></div>`
+                            }
+                            <button type="button"
+                                data-track-key="${escapeHTML(trackKey)}"
+                                data-enc-title="${encTitle}"
+                                data-enc-artist="${encArtist}"
+                                data-enc-cover="${encCover}"
+                                onclick="playTrackFromCover(event, this.dataset.encTitle, this.dataset.encArtist, this.dataset.encCover)"
+                                class="cover-play-btn absolute inset-0 m-auto w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-lg transition-all duration-200 cursor-pointer hover:scale-110 ${isPlayingThis ? 'bg-cyan-500/90 text-zinc-950 opacity-100' : 'bg-black/65 text-white opacity-0 group-hover:opacity-100'}"
+                                title="${isPlayingThis ? 'Duraklat' : 'Önizleme Çal'}">
+                                <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-4 h-4 fill-current"></i>
+                            </button>
+                        </div>
+                        <div class="min-w-0 px-0.5 text-center">
+                            <h4 class="font-bold text-white text-xs sm:text-sm truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</h4>
+                            <div class="text-[11px] text-zinc-400 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-0.5 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">${totalMatches} sonuç</span>
+                            <span class="text-xs text-zinc-400 truncate">"<span class="text-white font-semibold">${escapeHTML(rawQ)}</span>" için arama sonuçları</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="search" class="w-5 h-5 text-purple-400"></i>
+                            <span>Arama Sonuçları</span>
+                        </h2>
+                    </div>
+                    <button type="button" onclick="clearGlobalSearch()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-semibold text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i> Temizle
+                    </button>
+                </div>
+
+                ${totalMatches === 0 ? `
+                    <div class="glass-panel rounded-2xl p-12 text-center space-y-2 border border-zinc-800/80">
+                        <h3 class="text-base font-semibold text-zinc-200">Eşleşen sanatçı veya şarkı bulunamadı</h3>
+                        <p class="text-xs text-zinc-400">Farklı bir kelime veya sanatçı adı deneyebilirsin.</p>
+                    </div>
+                ` : `
+                    ${matchedArtists.length > 0 ? `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <h3 class="text-sm font-bold text-cyan-300 flex items-center gap-2">
+                                    <i data-lucide="mic-2" class="w-4 h-4"></i> Sanatçılar
+                                    <span class="font-mono text-xs text-zinc-400">(${matchedArtists.length})</span>
+                                </h3>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                                ${matchedArtists.map(artistCardHTML).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${matchedSongs.length > 0 ? `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <h3 class="text-sm font-bold text-purple-300 flex items-center gap-2">
+                                    <i data-lucide="music" class="w-4 h-4"></i> Şarkılar
+                                    <span class="font-mono text-xs text-zinc-400">(${matchedSongs.length})</span>
+                                </h3>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                                ${matchedSongs.map(songCardHTML).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `}
+            `;
         }
 
         function goToArchiveWithMood(vibe) {
@@ -5568,7 +5821,7 @@
                             <div class="text-[11px] text-cyan-400 truncate font-mono">${a.count} parça</div>
                             <div class="mt-1 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
                                 <span>Sanatçı</span>
-                                
+                                ${getArtistAvgRatingBadgeHTML(a.avgRating)}
                             </div>
                         </button>`;
                     }).join('');
@@ -5636,6 +5889,12 @@
 
             if (state.activeTab === 'home') {
                 renderHomeView();
+                lucide.createIcons();
+                return;
+            }
+
+            if (state.activeTab === 'search') {
+                renderGlobalSearchView();
                 lucide.createIcons();
                 return;
             }
@@ -5810,22 +6069,15 @@ else eraLabel = `${Math.floor(y / 10) * 10}'ler`;
         }
 
         function updateFilterButtonsUI() {
-            document.querySelectorAll('.era-btn').forEach(btn => {
-                const isActive = btn.dataset.era === state.filters.era;
-                btn.className = isActive 
-                    ? 'era-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600 text-white shadow-sm'
-                    : 'era-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800';
-            });
+            const userSel = document.getElementById('user-filter-select');
+            if (userSel) userSel.value = state.filters.user || 'all';
 
-            document.querySelectorAll('.user-btn').forEach(btn => {
-                const isActive = btn.dataset.user === state.filters.user;
-                btn.className = isActive
-                    ? 'user-btn px-2.5 py-1 rounded-lg font-semibold bg-zinc-800 text-white shadow-sm'
-                    : 'user-btn px-2.5 py-1 rounded-lg font-medium text-zinc-400 hover:text-zinc-200';
-            });
+            const vibeSel = document.getElementById('vibe-filter-select');
+            if (vibeSel) vibeSel.value = state.filters.vibe || 'all';
 
-            ['grid', 'list', 'timeline'].forEach(v => {
+            ['grid', 'list'].forEach(v => {
                 const btn = document.getElementById(`view-btn-${v}`);
+                if (!btn) return;
                 if (state.view === v) {
                     btn.classList.add('bg-zinc-800', 'text-cyan-400');
                     btn.classList.remove('text-zinc-400');
@@ -5919,6 +6171,15 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         <i data-lucide="mic" class="w-3 h-3"></i>
                         <span>Sözler</span>
                     </button>
+                    ${record && record.id && options.includeListToggle ? `
+                    <button type="button"
+                        onclick="event.stopPropagation(); toggleRecordListExpand('${record.id}')"
+                        class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-cyan-500/20 text-zinc-300 hover:text-cyan-300 border border-zinc-800 hover:border-cyan-500/30 text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+                        title="Listeye Ekle / Çıkar">
+                        <i data-lucide="list-plus" class="w-3 h-3"></i>
+                        <span>Liste</span>
+                    </button>
+                    ` : ''}
                     ` : ''}
                 </div>
             `;
@@ -5958,12 +6219,11 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                                     <div class="mt-3">
                                         ${getDualRatingHTML(r)}
                                     </div>
-
-                                    ${getCuratedQuickBadgesHTML(r)}
                                 </div>
 
-                                <div onclick="event.stopPropagation()" class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-zinc-800/70 cursor-default">
-                                    ${getExternalLinksHTML(r)}
+                                <div onclick="event.stopPropagation()" class="pt-3.5 mt-3.5 border-t border-zinc-800/70 cursor-default">
+                                    <div class="flex items-center justify-between">
+                                        ${getExternalLinksHTML(r, { includeListToggle: true })}
 
                                     <div class="flex items-center gap-1">
                                         <button onclick="refreshSingleCover('${r.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800 transition-colors" title="Kapak & Yılı İnternetten Yenile">
@@ -5975,6 +6235,10 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                                         <button onclick="deleteRecord('${r.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="Sil">
                                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                                         </button>
+                                        </div>
+                                    </div>
+                                    <div id="list-expand-${r.id}" class="hidden mt-2.5 pt-2 border-t border-zinc-800/60">
+                                        ${getCuratedQuickBadgesHTML(r)}
                                     </div>
                                 </div>
                             </article>
@@ -6436,27 +6700,106 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             lucide.createIcons();
         }
 
+        let albumsEpSearchQuery = '';
+        let albumsEpSortBy = 'newest';
+
+        function getFilteredSortedAlbumsEp() {
+            const q = (albumsEpSearchQuery || '').trim().toLocaleLowerCase('tr-TR');
+            let items = [...(state.albumsEp || [])].filter(item => {
+                if (!q) return true;
+                return `${item.title || ''} ${item.artist || ''} ${item.year || ''} ${item.format || ''}`.toLocaleLowerCase('tr-TR').includes(q);
+            });
+            items.sort((a, b) => {
+                if (albumsEpSortBy === 'year-desc') return (Number(b.year) || 0) - (Number(a.year) || 0);
+                if (albumsEpSortBy === 'year-asc') return (Number(a.year) || 9999) - (Number(b.year) || 9999);
+                return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+            });
+            return items;
+        }
+
+        function filterAlbumsEpInline() {
+            const grid = document.getElementById('albums-ep-grid');
+            const badge = document.getElementById('albums-ep-count-badge');
+            if (!grid) { renderAlbumsEpView(); return; }
+            const items = getFilteredSortedAlbumsEp();
+            if (badge) badge.textContent = `${items.length} Kayıt`;
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-xs text-zinc-400">Aramanıza uygun Albüm / EP bulunamadı.</div>`;
+                return;
+            }
+            grid.innerHTML = items.map(item => {
+                const isU1 = item.recommender === 'user1';
+                const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
+                const recBadgeClass = isU1 ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+                const fmt = item.format || 'Albüm';
+                const trackCount = Array.isArray(item.tracks) ? item.tracks.length : 0;
+                return `
+                    <article onclick="openAlbumEpDetailModal('${item.id}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between transition-all border border-zinc-800/90 hover:border-amber-500/40 cursor-pointer">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border bg-amber-500/15 text-amber-300 border-amber-500/30">${escapeHTML(fmt)}</span>
+                                    ${item.year ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-zinc-800 text-amber-400">${item.year}</span>` : ''}
+                                </div>
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${recBadgeClass}">${escapeHTML(recName)}</span>
+                            </div>
+                            <div class="flex items-start gap-3.5">
+                                ${getCoverThumbnailHTML(item, 'w-16 h-16')}
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-base sm:text-lg font-bold text-white line-clamp-2">${escapeHTML(item.title)}</h3>
+                                    <div class="text-sm text-zinc-400 mt-0.5 truncate">${renderClickableArtistsHTML(item.artist, 'text-zinc-400')}</div>
+                                    ${trackCount > 0 ? `<span class="inline-block mt-1.5 text-[11px] font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded-md border border-zinc-800">${trackCount} parça</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="mt-3">${getDualRatingHTML(item)}</div>
+                        </div>
+                        <div onclick="event.stopPropagation()" class="flex items-center justify-between pt-3.5 mt-3.5 border-t border-zinc-800/70">
+                            ${getExternalLinksHTML(item, { includeLyrics: false })}
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="openAlbumEpModal('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-amber-400 hover:bg-zinc-800 transition-colors" title="Düzenle"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button type="button" onclick="deleteAlbumEp('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderAlbumsEpView() {
             const container = document.getElementById('albums-ep-main-section');
             if (!container) return;
-            const items = [...(state.albumsEp || [])].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+            const items = getFilteredSortedAlbumsEp();
 
             container.innerHTML = `
-                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">${items.length} Kayıt</span>
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border border-zinc-800/90">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="albums-ep-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">${items.length} Kayıt</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                                <i data-lucide="disc-album" class="w-6 h-6 text-amber-400"></i>
+                                <span>Albüm / EP</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-zinc-400">Ortak Arşiv'de yalnızca parçalar bulunur; albüm ve EP kayıtları burada tutulur.</p>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
-                            <i data-lucide="disc-album" class="w-6 h-6 text-amber-400"></i>
-                            <span>Albüm / EP</span>
-                        </h2>
-                        <p class="text-xs sm:text-sm text-zinc-400">Ortak Arşiv'de yalnızca parçalar bulunur; albüm ve EP kayıtları burada tutulur.</p>
+                        <button type="button" onclick="openAlbumEpModal()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition-all active:scale-95">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Albüm / EP Ekle</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="openAlbumEpModal()" class="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition-all active:scale-95">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Albüm / EP Ekle</span>
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-zinc-800/70">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="albums-ep-search-input" type="text" value="${escapeHTML(albumsEpSearchQuery)}" oninput="albumsEpSearchQuery = this.value; filterAlbumsEpInline();" placeholder="Albüm, EP, sanatçı veya yıl ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <select id="albums-ep-sort-select" onchange="albumsEpSortBy = this.value; filterAlbumsEpInline();" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-amber-500">
+                            <option value="newest" ${albumsEpSortBy === 'newest' ? 'selected' : ''}>En Yeni Eklenen</option>
+                            <option value="year-desc" ${albumsEpSortBy === 'year-desc' ? 'selected' : ''}>Yıl (Yeni → Eski)</option>
+                            <option value="year-asc" ${albumsEpSortBy === 'year-asc' ? 'selected' : ''}>Yıl (Eski → Yeni)</option>
+                        </select>
+                    </div>
                 </div>
 
                 ${items.length === 0 ? `
@@ -6465,7 +6808,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         <p class="text-xs text-zinc-400">Buraya özel albüm veya EP eklemek için butona tıkla.</p>
                     </div>
                 ` : `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div id="albums-ep-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         ${items.map(item => {
                             const isU1 = item.recommender === 'user1';
                             const recName = isU1 ? state.settings.user1Name : state.settings.user2Name;
@@ -7029,59 +7372,101 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             modal.classList.remove('flex');
         }
 
+        let artistsSearchQuery = '';
+        let artistsSortBy = 'count-desc';
+
+        function getFilteredSortedArtists() {
+            const q = (artistsSearchQuery || '').trim().toLocaleLowerCase('tr-TR');
+            let list = getUniqueArtistsList().filter(a => !q || a.name.toLocaleLowerCase('tr-TR').includes(q));
+            list.sort((a, b) => {
+                if (artistsSortBy === 'alpha-asc') return a.name.localeCompare(b.name, 'tr-TR');
+                if (artistsSortBy === 'alpha-desc') return b.name.localeCompare(a.name, 'tr-TR');
+                if (artistsSortBy === 'count-desc') return (b.count || 0) - (a.count || 0);
+                // rating-desc default
+                const rDiff = (Number(b.avgRating) || 0) - (Number(a.avgRating) || 0);
+                if (rDiff !== 0) return rDiff;
+                return a.name.localeCompare(b.name, 'tr-TR');
+            });
+            return list;
+        }
+
+        function updateArtistsCardsGrid() {
+            const grid = document.getElementById('artists-cards-grid');
+            const countBadge = document.getElementById('artists-filtered-count');
+            if (!grid) return;
+            const artists = getFilteredSortedArtists();
+            if (countBadge) countBadge.textContent = `${artists.length} Benzersiz Sanatçı`;
+            if (artists.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-xs text-zinc-400">Aramanıza uygun sanatçı bulunamadı.</div>`;
+                return;
+            }
+            grid.innerHTML = artists.map(a => {
+                const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
+                const imgSrc = customPhoto || a.cover || '';
+                return `
+                    <article onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-cyan-500/45 transition-all group cursor-pointer relative flex flex-col">
+                        <div class="relative w-full aspect-[9/16] bg-zinc-950 overflow-hidden">
+                            ${imgSrc
+                                ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">`
+                                : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-cyan-950/35 via-zinc-900 to-zinc-950 gap-2 p-4">
+                                        <i data-lucide="mic-2" class="w-11 h-11 text-cyan-400/80"></i>
+                                        <span class="text-[11px] font-mono text-zinc-500 text-center">9:16 Poster Yok</span>
+                                   </div>`
+                            }
+                            <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
+                            <div class="absolute inset-x-0 bottom-0 p-3.5 text-left flex items-end justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-extrabold text-sm sm:text-base text-white group-hover:text-cyan-300 truncate drop-shadow">${escapeHTML(a.name)}</div>
+                                    <div class="text-[11px] font-mono text-zinc-300/90 mt-0.5">${a.count} parça</div>
+                                </div>
+                                ${getArtistAvgRatingBadgeHTML(a.avgRating)}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
         function renderArtistsPanelView() {
             const container = document.getElementById('artists-main-section');
             if (!container) return;
 
-            const artists = getUniqueArtistsList();
+            const artists = getFilteredSortedArtists();
 
             container.innerHTML = `
-                <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-zinc-800/90">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
-                                ${state.records.length} Arşiv Kaydı
-                            </span>
-                            <span class="text-xs text-zinc-500 font-mono">${artists.length} Benzersiz Sanatçı</span>
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 border border-zinc-800/90">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
+                                    ${state.records.length} Arşiv Kaydı
+                                </span>
+                                <span id="artists-filtered-count" class="text-xs text-zinc-500 font-mono">${artists.length} Benzersiz Sanatçı</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                                <i data-lucide="mic-2" class="w-6 h-6 text-cyan-400"></i>
+                                <span>Sanatçılar</span>
+                            </h2>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
-                            <i data-lucide="mic-2" class="w-6 h-6 text-cyan-400"></i>
-                            <span>Sanatçılar</span>
-                        </h2>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-zinc-800/70">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="artists-search-input" type="text" value="${escapeHTML(artistsSearchQuery)}" oninput="artistsSearchQuery = this.value; updateArtistsCardsGrid();" placeholder="Sanatçı ara..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <select id="artists-sort-select" onchange="artistsSortBy = this.value; updateArtistsCardsGrid();" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-cyan-500">
+                            <option value="count-desc" ${artistsSortBy === 'count-desc' ? 'selected' : ''}>Parça Sayısı (Çok → Az)</option>
+                            <option value="rating-desc" ${artistsSortBy === 'rating-desc' ? 'selected' : ''}>Puana Göre (Yüksek → Düşük)</option>
+                            <option value="alpha-asc" ${artistsSortBy === 'alpha-asc' ? 'selected' : ''}>Alfabetik (A → Z)</option>
+                            <option value="alpha-desc" ${artistsSortBy === 'alpha-desc' ? 'selected' : ''}>Alfabetik (Z → A)</option>
+                        </select>
                     </div>
                 </div>
 
-                ${artists.length === 0 ? `
-                    <div class="glass-panel rounded-2xl p-10 text-center text-xs text-zinc-400">
-                        Henüz kayıtlı sanatçı bulunmuyor.
-                    </div>
-                ` : `
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
-                        ${artists.map(a => {
-                            const customPhoto = state.artistPhotos && state.artistPhotos[getArtistPhotoKey(a.name)];
-                            const imgSrc = customPhoto || a.cover || '';
-                            return `
-                                <article onclick="openArtistPage('${escapeHTML(a.name).replace(/'/g, "\\'")}')" class="glass-panel hover:bg-zinc-900/90 rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-cyan-500/45 transition-all group cursor-pointer relative flex flex-col">
-                                    <div class="relative w-full aspect-[9/16] bg-zinc-950 overflow-hidden">
-                                        ${imgSrc
-                                            ? `<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(a.name)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">`
-                                            : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-cyan-950/35 via-zinc-900 to-zinc-950 gap-2 p-4">
-                                                    <i data-lucide="mic-2" class="w-11 h-11 text-cyan-400/80"></i>
-                                                    <span class="text-[11px] font-mono text-zinc-500 text-center">9:16 Poster Yok</span>
-                                               </div>`
-                                        }
-                                        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"></div>
-                                        <div class="absolute inset-x-0 bottom-0 p-3.5 text-left">
-                                            <div class="font-extrabold text-sm sm:text-base text-white group-hover:text-cyan-300 truncate drop-shadow">${escapeHTML(a.name)}</div>
-                                            <div class="text-[11px] font-mono text-zinc-300/90 mt-0.5">${a.count} parça</div>
-                                        </div>
-                                    </div>
-                                </article>
-                            `;
-                        }).join('')}
-                    </div>
-                `}
+                <div id="artists-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"></div>
             `;
+            updateArtistsCardsGrid();
         }
 
 
@@ -8453,39 +8838,48 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                                         <div class="h-px flex-1 bg-zinc-800/80"></div>
                                     </div>
 
-                                    <div class="space-y-2">
-                                        ${groupItems.map(item => `
-                                            <div class="glass-panel hover:bg-zinc-900/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 border border-zinc-800/90 hover:border-amber-500/35 transition-all">
-                                                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-                                                    ${getCoverThumbnailHTML(item, 'w-12 h-12 sm:w-14 sm:h-14')}
-
-                                                    <div class="min-w-0 flex-1">
-                                                        <div class="text-xs sm:text-sm font-bold text-amber-300/95 truncate">
-                                                            ${renderClickableArtistsHTML(item.artist, 'text-amber-300')}
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                                        ${groupItems.map(item => {
+                                            const coverSrc = item.cover || '';
+                                            const trackKey = getTrackPlayKey(item.title, item.artist);
+                                            const isPlayingThis = !!(bgAudioEl && bgAudioEl.src && !bgAudioEl.paused && activeCoverTrackKey === trackKey);
+                                            const encTitle = encodeURIComponent(item.title || '').replace(/'/g, '%27');
+                                            const encArtist = encodeURIComponent(item.artist || '').replace(/'/g, '%27');
+                                            const encCover = encodeURIComponent(item.cover || '').replace(/'/g, '%27');
+                                            return `
+                                                <div class="glass-panel rounded-2xl p-2.5 border border-zinc-800/90 hover:border-amber-500/45 transition-all duration-200 flex flex-col gap-2 relative group select-none">
+                                                    ${item.year ? `<div class="absolute top-3.5 left-3.5 z-10 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 font-mono text-[10px] font-bold text-amber-300">${escapeHTML(String(item.year))}</div>` : ''}
+                                                    <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/5">
+                                                        ${coverSrc
+                                                            ? `<img src="${escapeHTML(coverSrc)}" alt="${escapeHTML(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                                                            : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 text-zinc-500"><i data-lucide="music" class="w-8 h-8"></i></div>`
+                                                        }
+                                                        <button type="button"
+                                                            data-track-key="${escapeHTML(trackKey)}"
+                                                            data-enc-title="${encTitle}"
+                                                            data-enc-artist="${encArtist}"
+                                                            data-enc-cover="${encCover}"
+                                                            onclick="playTrackFromCover(event, this.dataset.encTitle, this.dataset.encArtist, this.dataset.encCover)"
+                                                            class="cover-play-btn absolute inset-0 m-auto w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-lg transition-all duration-200 cursor-pointer hover:scale-110 ${isPlayingThis ? 'bg-cyan-500/90 text-zinc-950 opacity-100' : 'bg-black/65 text-white opacity-0 group-hover:opacity-100'}"
+                                                            title="${isPlayingThis ? 'Duraklat' : 'Önizleme Çal'}">
+                                                            <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-4 h-4 fill-current"></i>
+                                                        </button>
+                                                        <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                                            <button type="button" onclick="event.stopPropagation(); refreshGoatItemMetadataById('${item.id}')" class="p-1 rounded-md bg-black/75 text-zinc-200 hover:bg-purple-500 hover:text-white" title="Kapak & Yılı İnternetten Çek">
+                                                                <i data-lucide="image" class="w-3 h-3"></i>
+                                                            </button>
+                                                            <button type="button" onclick="event.stopPropagation(); removeGoatItemById('${item.id}')" class="p-1 rounded-md bg-black/75 text-rose-400 hover:bg-rose-500 hover:text-white" title="G.O.A.T Listesinden Çıkar">
+                                                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                                            </button>
                                                         </div>
-                                                        <div class="flex items-center gap-2 mt-0.5">
-                                                            <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHTML(item.title)}</h4>
-                                                            ${item.year ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded bg-zinc-800 text-amber-400 shrink-0">${item.year}</span>` : ''}
-                                                        </div>
-                                                        ${item.note ? `<p class="text-[11px] text-zinc-500 mt-0.5 italic truncate">"${escapeHTML(item.note)}"</p>` : ''}
+                                                    </div>
+                                                    <div class="min-w-0 px-0.5 text-center">
+                                                        <h4 class="font-bold text-white text-xs sm:text-sm truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</h4>
+                                                        <div class="text-[11px] text-amber-300/90 truncate">${renderClickableArtistsHTML(item.artist, 'text-amber-300')}</div>
                                                     </div>
                                                 </div>
-
-                                                <div class="flex items-center gap-1.5 shrink-0">
-                                                    <div class="hidden sm:flex">
-                                                        ${getExternalLinksHTML(item)}
-                                                    </div>
-
-                                                    <button type="button" onclick="refreshGoatItemMetadataById('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-purple-400 hover:bg-zinc-800 transition-colors" title="Kapak & Yılı İnternetten Çek">
-                                                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                                                    </button>
-
-                                                    <button type="button" onclick="removeGoatItemById('${item.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors" title="G.O.A.T Listesinden Çıkar">
-                                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        `).join('')}
+                                            `;
+                                        }).join('')}
                                     </div>
                                 </div>
                             `;
