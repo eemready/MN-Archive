@@ -1096,10 +1096,6 @@
                     <span id="tab-badge-unreleased_demo" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
                 </button>
 
-                <button type="button" data-tab="chronology" onclick="setMainTab('chronology')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="history" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Kronoloji</span></span>
-                </button>
-
                 <button type="button" data-tab="samples" onclick="setMainTab('samples')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
                     <span class="flex items-center gap-2 truncate"><i data-lucide="split" class="w-4 h-4 text-amber-400 shrink-0"></i> <span class="truncate">Sample</span></span>
                     <span id="tab-badge-samples" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
@@ -1110,25 +1106,11 @@
                     <span id="tab-badge-goat" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-amber-300">0</span>
                 </button>
 
-                <button type="button" data-tab="diss" onclick="setMainTab('diss')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-rose-200 hover:bg-rose-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="swords" class="w-4 h-4 text-rose-400 shrink-0"></i> <span class="truncate">Diss</span></span>
-                    <span id="tab-badge-diss" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-rose-300">0</span>
-                </button>
-
-                <button type="button" data-tab="freestyle" onclick="setMainTab('freestyle')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-emerald-200 hover:bg-emerald-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="trophy" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span class="truncate">Freestyle</span></span>
-                    <span id="tab-badge-freestyle" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-emerald-300">0</span>
-                </button>
-
                 <button type="button" data-tab="female_artists" onclick="setMainTab('female_artists')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-pink-200 hover:bg-pink-500/10 border border-transparent">
                     <span class="flex items-center gap-2 truncate"><i data-lucide="sparkles" class="w-4 h-4 text-pink-400 shrink-0"></i> <span class="truncate">Kadın Sanatçılar</span></span>
                     <span id="tab-badge-female_artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-pink-300">0</span>
                 </button>
 
-                <button type="button" data-tab="featurings" onclick="setMainTab('featurings')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-cyan-200 hover:bg-cyan-500/10 border border-transparent">
-                    <span class="flex items-center gap-2 truncate"><i data-lucide="users" class="w-4 h-4 text-cyan-400 shrink-0"></i> <span class="truncate">Featurings</span></span>
-                    <span id="tab-badge-featurings" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-cyan-300">0</span>
-                </button>
             </nav>
 
         </aside>
@@ -1187,7 +1169,60 @@
                     <div id="home-popular-artists" class="home-h-scroll"></div>
                 </div>
 
-                <!-- 3. Müzik Keşfi (Modlar) -->
+                <!-- 3. Meraklısına (Kronoloji, Diss, Freestyle, Featurings) -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+                            <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Meraklısına</h2>
+                            <p class="text-[11px] text-zinc-400">Kronoloji, diss tarihi, freestyle turnuvaları ve feat arşivi</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" onclick="setMainTab('chronology')" class="glass-panel rounded-xl px-3.5 py-3 border border-amber-500/25 hover:border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-amber-100 group-hover:text-white truncate">Kronoloji</span>
+                            </span>
+                        </button>
+
+                        <button type="button" onclick="setMainTab('diss')" class="glass-panel rounded-xl px-3.5 py-3 border border-rose-500/25 hover:border-rose-400/60 bg-gradient-to-br from-rose-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="swords" class="w-4 h-4 text-rose-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-rose-100 group-hover:text-white truncate">Diss</span>
+                            </span>
+                            <span id="tab-badge-diss" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-rose-300 border border-rose-500/25 shrink-0">0</span>
+                        </button>
+
+                        <button type="button" onclick="setMainTab('freestyle')" class="glass-panel rounded-xl px-3.5 py-3 border border-emerald-500/25 hover:border-emerald-400/60 bg-gradient-to-br from-emerald-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-emerald-100 group-hover:text-white truncate">Freestyle</span>
+                            </span>
+                            <span id="tab-badge-freestyle" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-emerald-300 border border-emerald-500/25 shrink-0">0</span>
+                        </button>
+
+                        <button type="button" onclick="setMainTab('featurings')" class="glass-panel rounded-xl px-3.5 py-3 border border-cyan-500/25 hover:border-cyan-400/60 bg-gradient-to-br from-cyan-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-cyan-100 group-hover:text-white truncate">Featurings</span>
+                            </span>
+                            <span id="tab-badge-featurings" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-cyan-300 border border-cyan-500/25 shrink-0">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Müzik Keşfi (Modlar) -->
                 <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center">
@@ -1201,7 +1236,7 @@
                     <div id="home-moods-grid" class="flex flex-nowrap gap-2 overflow-x-auto pb-1"></div>
                 </div>
 
-                <!-- 4. Yıllar -->
+                <!-- 5. Yıllar -->
                 <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
