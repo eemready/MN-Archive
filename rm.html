@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TÜRKÇE RAP MANAGER | Kariyer Simülasyonu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Anton', 'Bebas Neue', 'sans-serif'],
+                        condensed: ['Bebas Neue', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#F3F2EE',
+                            card: '#FFFFFF',
+                            subtle: '#EAE8E1',
+                            border: '#DCD9D0',
+                            ink: '#121212',
+                            muted: '#6E6D68',
+                            orange: '#FF5A1F',
+                            orangeHover: '#E04810',
+                            emerald: '#059669',
+                            red: '#DC2626'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F3F2EE;
+            color: #121212;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Editorial Light Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #EAE8E1; }
+        ::-webkit-scrollbar-thumb { background: #C4C0B5; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9E9A8F; }
+
+        /* Orbital decorative ring inspired by reference image */
+        .orbital-bg {
+            background-image: 
+                radial-gradient(circle at 52% 48%, transparent 0, transparent 275px, rgba(18, 18, 18, 0.08) 276px, transparent 277px),
+                radial-gradient(circle at 52% 48%, transparent 0, transparent 430px, rgba(18, 18, 18, 0.06) 431px, transparent 432px);
+        }
+
+        .menu-item-active {
+            color: #FF5A1F;
+            transform: translateX(6px);
+        }
+        .menu-item-inactive {
+            color: #8E8C84;
+        }
+        .menu-item-inactive:hover {
+            color: #121212;
+            transform: translateX(4px);
+        }
+
+        .stat-pill-low { background: #F1F0EC; color: #6E6D68; border: 1px solid #DCD9D0; }
+        .stat-pill-mid { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+        .stat-pill-high { background: #D1FAE5; color: #047857; border: 1px solid #A7F3D0; }
+        .stat-pill-elite { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+
+        @keyframes barBounce {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            animation: barBounce 0.7s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-studio-orange selection:text-white pb-16">
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- CUSTOM MODAL (NO ALERT / CONFIRM) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white border border-studio-border rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-studio-border pb-3 mb-4">
+                <h3 id="modal-title" class="font-display text-2xl tracking-wide text-studio-ink uppercase">BİLGİ</h3>
+                <button onclick="closeModal()" class="text-studio-muted hover:text-studio-ink p-1 rounded-lg hover:bg-studio-subtle font-bold">✕</button>
+            </div>
+            <div id="modal-body" class="text-sm text-studio-ink/85 space-y-3 leading-relaxed"></div>
+            <div id="modal-actions" class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-studio-ink hover:bg-studio-orange text-white font-bold text-xs uppercase tracking-wider transition">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GAME OVER / VICTORY OVERLAY ==================== -->
+    <div id="endgame-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-studio-bg/95 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="max-w-2xl w-full bg-white border-2 border-studio-ink rounded-3xl p-6 sm:p-10 shadow-2xl text-center space-y-6">
+            <div id="endgame-badge" class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-700 font-mono text-xs font-bold uppercase tracking-widest">
+                KARİYER SONA ERDİ
+            </div>
+            <h1 id="endgame-title" class="font-display text-4xl sm:text-6xl uppercase tracking-tight text-studio-ink">
+                İFLAS ETTİN
+            </h1>
+            <p id="endgame-reason" class="text-sm sm:text-base text-studio-muted max-w-lg mx-auto leading-relaxed">
+                Ekonomik olarak ayakta kalamadın. Stüdyo ve yaşam giderlerini karşılayamadığın için mikrofonu asıp tam zamanlı bir işe girmek zorunda kaldın.
+            </p>
+            <div id="endgame-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-studio-bg p-4 rounded-2xl border border-studio-border text-left">
+                <!-- Populated dynamically -->
+            </div>
+            <div id="endgame-actions" class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="restartFromScratch()" class="px-6 py-3.5 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white font-display text-xl tracking-wider uppercase shadow-lg transition">
+                    YENİ KARİYER BAŞLAT (2015)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== START & CHARACTER CREATION HUB (REFERENCE DESIGN) ==================== -->
+    <div id="setup-screen" class="flex-1 orbital-bg relative flex flex-col justify-between px-4 sm:px-10 py-5 max-w-[1560px] w-full mx-auto">
+        
+        <!-- Decorative 4-point Sparkles (Matching Reference Image) -->
+        <svg class="hidden lg:block absolute top-28 left-[37%] w-5 h-5 text-studio-ink pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+        <svg class="hidden lg:block absolute bottom-32 right-[24%] w-4 h-4 text-studio-ink pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+
+        <!-- TOP EDITORIAL NAV BAR -->
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-studio-border/80 pb-4">
+            <nav class="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-condensed tracking-widest uppercase">
+                <button onclick="setSetupSection('career')" id="top-nav-career" class="font-bold text-studio-orange border-b-2 border-studio-orange pb-1">KARİYER BAŞLAT</button>
+                <span class="text-studio-border">/</span>
+                <button onclick="setSetupSection('appearance')" id="top-nav-appearance" class="font-bold text-studio-muted hover:text-studio-ink pb-1 transition">KARAKTER GÖRÜNÜMÜ</button>
+                <span class="text-studio-border">/</span>
+                <button onclick="setSetupSection('skills')" id="top-nav-skills" class="font-bold text-studio-muted hover:text-studio-ink pb-1 transition">YETENEK & TARZ</button>
+                <span class="text-studio-border">/</span>
+                <button onclick="showHowToPlayModal()" class="font-bold text-studio-muted hover:text-studio-ink pb-1 transition">NASIL OYNANIR</button>
+            </nav>
+
+            <!-- Top-Right Profile Badge (Matching Reference Image) -->
+            <div class="flex items-center gap-3">
+                <div id="load-save-wrapper" class="hidden">
+                    <button onclick="loadSavedGame()" class="px-3.5 py-1.5 rounded-xl bg-studio-ink hover:bg-studio-orange text-white text-xs font-bold tracking-wide transition">
+                        KAYITLI KARİYERE DEVAM ET →
+                    </button>
+                </div>
+                <div class="flex items-center gap-2.5 bg-white px-3 py-1.5 rounded-full border border-studio-border shadow-xs">
+                    <div class="w-8 h-8 rounded-full bg-studio-orange text-white flex items-center justify-center font-display text-sm">MC</div>
+                    <div class="leading-tight pr-1">
+                        <div id="preview-badge-name" class="font-condensed text-base font-bold tracking-wide text-studio-ink uppercase">EMREADY</div>
+                        <div class="text-[10px] font-mono text-studio-muted">OCAK 2015 • ₺3.500</div>
+                    <div id="beat-meta" class="text-[10px] font-mono text-neutral-400">2015 Era • Duraklatıldı</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN 3-COLUMN HERO STAGE (LEFT MENU + CENTER CHARACTER + RIGHT GOALS/CUSTOMIZER) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-4">
+            
+            <!-- LEFT COLUMN: BOLD CONDENSED GAME MENU (MATCHING REFERENCE) -->
+            <div class="lg:col-span-3 flex flex-col justify-between space-y-6">
+                <div>
+                    <!-- Stylized Game Logo Emblem -->
+                    <div class="inline-flex items-center gap-2.5 mb-4">
+                        <div class="px-3 py-1 bg-studio-ink text-white font-display text-2xl sm:text-3xl tracking-wider uppercase rounded-lg shadow-sm border-b-4 border-studio-orange">
+                            TR RAP <span class="text-studio-orange">RM</span>
+                        </div>
+                        <span class="text-xs font-mono font-bold text-studio-muted">2015–2026+</span>
+                    </div>
+
+                    <ul class="space-y-1.5 font-display text-2xl sm:text-3xl tracking-wide uppercase select-none">
+                        <li>
+                            <button onclick="setSetupSection('career')" id="side-menu-career" class="menu-item-active transition-all text-left">
+                                KİMLİK & ŞEHİR
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setSetupSection('appearance')" id="side-menu-appearance" class="menu-item-inactive transition-all text-left">
+                                KARAKTER TİPİ
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setSetupSection('skills')" id="side-menu-skills" class="menu-item-inactive transition-all text-left">
+                                YETENEK DAĞITIMI
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="toggleBeatPlay()" class="menu-item-inactive transition-all text-left flex items-center gap-2">
+                                <span>BEAT DEĞİŞTİR</span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-studio-subtle text-studio-ink">AUDIO</span>
+                            </button>
+                        </li>
+                        <li class="pt-3">
+                            <button onclick="startNewCareer()" class="px-6 py-3 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white font-display text-2xl tracking-wider uppercase shadow-lg shadow-orange-500/25 transition transform active:scale-95 w-full sm:w-auto">
+                                KARİYERE BAŞLA ▶
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="hidden lg:block text-[11px] font-condensed tracking-widest uppercase text-studio-muted pt-4">
+                    UNDERGROUND EV STÜDYOSUNDAN GLOBAL LİSTELERE • GERÇEK TÜRKÇE RAP TARİHİ
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN: LIVE CUSTOM RAPPER AVATAR PORTRAIT -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+                <div class="relative w-full max-w-[380px] aspect-[4/4.3] flex items-end justify-center">
+                    <!-- Subtle Halo Circle behind character -->
+                    <div class="absolute inset-6 rounded-full bg-gradient-to-b from-white to-studio-subtle border border-studio-border shadow-inner"></div>
+                    <!-- Dynamic SVG Rapper Portrait -->
+                    <div id="avatar-canvas-container" class="relative z-10 w-full h-full flex items-end justify-center">
+                        <!-- Injected by renderAvatarSVG() -->
+                    </div>
+                </div>
+                <!-- Quick Appearance Shuffle & Tag -->
+                <div class="relative z-20 -mt-3 flex items-center gap-2 bg-white px-4 py-1.5 rounded-full border border-studio-border shadow-sm">
+                    <span id="avatar-caption" class="text-xs font-bold text-studio-ink">İstanbul • Boom Bap</span>
+                    <span class="text-studio-border">|</span>
+                    <button onclick="randomizeAvatar()" class="text-xs font-bold text-studio-orange hover:underline">🎲 Rastgele Tip</button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: DYNAMIC CUSTOMIZER & CAREER GOALS PANEL (MATCHING REFERENCE) -->
+            <div class="lg:col-span-4 space-y-4">
+                
+                <!-- Panel A: Career Identity (Default) -->
+                <div id="setup-panel-career" class="bg-white/95 border border-studio-border rounded-2xl p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-studio-border pb-2">
+                        <span class="font-display text-xl tracking-wide uppercase text-studio-ink">1. SANATÇI KİMLİĞİ (2015)</span>
+                        <span class="text-[11px] font-mono font-bold text-studio-orange">BAŞLANGIÇ: ₺3.500</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-studio-muted mb-1">Sahne Adı (MC İsmi)</label>
+                        <input type="text" id="setup-name" value="emready" maxlength="20" oninput="syncSetupPreview()"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink font-bold text-sm focus:outline-none focus:border-studio-orange">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-studio-muted mb-1">Çıkış Şehri</label>
+                            <select id="setup-city" onchange="syncSetupPreview()" class="w-full px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-xs font-semibold focus:outline-none focus:border-studio-orange">
+                                <option value="İstanbul">İstanbul (Kadıköy)</option>
+                                <option value="Ankara">Ankara (Kızılay)</option>
+                                <option value="İzmir">İzmir (Alsancak)</option>
+                                <option value="Bursa">Bursa (Nilüfer)</option>
+                                <option value="Eskişehir">Eskişehir (Adalar)</option>
+                                <option value="Adana">Adana (Seyhan)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-studio-muted mb-1">Ana Tarz</label>
+                            <select id="setup-style" onchange="syncSetupPreview()" class="w-full px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-xs font-semibold focus:outline-none focus:border-studio-orange">
+                                <option value="Boom Bap">Boom Bap</option>
+                                <option value="Battle">Oldschool Battle</option>
+                                <option value="Melodik Trap">Melodik Trap</option>
+                                <option value="Trap">Hard Trap</option>
+                                <option value="Drill">Drill</option>
+                                <option value="Arabesk-Trap">Arabesk-Trap</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="setup-city-info" class="p-3 rounded-xl bg-studio-bg border border-studio-border text-xs text-studio-muted">
+                        İstanbul avantajı: Piyasaya ve stüdyolara yakınlık (+1 Network).
+                    </div>
+                </div>
+
+                <!-- Panel B: Appearance Customizer -->
+                <div id="setup-panel-appearance" class="hidden bg-white/95 border border-studio-border rounded-2xl p-5 shadow-sm space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-studio-border pb-2">
+                        <span class="font-display text-xl tracking-wide uppercase text-studio-ink">2. GÖRÜNÜM ÖZELLEŞTİR</span>
+                        <button onclick="randomizeAvatar()" class="text-xs font-bold text-studio-orange">Rastgele</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-studio-muted mb-1">Ten Rengi</label>
+                            <div class="flex gap-1.5" id="skin-swatches">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-studio-muted mb-1">Saç Stili</label>
+                            <select id="av-hair" onchange="updateAvatarFromInputs()" class="w-full px-2.5 py-2 rounded-lg bg-studio-bg border border-studio-border font-semibold">
+                                <option value="fade">Kısa Fade</option>
+                                <option value="dreads">Dreadlock</option>
+                                <option value="buzz">Buzzcut (3 Numara)</option>
+                                <option value="bun">Samuray Topuz</option>
+                                <option value="curly">Kıvırcık Afro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-studio-muted mb-1">Sakal / Bıyık</label>
+                            <select id="av-beard" onchange="updateAvatarFromInputs()" class="w-full px-2.5 py-2 rounded-lg bg-studio-bg border border-studio-border font-semibold">
+                                <option value="stubble">Kirli Sakal</option>
+                                <option value="full">Gür Sakal</option>
+                                <option value="goatee">Top Sakal</option>
+                                <option value="none">Sakalsız</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-studio-muted mb-1">Aksesuar</label>
+                            <select id="av-acc" onchange="updateAvatarFromInputs()" class="w-full px-2.5 py-2 rounded-lg bg-studio-bg border border-studio-border font-semibold">
+                                <option value="chain">Altın Zincir</option>
+                                <option value="shades">Güneş Gözlüğü + Zincir</option>
+                                <option value="headphones">Stüdyo Kulaklığı</option>
+                                <option value="beanie">Underground Bere</option>
+                                <option value="none">Aksesuarsız</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block font-bold text-studio-muted mb-1">Üst Giyim & Renk</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="av-outfit" onchange="updateAvatarFromInputs()" class="px-2.5 py-2 rounded-lg bg-studio-bg border border-studio-border font-semibold">
+                                    <option value="hoodie">Oversize Hoodie</option>
+                                    <option value="leather">Deri Ceket</option>
+                                    <option value="puffer">Puffer Şişme Mont</option>
+                                    <option value="jersey">Basketbol Forması</option>
+                                </select>
+                                <select id="av-color" onchange="updateAvatarFromInputs()" class="px-2.5 py-2 rounded-lg bg-studio-bg border border-studio-border font-semibold">
+                                    <option value="#18181B">Siyah</option>
+                                    <option value="#FF5A1F">Turuncu</option>
+                                    <option value="#047857">Zümrüt Yeşili</option>
+                                    <option value="#1D4ED8">Kobalt Mavi</option>
+                                    <option value="#7C2D12">Bordo / Kahve</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel C: FM 1-20 Skills Distribution -->
+                <div id="setup-panel-skills" class="hidden bg-white/95 border border-studio-border rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-studio-border pb-2">
+                        <span class="font-display text-xl tracking-wide uppercase text-studio-ink">3. FM YETENEKLERİ (1–20)</span>
+                        <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-studio-orange">
+                            Kalan Puan: <strong id="points-left">8</strong>
+                        </span>
+                    </div>
+                    <div id="setup-stats-list" class="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Reference-Style Right Side "MÜZİK HEDEFLERİ" Preview Card -->
+                <div class="bg-white/90 border border-studio-border rounded-2xl p-4 shadow-xs">
+                    <div class="flex items-center gap-1.5 text-studio-orange text-xs mb-1">
+                        <span>✦</span><span>✦</span><span>✦</span>
+                    </div>
+                    <h3 class="font-display text-lg tracking-wider uppercase text-studio-ink mb-2">MÜZİK KARİYER HEDEFLERİ</h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center border-b border-studio-border/60 pb-1.5">
+                            <span class="font-semibold text-studio-ink">1. Aşama: Yeraltı Kıvılcımı</span>
+                            <span class="font-mono text-studio-muted">1.000 Dinlenme</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-studio-border/60 pb-1.5">
+                            <span class="font-semibold text-studio-ink">3. Aşama: Ana Akım Patlaması</span>
+                            <span class="font-mono text-studio-muted">1.000.000 Dinlenme</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-studio-orange">5. Aşama: Global Türk Yıldızı</span>
+                            <span class="font-mono font-bold text-studio-ink">100.000.000+</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom subtle footer matching reference -->
+        <div class="flex flex-wrap justify-between items-center text-[11px] font-condensed tracking-widest uppercase text-studio-muted border-t border-studio-border/70 pt-3">
+            <span>DİKKAT: BAKİYEN -₺2.000 ALTINA İNERSE İFLAS EDERSİN • KONSERLER HAZIRLIK GEREKTİRİR</span>
+            <span>TÜRKÇE RAP MANAGER v2.0</span>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CAREER DASHBOARD ==================== -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col">
+        
+        <!-- TOP EDITORIAL STUDIO HEADER -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-studio-border px-3 sm:px-6 py-2.5 shadow-xs">
+            <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Mini Avatar & Rapper Info -->
+                <div class="flex items-center gap-3">
+                    <div id="hdr-mini-avatar" class="w-11 h-11 rounded-full bg-studio-bg border border-studio-border overflow-hidden flex items-center justify-center shrink-0">
+                        <!-- Mini SVG -->
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="hdr-name" class="font-display text-xl tracking-wide uppercase text-studio-ink">EMREADY</span>
+                            <span id="hdr-tier-badge" class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-orange-100 text-studio-orange border border-orange-200">Underground Çaylak</span>
+                        </div>
+                        <div class="text-xs text-studio-muted flex items-center gap-2">
+                            <span id="hdr-city" class="font-medium">İstanbul</span>
+                            <span>•</span>
+                            <span id="hdr-listeners" class="text-studio-ink font-mono font-bold">0 Aylık Dinleyici</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Strip -->
+                <div class="hidden xl:flex items-center gap-5 bg-studio-bg px-4 py-2 rounded-xl border border-studio-border">
+                    <div>
+                        <div class="text-[10px] uppercase text-studio-muted font-bold">Kasa (İflas: -₺2.000)</div>
+                        <div id="hdr-money" class="text-sm font-mono font-bold text-emerald-700">₺3.500</div>
+                    </div>
+                    <div class="h-6 w-[1px] bg-studio-border"></div>
+                    <div>
+                        <div class="text-[10px] uppercase text-studio-muted font-bold">Saygınlık (Rep)</div>
+                        <div id="hdr-rep" class="text-sm font-mono font-bold text-studio-orange">4 / 100</div>
+                    </div>
+                    <div class="h-6 w-[1px] bg-studio-border"></div>
+                    <div>
+                        <div class="text-[10px] uppercase text-studio-muted font-bold">Kemik Kitle</div>
+                        <div id="hdr-fans" class="text-sm font-mono font-bold text-studio-ink">50</div>
+                    </div>
+                    <div class="h-6 w-[1px] bg-studio-border"></div>
+                    <div>
+                        <div class="text-[10px] uppercase text-studio-muted font-bold">Enerji</div>
+                        <div id="hdr-energy" class="text-sm font-mono font-bold text-studio-ink">100%</div>
+                    </div>
+                </div>
+
+                <!-- Date & Slow-Paced Day / Week Advance Controls -->
+                <div class="flex items-center gap-2 sm:gap-2.5 ml-auto sm:ml-0">
+                    <div class="text-right mr-1">
+                        <div id="hdr-date" class="text-xs sm:text-sm font-mono font-bold text-studio-ink">1 Ocak 2015 • Perşembe</div>
+                        <div id="hdr-era" class="text-[10px] sm:text-xs text-studio-orange font-bold truncate max-w-[170px] sm:max-w-[230px]">Underground & Boom Bap Çağı</div>
+                    </div>
+
+                    <button onclick="advanceDay(1)" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white font-display text-base sm:text-lg tracking-wider uppercase flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+                        <span>+1 GÜN</span>
+                        <span>▶</span>
+                    </button>
+
+                    <button onclick="advanceWeek()" title="7 Gün İlerle" class="px-3 py-2.5 rounded-xl bg-studio-ink hover:bg-neutral-800 text-white font-condensed text-base tracking-wider uppercase transition">
+                        +1 HAFTA ⏩
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Mini Metrics Bar -->
+            <div class="flex xl:hidden items-center justify-between gap-2 mt-2 pt-2 border-t border-studio-border text-xs font-mono">
+                <span class="text-emerald-700 font-bold" id="mob-money">₺3.500</span>
+                <span class="text-studio-orange font-bold" id="mob-rep">Rep: 4</span>
+                <span class="text-studio-ink" id="mob-fans">Fan: 50</span>
+                <span class="text-studio-ink font-bold" id="mob-energy">Enerji: 100%</span>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="max-w-[1600px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-5">
+            
+            <!-- LEFT NAVIGATION SIDEBAR -->
+            <aside class="lg:col-span-2 flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                <button onclick="switchTab('inbox')" data-tab="inbox" class="nav-btn active flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-studio-ink text-white">
+                    <span class="flex items-center gap-2">📥 Gelen Kutusu</span>
+                    <span id="unread-badge" class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-studio-orange text-white font-bold">1</span>
+                </button>
+                <button onclick="switchTab('goals')" data-tab="goals" class="nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>🏆 Müzik Hedefleri</span>
+                    <span id="goals-progress-pill" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-100 text-studio-orange">0/20</span>
+                </button>
+                <button onclick="switchTab('studio')" data-tab="studio" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>🎙️ Stüdyo & Şarkı Yap</span>
+                </button>
+                <button onclick="switchTab('concerts')" data-tab="concerts" class="nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>🏟️ Konser & Prova</span>
+                    <span id="scheduled-gig-dot" class="hidden w-2 h-2 rounded-full bg-studio-orange"></span>
+                </button>
+                <button onclick="switchTab('artists')" data-tab="artists" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>🤝 Piyasa & Feat At</span>
+                </button>
+                <button onclick="switchTab('discography')" data-tab="discography" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>💿 Diskografi & Top 10</span>
+                </button>
+                <button onclick="switchTab('training')" data-tab="training" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>📈 Antrenman & Günlük İş</span>
+                </button>
+                <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border">
+                    <span>💰 Bütçe & Giderler</span>
+                </button>
+
+                <!-- Trend Radar Mini Widget (Desktop) -->
+                <div class="hidden lg:block mt-3 p-3.5 rounded-2xl bg-white border border-studio-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-studio-muted">🔥 Dönem Trendi</span>
+                        <span id="sidebar-year" class="text-xs font-mono font-bold text-studio-orange">2015</span>
+                    </div>
+                    <div id="sidebar-trends" class="space-y-2 text-xs"></div>
+                    <div class="pt-2 border-t border-studio-border flex justify-between items-center text-[11px] text-studio-muted">
+                        <span>Enflasyon:</span>
+                        <span id="sidebar-inflation" class="font-mono text-studio-ink font-bold">1.0x</span>
+                    </div>
+                </div>
+
+                <!-- Save / Reset -->
+                <div class="hidden lg:flex flex-col gap-2 mt-auto pt-3">
+                    <button onclick="saveGame(true)" class="w-full py-2 rounded-xl bg-white hover:bg-studio-subtle border border-studio-border text-xs font-bold text-studio-ink transition">
+                        💾 Oyunu Kaydet
+                    </button>
+                    <button onclick="confirmReset()" class="w-full py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-bold text-red-600 transition">
+                        🔄 Yeni Kariyer
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CENTER & RIGHT DYNAMIC WORKSPACE -->
+            <main class="lg:col-span-10 space-y-4">
+                
+                <!-- ==================== TAB 1: INBOX ==================== -->
+                <section id="tab-inbox" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-5 bg-white border border-studio-border rounded-2xl overflow-hidden flex flex-col max-h-[74vh]">
+                        <div class="p-3.5 border-b border-studio-border flex items-center justify-between bg-studio-bg/60">
+                            <h2 class="font-display text-lg tracking-wide uppercase text-studio-ink">GELEN KUTUSU & HABERLER</h2>
+                            <span id="inbox-count" class="text-xs font-mono text-studio-muted">1 Mesaj</span>
+                        </div>
+                        <div id="inbox-list" class="divide-y divide-studio-border/60 overflow-y-auto flex-1"></div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white border border-studio-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[420px]">
+                        <div id="inbox-reader"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 2: MUSIC CAREER GOALS (MÜZİK HEDEFLERİ) ==================== -->
+                <section id="tab-goals" class="tab-content hidden space-y-4">
+                    <div class="bg-white border border-studio-border rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-studio-border pb-4 mb-5">
+                            <div>
+                                <div class="text-xs font-bold text-studio-orange uppercase tracking-widest">✦ KARİYER YOL HARİTASI ✦</div>
+                                <h2 class="font-display text-2xl sm:text-3xl tracking-wide uppercase text-studio-ink mt-0.5">MÜZİK HEDEFLERİ (2015 UNDERGROUND → GLOBAL EFSANE)</h2>
+                                <p class="text-xs text-studio-muted mt-1">Tüm 5 aşamadaki hedefleri tamamladığında Türkçe Rap tarihine adını altın harflerle yazdırıp kariyer zaferine ulaşırsın.</p>
+                            </div>
+                            <div class="text-right bg-studio-bg px-4 py-2.5 rounded-xl border border-studio-border">
+                                <span class="text-[10px] font-bold uppercase text-studio-muted block">Tamamlanan Hedef</span>
+                                <span id="goals-big-counter" class="font-display text-2xl text-studio-orange">0 / 20</span>
+                            </div>
+                        </div>
+
+                        <div id="goals-stages-container" class="space-y-5">
+                            <!-- Populated by renderGoals() -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: STUDIO ==================== -->
+                <section id="tab-studio" class="tab-content hidden grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-7 bg-white border border-studio-border rounded-2xl p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center justify-between border-b border-studio-border pb-3">
+                            <div>
+                                <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink">🎙️ KAYIT STÜDYOSU & PRODÜKSİYON</h2>
+                                <p class="text-xs text-studio-muted">Parça yaz, beat seç, mix/mastering yaptır ve yayınla.</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-xl bg-orange-50 border border-orange-200 text-studio-orange text-xs font-mono font-bold">
+                                Maliyet: -25% Enerji & +1 Gün
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Parça Adı</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="song-title" placeholder="Şarkı ismi yaz..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-bold focus:outline-none focus:border-studio-orange">
+                                    <button onclick="generateRandomSongTitle()" title="Rastgele İsim" class="px-3 rounded-xl bg-studio-subtle hover:bg-studio-border text-sm">🎲</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Yayın Formatı</label>
+                                <select id="song-format" onchange="updateStudioCost()" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-semibold focus:outline-none focus:border-studio-orange">
+                                    <option value="Single">Single (Tekli)</option>
+                                    <option value="Diss">Diss Parçası (Gündem & Husumet)</option>
+                                    <option value="EP">EP (4 Parçalık Mini Albüm)</option>
+                                    <option value="Album">Stüdyo Albümü (10+ Parça)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Alt Tür / Sound</label>
+                                <select id="song-genre" onchange="updateStudioCost()" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-semibold focus:outline-none focus:border-studio-orange">
+                                    <option value="Boom Bap">Boom Bap</option>
+                                    <option value="Battle">Oldschool Battle</option>
+                                    <option value="Melodik Trap">Melodik Trap</option>
+                                    <option value="Trap">Hard Trap</option>
+                                    <option value="Drill">Drill</option>
+                                    <option value="Arabesk-Trap">Arabesk-Trap</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Beat / Prodüktör</label>
+                                <select id="song-beat" onchange="updateStudioCost()" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-semibold focus:outline-none focus:border-studio-orange"></select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Mix & Mastering</label>
+                                <select id="song-mix" onchange="updateStudioCost()" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-semibold focus:outline-none focus:border-studio-orange"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-studio-muted mb-1.5">Klip & Görsel</label>
+                                <select id="song-clip" onchange="updateStudioCost()" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-studio-ink text-sm font-semibold focus:outline-none focus:border-studio-orange"></select>
+                            </div>
+                        </div>
+
+                        <!-- Active Feat Partner -->
+                        <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-studio-ink">🤝 Anlaşılmış Feat Partneri</div>
+                                <div id="studio-feat-status" class="text-xs text-studio-muted mt-0.5">Şu an aktif bir feat anlaşman yok (Solo parça).</div>
+                            </div>
+                            <button onclick="switchTab('artists')" class="px-3 py-1.5 rounded-lg bg-studio-ink hover:bg-studio-orange text-white text-xs font-bold whitespace-nowrap transition">
+                                Piyasadan Feat Bul →
+                            </button>
+                        </div>
+
+                        <div id="diss-target-wrapper" class="hidden">
+                            <label class="block text-xs font-bold text-red-600 mb-1.5">🎯 Kime Diss Atıyorsun?</label>
+                            <select id="song-diss-target" class="w-full px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-studio-ink text-sm font-semibold focus:outline-none"></select>
+                        </div>
+
+                        <div class="pt-3 border-t border-studio-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs text-studio-muted block">Toplam Prodüksiyon Maliyeti:</span>
+                                <span id="studio-total-cost" class="text-xl font-mono font-bold text-studio-orange">₺0</span>
+                            </div>
+                            <button onclick="releaseTrack()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white font-display text-lg tracking-wider uppercase shadow-md transition">
+                                🚀 KAYDET VE YAYINLA
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-white border border-studio-border rounded-2xl p-5 space-y-3">
+                            <h3 class="font-display text-lg tracking-wide uppercase text-studio-ink">📊 STÜDYO & TREND ANALİZİ</h3>
+                            <div id="studio-analysis" class="space-y-2.5 text-xs"></div>
+                        </div>
+
+                        <div class="bg-white border border-studio-border rounded-2xl p-5 space-y-2">
+                            <h3 class="font-display text-lg tracking-wide uppercase text-studio-orange">💡 YAPIMCI NOTU</h3>
+                            <p class="text-xs text-studio-muted leading-relaxed">
+                                Şarkı yayınlamadan konsere çıkamazsın! Önce en az 1 parça yayınla, ardından konser sekmesinden mekan kiralayıp prova yaparak sahneye hazırlan.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 4: CONCERTS & REHEARSAL (NO FREE WINS!) ==================== -->
+                <section id="tab-concerts" class="tab-content hidden space-y-4">
+                    
+                    <!-- Scheduled Concert & Preparation Tracker -->
+                    <div id="scheduled-concert-banner" class="bg-white border-2 border-studio-ink rounded-2xl p-5">
+                        <!-- Dynamically shows either active booked concert with Rehearsal/Promo progress OR instructions -->
+                    </div>
+
+                    <div class="bg-white border border-studio-border rounded-2xl p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 border-b border-studio-border pb-3">
+                            <div>
+                                <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink">🏟️ KONSER ORGANİZASYONU & MEKAN KİRALAMA</h2>
+                                <p class="text-xs text-studio-muted">Konserler artık bedava kazanç değil! Kapora ödeyip tarih almalı, konser gününe kadar <strong>Prova</strong> ve <strong>Bilet Tanıtımı</strong> yapmalısın. Hazırlıksız çıkarsan salon boş kalır ve zarar edersin!</p>
+                            </div>
+                        </div>
+
+                        <div id="concerts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 5: ARTISTS & FEAT MARKET ==================== -->
+                <section id="tab-artists" class="tab-content hidden space-y-4">
+                    <div class="bg-white border border-studio-border rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                            <div>
+                                <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink">🤝 TÜRKÇE RAP PİYASASI & FEAT PAZARI</h2>
+                                <p class="text-xs text-studio-muted">Yıllar ilerledikçe yeni isimler piyasaya çıkar. Saygınlığın ve bütçen yetiyorsa feat anlaşması imzala.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" id="artist-search" oninput="renderArtistsTable()" placeholder="Sanatçı ara..." class="px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-studio-ink focus:outline-none focus:border-studio-orange">
+                                <select id="artist-tier-filter" onchange="renderArtistsTable()" class="px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-studio-ink focus:outline-none">
+                                    <option value="ALL">Tüm Seviyeler</option>
+                                    <option value="Underground">Underground</option>
+                                    <option value="Yükselen">Yükselen Yıldız</option>
+                                    <option value="Ana Akım">Ana Akım</option>
+                                    <option value="Süperstar">Süperstar</option>
+                                    <option value="Efsane">Efsane</option>
+                                    <option value="Global">Global Yıldız</option>
+                                </select>
+                                <select id="artist-style-filter" onchange="renderArtistsTable()" class="px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-studio-ink focus:outline-none">
+                                    <option value="ALL">Tüm Tarzlar</option>
+                                    <option value="Boom Bap">Boom Bap</option>
+                                    <option value="Battle">Oldschool Battle</option>
+                                    <option value="Melodik Trap">Melodik Trap</option>
+                                    <option value="Trap">Hard Trap</option>
+                                    <option value="Drill">Drill</option>
+                                    <option value="Arabesk-Trap">Arabesk-Trap</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-studio-border text-[11px] uppercase text-studio-muted font-bold">
+                                        <th class="py-3 px-3">Sanatçı</th>
+                                        <th class="py-3 px-3">Çıkış</th>
+                                        <th class="py-3 px-3">Seviye</th>
+                                        <th class="py-3 px-3">Tarz</th>
+                                        <th class="py-3 px-3">Popülerlik</th>
+                                        <th class="py-3 px-3">Feat Ücreti</th>
+                                        <th class="py-3 px-3">Durum</th>
+                                        <th class="py-3 px-3 text-right">İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="artists-tbody" class="divide-y divide-studio-border/60 text-xs sm:text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 6: DISCOGRAPHY & TOP 10 ==================== -->
+                <section id="tab-discography" class="tab-content hidden grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-8 bg-white border border-studio-border rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4 border-b border-studio-border pb-3">
+                            <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink">💿 DİSKOGRAFİ</h2>
+                            <span id="disco-total-streams" class="text-xs font-mono text-studio-orange font-bold">Toplam Dinlenme: 0</span>
+                        </div>
+                        <div id="discography-list" class="space-y-3"></div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-white border border-studio-border rounded-2xl p-5 space-y-4">
+                        <h2 class="font-display text-xl tracking-wide uppercase text-studio-ink border-b border-studio-border pb-2">🏆 TÜRKİYE RAP TOP 10</h2>
+                        <div id="top-charts-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 7: TRAINING & SIDE HUSTLE ==================== -->
+                <section id="tab-training" class="tab-content hidden grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-6 bg-white border border-studio-border rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-studio-border pb-3">
+                            <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink">📊 FM YETENEK PROFİLİ</h2>
+                            <span id="overall-rating-badge" class="px-3 py-1 rounded-xl bg-orange-100 text-studio-orange font-mono text-xs font-bold">Ortalama: 5.0</span>
+                        </div>
+                        <div id="player-attributes-panel" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white border border-studio-border rounded-2xl p-5 space-y-3">
+                            <div class="border-b border-studio-border pb-2">
+                                <h2 class="font-display text-xl tracking-wide uppercase text-studio-ink">🎯 GÜNLÜK ANTRENMAN ODAĞI</h2>
+                                <p class="text-xs text-studio-muted">Günler ilerledikçe seçtiğin yeteneği geliştirirsin.</p>
+                            </div>
+                            <div id="training-options" class="grid grid-cols-1 gap-2"></div>
+                        </div>
+
+                        <!-- Survival Actions: Rest & Part-Time Hustle -->
+                        <div class="bg-white border border-studio-border rounded-2xl p-5 space-y-3">
+                            <h3 class="font-display text-xl tracking-wide uppercase text-studio-ink">⚡ GÜNLÜK AKTİVİTELER & EK İŞ</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="restDay()" class="p-3.5 rounded-xl bg-studio-bg hover:bg-emerald-50 border border-studio-border hover:border-emerald-300 text-left transition">
+                                    <div class="text-xs font-bold text-emerald-700">🛋️ Evde Dinlen (+1 Gün)</div>
+                                    <div class="text-[11px] text-studio-muted mt-1">+30% Enerji yeniler, stüdyo yorgunluğunu atar.</div>
+                                </button>
+                                <button onclick="workSideHustle()" id="side-hustle-btn" class="p-3.5 rounded-xl bg-studio-bg hover:bg-orange-50 border border-studio-border hover:border-orange-300 text-left transition">
+                                    <div class="text-xs font-bold text-studio-orange">🛵 Günlük Ek İş / Kuryelik (+1 Gün)</div>
+                                    <div id="side-hustle-desc" class="text-[11px] text-studio-muted mt-1">+₺220 nakit kazandırır (-25% Enerji). İflası önlemek için birebir!</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 8: FINANCE ==================== -->
+                <section id="tab-finance" class="tab-content hidden grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-6 bg-white border border-studio-border rounded-2xl p-5 space-y-4">
+                        <h2 class="font-display text-2xl tracking-wide uppercase text-studio-ink border-b border-studio-border pb-2">💰 KASA & HAFTALIK GİDERLER</h2>
+                        <div id="finance-summary" class="space-y-2.5 text-sm"></div>
+                        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                            ⚠️ <strong>İflas Kuralı:</strong> Nakit bakiyen <strong>-₺2.000</strong> sınırının altına düşerse kariyerin sona erer! Haftalık kira ve yaşam giderlerini karşılamak için şarkı telifleri, konserler veya ek işlerden nakit akışı sağla.
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-white border border-studio-border rounded-2xl p-5 space-y-3">
+                        <h2 class="font-display text-xl tracking-wide uppercase text-studio-ink border-b border-studio-border pb-2">📒 HESAP HAREKETLERİ</h2>
+                        <div id="finance-ledger" class="space-y-1.5 max-h-80 overflow-y-auto text-xs font-mono"></div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== PERSISTENT BOTTOM WEB AUDIO BEAT PLAYER ==================== -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-studio-ink text-white border-t border-neutral-800 px-3 sm:px-6 py-2 shadow-2xl">
+        <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+            
+            <!-- Left: Visualizer & Track Name -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="eq-visualizer" class="flex items-end gap-0.5 h-5 w-6 shrink-0 opacity-40">
+                    <span class="eq-bar w-1 bg-studio-orange h-full" style="animation-delay: 0.0s"></span>
+                    <span class="eq-bar w-1 bg-studio-orange h-full" style="animation-delay: 0.2s"></span>
+                    <span class="eq-bar w-1 bg-studio-orange h-full" style="animation-delay: 0.4s"></span>
+                    <span class="eq-bar w-1 bg-studio-orange h-full" style="animation-delay: 0.1s"></span>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.2 bg-studio-orange text-white rounded font-bold">BEAT</span>
+                        <span id="beat-title" class="text-xs sm:text-sm font-bold truncate">2015 Kadıköy Boom Bap</span>
+                    </div>
+                    <div id="beat-meta" class="text-[10px] font-mono text-neutral-400">90 BPM • Rhodes & Vinyl • Duraklatıldı</div>
+                </div>
+            </div>
+
+            <!-- Center: Transport Controls -->
+            <div class="flex items-center gap-2">
+                <button onclick="prevBeat()" title="Önceki Beat" class="p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-bold transition">⏮</button>
+                <button onclick="toggleBeatPlay()" id="beat-play-btn" class="px-4 py-1.5 rounded-lg bg-studio-orange hover:bg-studio-orangeHover text-white font-bold text-xs uppercase tracking-wider transition">
+                    ▶ Beat Aç
+                </button>
+                <button onclick="nextBeat()" title="Sonraki Beat" class="p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-bold transition">⏭</button>
+            </div>
+
+            <!-- Right: Volume -->
+            <div class="hidden sm:flex items-center gap-2">
+                <span class="text-xs text-neutral-400">🔊</span>
+                <input type="range" id="beat-volume" min="0" max="100" value="45" oninput="updateBeatVolume(this.value)" class="w-24 accent-studio-orange cursor-pointer">
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ============================================================================
+    // 1. MP3 BEAT LİSTESİ (KENDİ MP3 LİNKLERİNİ BURAYA YAPIŞTIRABİLİRSİN)
+    // ============================================================================
+    // KULLANIM: Aşağıdaki "url" kısımlarındaki 'BURAYA_MP3_LINKI_...' yazılarını silip
+    // doğrudan .mp3 ile biten linkini veya aynı klasördeki dosya adını (ör: 'beat1.mp3') yaz.
+    const BEAT_PLAYLIST = [
+        {
+            title: "2015 Kadıköy Boom Bap",
+            era: "2015 Underground • 90 BPM",
+            url: "./kafamdaki-sesler.mp3" // <-- 1. MP3 linkini tırnak içine yapıştır
+        },
+        {
+            title: "2017 Ankara Melodik Trap",
+            era: "2017 Trap Patlaması • 132 BPM",
+            url: "./kirik-kalp.mp3" // <-- 2. MP3 linkini tırnak içine yapıştır
+        },
+        {
+            title: "2021 İstanbul Drill",
+            era: "2021 Drill Dalgası • 142 BPM",
+            url: "./kurtulmam-imkansiz.mp3" // <-- 3. MP3 linkini tırnak içine yapıştır
+        },
+        {
+            title: "2025 Global Afro-Trap",
+            era: "2025 Hibrit Sound • 112 BPM",
+            url: "BURAYA_MP3_LINKI_4.mp3" // <-- 4. MP3 linkini tırnak içine yapıştır
+        }
+    ];
+
+    // ============================================================================
+    // HTML5 AUDIO MP3 OYNATICI MOTORU (EKRANDAYKEN SIFIR ZAAF OTOMATİK OYNATMA)
+    // ============================================================================
+    const beatAudio = new Audio();
+    beatAudio.loop = false;
+    beatAudio.autoplay = true;
+    beatAudio.preload = "auto";
+    beatAudio.volume = 0.45;
+
+    let beatPlaying = false;
+    let userPausedBeat = false;
+    let currentBeatIdx = 0;
+    let beatStatusText = "Otomatik Başlatılıyor...";
+
+    function isPlaceholderUrl(url) {
+        return !url || url.startsWith("BURAYA_MP3_LINKI");
+    }
+
+    function findNextPlayableIndex(startIdx, step = 1) {
+        for (let i = 0; i < BEAT_PLAYLIST.length; i++) {
+            const idx = (startIdx + i * step + BEAT_PLAYLIST.length * 10) % BEAT_PLAYLIST.length;
+            if (!isPlaceholderUrl(BEAT_PLAYLIST[idx].url)) return idx;
+        }
+        return -1;
+    }
+
+    beatAudio.addEventListener("error", () => {
+        beatPlaying = false;
+        const nextValid = findNextPlayableIndex(currentBeatIdx + 1, 1);
+        if (nextValid !== -1 && nextValid !== currentBeatIdx && !userPausedBeat) {
+            currentBeatIdx = nextValid;
+            startBeatLoop(false);
+        } else {
+            beatStatusText = "MP3 Dosyası Bekleniyor";
+            updateBeatPlayerUI();
+        }
+    });
+
+    beatAudio.addEventListener("playing", () => {
+        beatPlaying = true;
+        beatStatusText = "Çalıyor";
+        updateBeatPlayerUI();
+    });
+
+    beatAudio.addEventListener("ended", () => {
+        if (!userPausedBeat) nextBeat(false);
+    });
+
+    beatAudio.addEventListener("pause", () => {
+        if (!userPausedBeat && document.visibilityState === "visible" && !beatAudio.ended) {
+            beatAudio.play().catch(() => {});
+        }
+    });
+
+    function updateBeatVolume(val) {
+        beatAudio.volume = Math.max(0, Math.min(1, val / 100));
+    }
+
+    function startBeatLoop(userInitiated = true) {
+        if (userInitiated) userPausedBeat = false;
+        if (userPausedBeat) return;
+
+        let beat = BEAT_PLAYLIST[currentBeatIdx];
+        if (!beat || isPlaceholderUrl(beat.url)) {
+            const validIdx = findNextPlayableIndex(currentBeatIdx, 1);
+            if (validIdx === -1) {
+                beatAudio.pause();
+                beatPlaying = false;
+                beatStatusText = "MP3 Linki Bekleniyor";
+                updateBeatPlayerUI();
+                if (userInitiated) {
+                    showToast("Henüz MP3 linki eklenmemiş! Kodun en üstündeki BEAT_PLAYLIST alanına link yapıştır.", "amber");
+                }
+                return;
+            }
+            currentBeatIdx = validIdx;
+            beat = BEAT_PLAYLIST[currentBeatIdx];
+        }
+
+        if (beatAudio.getAttribute("data-src") !== beat.url) {
+            beatAudio.src = beat.url;
+            beatAudio.setAttribute("data-src", beat.url);
+        }
+
+        beatAudio.play().then(() => {
+            beatPlaying = true;
+            beatStatusText = "Çalıyor";
+            updateBeatPlayerUI();
+        }).catch(() => {
+            beatPlaying = false;
+            beatStatusText = "Ekrana dokununca otomatik çalar";
+            updateBeatPlayerUI();
+        });
+    }
+
+    function stopBeatLoop() {
+        userPausedBeat = true;
+        beatAudio.pause();
+        beatPlaying = false;
+        beatStatusText = "Duraklatıldı";
+        updateBeatPlayerUI();
+    }
+
+    function toggleBeatPlay() {
+        if (beatPlaying) stopBeatLoop();
+        else startBeatLoop(true);
+    }
+
+    function nextBeat(userInitiated = true) {
+        const nextIdx = findNextPlayableIndex(currentBeatIdx + 1, 1);
+        if (nextIdx !== -1) currentBeatIdx = nextIdx;
+        else currentBeatIdx = (currentBeatIdx + 1) % BEAT_PLAYLIST.length;
+        startBeatLoop(userInitiated);
+    }
+
+    function prevBeat() {
+        const prevIdx = findNextPlayableIndex(currentBeatIdx - 1, -1);
+        if (prevIdx !== -1) currentBeatIdx = prevIdx;
+        else currentBeatIdx = (currentBeatIdx - 1 + BEAT_PLAYLIST.length) % BEAT_PLAYLIST.length;
+        startBeatLoop(true);
+    }
+
+    function updateBeatPlayerUI() {
+        const beat = BEAT_PLAYLIST[currentBeatIdx];
+        document.getElementById('beat-title').textContent = beat.title;
+        document.getElementById('beat-meta').textContent = `${beat.era} • ${beatStatusText}`;
+        document.getElementById('beat-play-btn').textContent = beatPlaying ? '⏸ Durdur' : '▶ Beat Aç';
+        const eq = document.getElementById('eq-visualizer');
+        eq.style.opacity = beatPlaying ? '1' : '0.35';
+    }
+
+    // Sayfa açıldığında ve ekrandaki ilk herhangi bir etkileşimde otomatik başlat
+    function ensureBeatAutoplay() {
+        if (!userPausedBeat && !beatPlaying && document.visibilityState === "visible") {
+            startBeatLoop(false);
+        }
+    }
+
+    window.addEventListener("load", ensureBeatAutoplay);
+    ["pointerdown", "click", "touchstart", "keydown"].forEach(evt => {
+        document.addEventListener(evt, ensureBeatAutoplay, { passive: true });
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") ensureBeatAutoplay();
+    });
+    setInterval(() => {
+        if (!userPausedBeat && document.visibilityState === "visible" && beatAudio.paused) {
+            startBeatLoop(false);
+        }
+    }, 1500);
+
+    // ============================================================================
+    // 2. CUSTOM RAPPER SVG AVATAR GENERATOR & CUSTOMIZER
+    // ============================================================================
+    const SKIN_TONES = ["#F8D5C2", "#E8B89A", "#C98E6B", "#9A6242", "#5C3824"];
+
+    let avatarConfig = {
+        skin: "#E8B89A",
+        hair: "fade",
+        beard: "stubble",
+        acc: "chain",
+        outfit: "hoodie",
+        color: "#18181B"
+    };
+
+    function renderSkinSwatches() {
+        const box = document.getElementById('skin-swatches');
+        if (!box) return;
+        box.innerHTML = SKIN_TONES.map(hex => `
+            <button onclick="setAvatarSkin('${hex}')" class="w-6 h-6 rounded-full border-2 ${avatarConfig.skin === hex ? 'border-studio-orange scale-110' : 'border-studio-border'}" style="background:${hex}"></button>
+        `).join('');
+    }
+
+    function setAvatarSkin(hex) {
+        avatarConfig.skin = hex;
+        renderSkinSwatches();
+        renderAvatarSVG();
+    }
+
+    function updateAvatarFromInputs() {
+        avatarConfig.hair = document.getElementById('av-hair').value;
+        avatarConfig.beard = document.getElementById('av-beard').value;
+        avatarConfig.acc = document.getElementById('av-acc').value;
+        avatarConfig.outfit = document.getElementById('av-outfit').value;
+        avatarConfig.color = document.getElementById('av-color').value;
+        renderAvatarSVG();
+    }
+
+    function randomizeAvatar() {
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        avatarConfig.skin = pick(SKIN_TONES);
+        avatarConfig.hair = pick(["fade", "dreads", "buzz", "bun", "curly"]);
+        avatarConfig.beard = pick(["stubble", "full", "goatee", "none"]);
+        avatarConfig.acc = pick(["chain", "shades", "headphones", "beanie", "none"]);
+        avatarConfig.outfit = pick(["hoodie", "leather", "puffer", "jersey"]);
+        avatarConfig.color = pick(["#18181B", "#FF5A1F", "#047857", "#1D4ED8", "#7C2D12"]);
+
+        document.getElementById('av-hair').value = avatarConfig.hair;
+        document.getElementById('av-beard').value = avatarConfig.beard;
+        document.getElementById('av-acc').value = avatarConfig.acc;
+        document.getElementById('av-outfit').value = avatarConfig.outfit;
+        document.getElementById('av-color').value = avatarConfig.color;
+        renderSkinSwatches();
+        renderAvatarSVG();
+    }
+
+    function buildRapperSVG(cfg) {
+        const { skin, hair, beard, acc, outfit, color } = cfg;
+
+        // Hair SVG layer
+        let hairSvg = '';
+        if (hair === 'fade') {
+            hairSvg = `<path d="M112 118 C112 72, 188 72, 188 118 L184 96 C165 86, 135 86, 116 96 Z" fill="#1C1917"/>`;
+        } else if (hair === 'buzz') {
+            hairSvg = `<path d="M114 115 C114 75, 186 75, 186 115 C186 92, 114 92, 114 115 Z" fill="#292524" opacity="0.85"/>`;
+        } else if (hair === 'bun') {
+            hairSvg = `
+                <circle cx="150" cy="64" r="16" fill="#1C1917"/>
+                <path d="M112 118 C112 74, 188 74, 188 118 L183 96 C165 86, 135 86, 117 96 Z" fill="#1C1917"/>`;
+        } else if (hair === 'dreads') {
+            hairSvg = `
+                <path d="M110 118 C110 68, 190 68, 190 118 Z" fill="#1C1917"/>
+                <rect x="102" y="102" width="10" height="72" rx="5" fill="#1C1917"/>
+                <rect x="110" y="95" width="9" height="82" rx="4" fill="#292524"/>
+                <rect x="188" y="102" width="10" height="72" rx="5" fill="#1C1917"/>
+                <rect x="181" y="95" width="9" height="82" rx="4" fill="#292524"/>`;
+        } else if (hair === 'curly') {
+            hairSvg = `
+                <circle cx="122" cy="88" r="18" fill="#1C1917"/>
+                <circle cx="150" cy="78" r="22" fill="#1C1917"/>
+                <circle cx="178" cy="88" r="18" fill="#1C1917"/>
+                <circle cx="114" cy="108" r="14" fill="#1C1917"/>
+                <circle cx="186" cy="108" r="14" fill="#1C1917"/>`;
+        }
+
+        // Beanie overrides top hair
+        if (acc === 'beanie') {
+            hairSvg = `
+                <path d="M108 112 C108 62, 192 62, 192 112 Z" fill="#FF5A1F"/>
+                <rect x="106" y="102" width="88" height="16" rx="7" fill="#121212"/>`;
+        }
+
+        // Beard SVG
+        let beardSvg = '';
+        if (beard === 'stubble') {
+            beardSvg = `<path d="M118 145 C118 182, 182 182, 182 145 L176 155 C165 170, 135 170, 124 155 Z" fill="#1C1917" opacity="0.35"/>`;
+        } else if (beard === 'full') {
+            beardSvg = `<path d="M116 142 C115 190, 185 190, 184 142 L175 154 C163 166, 137 166, 125 154 Z" fill="#1C1917"/>`;
+        } else if (beard === 'goatee') {
+            beardSvg = `<path d="M136 162 C136 184, 164 184, 164 162 Z" fill="#1C1917"/>`;
+        }
+
+        // Outfit SVG
+        let outfitSvg = '';
+        if (outfit === 'hoodie') {
+            outfitSvg = `
+                <path d="M58 310 C62 232, 102 212, 150 212 C198 212, 238 232, 242 310 Z" fill="${color}"/>
+                <path d="M116 212 C126 238, 174 238, 184 212" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="6"/>
+                <line x1="136" y1="234" x2="136" y2="275" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="164" y1="234" x2="164" y2="275" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (outfit === 'leather') {
+            outfitSvg = `
+                <path d="M55 310 C60 230, 102 212, 150 212 C198 212, 240 230, 245 310 Z" fill="#18181B"/>
+                <polygon points="122,212 150,268 178,212" fill="#FFFFFF"/>
+                <polygon points="112,212 135,252 120,262" fill="${color}"/>
+                <polygon points="188,212 165,252 180,262" fill="${color}"/>`;
+        } else if (outfit === 'puffer') {
+            outfitSvg = `
+                <path d="M48 310 C52 225, 98 208, 150 208 C202 208, 248 225, 252 310 Z" fill="${color}"/>
+                <path d="M62 252 Q150 264 238 252" stroke="#000000" stroke-opacity="0.28" stroke-width="4" fill="none"/>
+                <path d="M54 282 Q150 294 246 282" stroke="#000000" stroke-opacity="0.28" stroke-width="4" fill="none"/>`;
+        } else {
+            outfitSvg = `
+                <path d="M65 310 C70 232, 105 214, 150 214 C195 214, 230 232, 235 310 Z" fill="${color}"/>
+                <text x="150" y="282" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="34" letter-spacing="2">34</text>`;
+        }
+
+        // Accessories SVG
+        let accSvg = '';
+        if (acc === 'chain' || acc === 'shades') {
+            accSvg += `
+                <path d="M124 214 Q150 256 176 214" fill="none" stroke="#F59E0B" stroke-width="5" stroke-dasharray="4 2"/>
+                <circle cx="150" cy="242" r="8" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>`;
+        }
+        if (acc === 'shades') {
+            accSvg += `
+                <rect x="118" y="124" width="28" height="14" rx="4" fill="#111111"/>
+                <rect x="154" y="124" width="28" height="14" rx="4" fill="#111111"/>
+                <line x1="146" y1="129" x2="154" y2="129" stroke="#111111" stroke-width="3"/>`;
+        }
+        if (acc === 'headphones') {
+            accSvg += `
+                <path d="M106 132 C106 66, 194 66, 194 132" fill="none" stroke="#27272A" stroke-width="8"/>
+                <rect x="98" y="120" width="14" height="32" rx="6" fill="#FF5A1F"/>
+                <rect x="188" y="120" width="14" height="32" rx="6" fill="#FF5A1F"/>`;
+        }
+
+        return `
+        <svg viewBox="0 0 300 310" class="w-full h-full drop-shadow-md">
+            <!-- Neck -->
+            <rect x="132" y="172" width="36" height="48" rx="12" fill="${skin}"/>
+            <!-- Outfit -->
+            ${outfitSvg}
+            <!-- Ears -->
+            <circle cx="112" cy="136" r="10" fill="${skin}"/>
+            <circle cx="188" cy="136" r="10" fill="${skin}"/>
+            <!-- Head -->
+            <rect x="114" y="84" width="72" height="94" rx="34" fill="${skin}"/>
+            <!-- Eyebrows & Eyes -->
+            <line x1="125" y1="120" x2="141" y2="122" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="159" y1="122" x2="175" y2="120" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="133" cy="131" r="3.5" fill="#121212"/>
+            <circle cx="167" cy="131" r="3.5" fill="#121212"/>
+            <!-- Nose & Confident Smirk -->
+            <path d="M150 132 L147 146 L153 146" fill="none" stroke="#000000" stroke-opacity="0.25" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M139 158 Q151 164 162 156" fill="none" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
+            <!-- Beard & Hair & Accessories -->
+            ${beardSvg}
+            ${hairSvg}
+            ${accSvg}
+        </svg>`;
+    }
+
+    function renderAvatarSVG() {
+        const container = document.getElementById('avatar-canvas-container');
+        if (container) container.innerHTML = buildRapperSVG(avatarConfig);
+    }
+
+    // ============================================================================
+    // 3. HISTORICAL DATA, ARTISTS & 5-STAGE MUSIC CAREER GOALS
+    // ============================================================================
+    const MONTHS_TR = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    ];
+    const DAYS_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+
+    const YEAR_INFLATION = {
+        2015: 1.0, 2016: 1.15, 2017: 1.35, 2018: 1.75, 2019: 2.2,
+        2020: 2.8, 2021: 3.8, 2022: 6.5, 2023: 10.5, 2024: 16.0,
+        2025: 22.0, 2026: 28.0
+    };
+
+    const ERAS = [
+        {
+            startYear: 2015, endYear: 2016,
+            name: "Underground & Boom Bap Çağı",
+            streamScale: 1.0,
+            trends: { "Boom Bap": 1.65, "Battle": 1.55, "Arabesk-Trap": 1.1, "Melodik Trap": 0.9, "Trap": 0.85, "Drill": 0.4 }
+        },
+        {
+            startYear: 2017, endYear: 2018,
+            name: "Müptezhel & Trap Patlaması",
+            streamScale: 3.6,
+            trends: { "Trap": 1.85, "Melodik Trap": 1.65, "Boom Bap": 1.25, "Arabesk-Trap": 1.3, "Battle": 1.1, "Drill": 0.6 }
+        },
+        {
+            startYear: 2019, endYear: 2019,
+            name: "Zirve: Susamam & Mekanın Sahibi",
+            streamScale: 8.5,
+            trends: { "Trap": 1.8, "Battle": 1.65, "Melodik Trap": 1.6, "Boom Bap": 1.4, "Arabesk-Trap": 1.35, "Drill": 0.85 }
+        },
+        {
+            startYear: 2020, endYear: 2021,
+            name: "Drill Dalgası & Yeni Nesil",
+            streamScale: 17.0,
+            trends: { "Drill": 2.1, "Trap": 1.65, "Melodik Trap": 1.5, "Arabesk-Trap": 1.35, "Boom Bap": 0.85, "Battle": 0.8 }
+        },
+        {
+            startYear: 2022, endYear: 2023,
+            name: "Arabesk-Trap & Streaming Rekorları",
+            streamScale: 29.0,
+            trends: { "Arabesk-Trap": 2.05, "Melodik Trap": 1.85, "Drill": 1.65, "Trap": 1.5, "Boom Bap": 0.9, "Battle": 0.75 }
+        },
+        {
+            startYear: 2024, endYear: 2035,
+            name: "Hibrit Soundlar & Global Açılım",
+            streamScale: 45.0,
+            trends: { "Arabesk-Trap": 1.9, "Drill": 1.8, "Melodik Trap": 1.75, "Trap": 1.7, "Boom Bap": 1.3, "Battle": 0.95 }
+        }
+    ];
+
+    const TIMELINE_EVENTS = [
+        { year: 2015, month: 2, title: "2015 Yeraltı Sahnesi Hareketli!", body: "Kadıköy ve Kızılay'da freestyle kapışmaları ve ev stüdyosu kayıtları hız kazandı. Henüz büyük plak şirketleri rap'e mesafeli." },
+        { year: 2017, month: 5, title: "TARİHİ AN: Ezhel 'Müptezhel' Albümünü Yayınladı!", body: "Ankara'dan Ais Ezhel, 'Ezhel' adıyla 'Müptezhel' albümünü çıkardı! Trap soundu Türkiye'de ana akıma taşındı." },
+        { year: 2018, month: 2, title: "Gazapizm 'Heyecanı Yok' & Çukur Etkisi!", body: "Gazapizm'in 'Heyecanı Yok' parçası milyonlarca yeni dinleyiciyi Türkçe Rap ile tanıştırdı." },
+        { year: 2019, month: 7, title: "Susamam, Fight Kulüp & Mekanın Sahibi!", body: "2019 yazı Türkçe Rap tarihinin en yüksek gündemli ve en kaotik dönemine sahne oluyor!" },
+        { year: 2021, month: 3, title: "DRİLL PATLAMASI! Lvbel C5, Batuflex, Uzi, Çakal!", body: "808 slide bass'ler sokakları ele geçirdi! Drill Türkiye'nin yeni kralı oldu." },
+        { year: 2022, month: 6, title: "Blok3 & Semicenk ile Arabesk-Trap Rüzgarı", body: "Duygusal melodiler ve modern trap altyapıları Spotify Türkiye listelerinde rekor kırıyor." },
+        { year: 2024, month: 4, title: "Yeni Jenerasyon: Alba, Wegh, Poizi & Global Açılım", body: "Türkçe Rap artık Avrupa listelerinde kalıcı ve global işbirlikleri hızla artıyor." }
+    ];
+
+    const ARTISTS_DB = [
+        // 2015 Underground Stepping Stones (Crucial for early game progression)
+        { id: "ug_karga", name: "Karga MC (Kadıköy UG)", debut: 2015, tier: "Underground", style: "Boom Bap", pop: 12, baseFee: 350, bio: "Kadıköy'de ev stüdyosunda kayıt alan hırslı yeraltı MC'si." },
+        { id: "ug_siren", name: "Siren (Ankara UG)", debut: 2015, tier: "Underground", style: "Battle", pop: 16, baseFee: 500, bio: "Kızılay freestyle kapışmalarının tanınan ismi." },
+        { id: "ug_lodos", name: "Lodos (İzmir Trap UG)", debut: 2015, tier: "Underground", style: "Trap", pop: 20, baseFee: 700, bio: "İzmir'de yeni nesil trap beatler üzerine okuyan genç yetenek." },
+        { id: "ug_efkar", name: "Derman (Bursa Sokak)", debut: 2015, tier: "Underground", style: "Arabesk-Trap", pop: 25, baseFee: 950, bio: "Duygusal nakaratlarıyla YouTube'da yükselen yerel isim." },
+        { id: "ug_pusula", name: "Pusula (Eskişehir UG)", debut: 2015, tier: "Underground", style: "Boom Bap", pop: 30, baseFee: 1400, bio: "Bağımsız EP'leriyle yeraltı forumlarında adı geçen söz yazarı." },
+        { id: "ug_vortex", name: "Vortex (İstanbul Trap)", debut: 2015, tier: "Underground", style: "Melodik Trap", pop: 36, baseFee: 2100, bio: "SoundCloud ve YouTube'da yükselişe geçen genç prodüktör-rapçi." },
+
+        // 2015 Real Turkish Rap Roster
+        { id: "sagopa", name: "Sagopa Kajmer", debut: 2015, tier: "Efsane", style: "Boom Bap", pop: 92, baseFee: 45000, bio: "Melankolia'nın kurucusu, Türkçe Rap'in en köklü efsanelerinden." },
+        { id: "ceza", name: "Ceza", debut: 2015, tier: "Efsane", style: "Battle", pop: 94, baseFee: 50000, bio: "Yerli Plaka ve Holocaust ile Türkçe Rap'i dünyaya tanıtan üstat." },
+        { id: "sehinsah", name: "Şehinşah", debut: 2015, tier: "Ana Akım", style: "Trap", pop: 80, baseFee: 18000, bio: "Deneysel vokalleri ve lirikal zekasıyla her döneme damga vuran isim." },
+        { id: "hidra", name: "Hidra", debut: 2015, tier: "Ana Akım", style: "Battle", pop: 76, baseFee: 14000, bio: "Freestyle şampiyonu, sert punchline ve protest liriklerin güçlü sesi." },
+        { id: "allame", name: "Allame", debut: 2015, tier: "Ana Akım", style: "Boom Bap", pop: 75, baseFee: 13000, bio: "Batarya Records kurucusu, teknik flow ve prodüksiyon ustası." },
+        { id: "no1", name: "No.1", debut: 2015, tier: "Ana Akım", style: "Boom Bap", pop: 79, baseFee: 16000, bio: "İstanbul Trip üyesi, karanlık ve melankolik sokak hikayelerinin sesi." },
+        { id: "sansar", name: "Sansar Salvo", debut: 2015, tier: "Efsane", style: "Battle", pop: 77, baseFee: 15000, bio: "Kadıköy sokaklarının efsane ismi." },
+        { id: "patron", name: "Patron", debut: 2015, tier: "Yükselen", style: "Boom Bap", pop: 68, baseFee: 9000, bio: "PMC kurucusu, hem oldschool hem modern soundlara uyum sağlayan teknik MC." },
+        { id: "anil", name: "Anıl Piyancı", debut: 2015, tier: "Ana Akım", style: "Boom Bap", pop: 75, baseFee: 13500, bio: "Yeşil Oda'nın kurucusu." },
+        { id: "saniser", name: "Şanışer", debut: 2015, tier: "Ana Akım", style: "Arabesk-Trap", pop: 78, baseFee: 16500, bio: "Güçlü nakaratları ve toplumsal mesajlı projeleriyle tanınır." },
+        { id: "gazapizm", name: "Gazapizm", debut: 2015, tier: "Süperstar", style: "Boom Bap", pop: 85, baseFee: 26000, bio: "İzmir Argo'nun lideri." },
+        { id: "ezhel", name: "Ais Ezhel", debut: 2015, tier: "Süperstar", style: "Trap", pop: 93, baseFee: 40000, bio: "Ankara'nın yetiştirdiği dahi müzisyen. 2017'de Ezhel adıyla tarih yazacak." },
+        { id: "khontkar", name: "Khontkar", debut: 2015, tier: "Ana Akım", style: "Trap", pop: 78, baseFee: 17000, bio: "RedKeys Music kurucusu, Türkiye'de trap öncüsü." },
+        { id: "tepki", name: "Tepki", debut: 2015, tier: "Yükselen", style: "Trap", pop: 67, baseFee: 8500, bio: "MOB Entertainment kurucusu." },
+        { id: "ceg", name: "Ceg", debut: 2015, tier: "Ana Akım", style: "Trap", pop: 81, baseFee: 20000, bio: "Trapanasyon albümüyle zirveye oturan sivri dilli yıldız." },
+        { id: "server", name: "Server Uraz", debut: 2015, tier: "Yükselen", style: "Boom Bap", pop: 63, baseFee: 6500, bio: "Pit10 efsanesi ve Epidemik Yapım kurucusu." },
+
+        // 2017 - 2020 Wave
+        { id: "benfero", name: "Ben Fero", debut: 2018, tier: "Süperstar", style: "Trap", pop: 87, baseFee: 30000, bio: "Orman Kanunları albümüyle ana akım rap algısını değiştiren fenomen." },
+        { id: "motive", name: "Motive", debut: 2018, tier: "Süperstar", style: "Melodik Trap", pop: 86, baseFee: 28000, bio: "Makaveli ve Romantik albümleriyle zirveye oturan yıldız." },
+        { id: "uzi", name: "UZI", debut: 2019, tier: "Süperstar", style: "Drill", pop: 91, baseFee: 38000, bio: "Kan albümüyle streaming rekorları kıran yıldız." },
+        { id: "murda", name: "Murda", debut: 2019, tier: "Süperstar", style: "Melodik Trap", pop: 88, baseFee: 34000, bio: "Hollanda-Türkiye hattında yaz hitlerinin vazgeçilmez ismi." },
+        { id: "ati242", name: "Ati242", debut: 2019, tier: "Süperstar", style: "Trap", pop: 85, baseFee: 27000, bio: "Antalya çıkışlı modern yıldız." },
+
+        // 2021 Drill Wave
+        { id: "lvbelc5", name: "Lvbel C5", debut: 2021, tier: "Süperstar", style: "Drill", pop: 90, baseFee: 36000, bio: "TR Drill dalgasının lokomotifi." },
+        { id: "batuflex", name: "Batuflex", debut: 2021, tier: "Ana Akım", style: "Drill", pop: 82, baseFee: 21000, bio: "Dalga ve ralli ile Türkiye'de drill kültürünü patlatan öncü." },
+        { id: "cakal", name: "Çakal", debut: 2021, tier: "Süperstar", style: "Melodik Trap", pop: 88, baseFee: 32000, bio: "Viral hitlerle genç kuşağın en popüler figürlerinden." },
+        { id: "reckol", name: "Reckol", debut: 2021, tier: "Ana Akım", style: "Drill", pop: 80, baseFee: 19500, bio: "Melodik drill soundunun mimarlarından." },
+        { id: "aksan", name: "Aksan", debut: 2021, tier: "Yükselen", style: "Drill", pop: 72, baseFee: 11000, bio: "Teknik drill flowlarıyla tanınır." },
+
+        // 2022 - 2026+ Wave & Global Artists
+        { id: "blok3", name: "BLOK3", debut: 2022, tier: "Süperstar", style: "Arabesk-Trap", pop: 93, baseFee: 42000, bio: "Vur ve Affetmem ile Spotify listelerini altüst eden arabesk-trap kralı." },
+        { id: "semicenk", name: "Semicenk", debut: 2022, tier: "Süperstar", style: "Arabesk-Trap", pop: 91, baseFee: 38000, bio: "Duygusal vokaliyle hit makinesi." },
+        { id: "era7capone", name: "Era7capone", debut: 2023, tier: "Ana Akım", style: "Drill", pop: 83, baseFee: 22000, bio: "CISTAK ve sokak hitleriyle milyonlara ulaştı." },
+        { id: "alba", name: "Alba", debut: 2024, tier: "Yükselen", style: "Arabesk-Trap", pop: 75, baseFee: 13500, bio: "Yeni jenerasyonun duygusal sound temsilcisi." },
+        { id: "wegh", name: "Wegh", debut: 2024, tier: "Ana Akım", style: "Drill", pop: 79, baseFee: 17000, bio: "2024 çıkışıyla genç kitleyi yakalayan yeni nesil yıldız." },
+        { id: "poizi", name: "Poizi", debut: 2024, tier: "Yükselen", style: "Arabesk-Trap", pop: 76, baseFee: 14000, bio: "Akılda kalıcı melodileriyle listelerde tırmanan isim." },
+        { id: "global_central", name: "Central Cee (UK Global)", debut: 2021, tier: "Global", style: "Drill", pop: 97, baseFee: 85000, bio: "Londra çıkışlı global drill süperstarı.", isGlobal: true },
+        { id: "global_travis", name: "Travis Scott (US Global)", debut: 2016, tier: "Global", style: "Trap", pop: 99, baseFee: 130000, bio: "Dünya çapında stadyumları dolduran global trap ikonu.", isGlobal: true }
+    ];
+
+    const PRODUCERS = [
+        { id: "free", name: "Ücretsiz YouTube Type Beat", baseCost: 0, quality: 24, debut: 2015 },
+        { id: "ug_beat", name: "Underground Beatmaker (DM)", baseCost: 400, quality: 48, debut: 2015 },
+        { id: "pro_local", name: "Bağımsız Stüdyo Prodüktörü", baseCost: 1300, quality: 68, debut: 2015 },
+        { id: "da_poet", name: "Da Poet / Farazi Tarzı Ustalar", baseCost: 3800, quality: 84, debut: 2015 },
+        { id: "bugy", name: "Bugy / Artz (A-Class Hit)", baseCost: 8000, quality: 93, debut: 2017 },
+        { id: "global_prod", name: "Global Platinum Prodüktör (UK/US)", baseCost: 18000, quality: 99, debut: 2021 }
+    ];
+
+    const MIX_TIERS = [
+        { id: "bedroom", name: "Evde Kulaklıkla Mix (Ham)", baseCost: 0, quality: 20 },
+        { id: "hood_studio", name: "Mahalle Stüdyosu (Temel Mix)", baseCost: 450, quality: 52 },
+        { id: "pro_studio", name: "Profesyonel Stüdyo & Mastering", baseCost: 2000, quality: 80 },
+        { id: "analog_master", name: "Uluslararası Analog Mastering", baseCost: 5500, quality: 96 }
+    ];
+
+    const CLIP_TIERS = [
+        { id: "none", name: "Sadece Kapak Görseli (Klip Yok)", baseCost: 0, hype: 1.0 },
+        { id: "phone", name: "Sokakta Telefon / DSLR Çekimi", baseCost: 600, hype: 1.35 },
+        { id: "indie_dir", name: "Bağımsız Yönetmen & Kurgu", baseCost: 2800, hype: 1.85 },
+        { id: "cinematic", name: "Sinematik Klip + Viral PR", baseCost: 9000, hype: 2.65 }
+    ];
+
+    // Concerts now require minimum songs, minimum fans, upfront deposit, and preparation days!
+    const VENUES = [
+        {
+            id: "openmic", name: "Kadıköy / Kızılay Yeraltı Bar Gecesi",
+            minSongs: 1, minFans: 80, deposit: 450, maxTicketRevenue: 1150,
+            fanGain: 65, repGain: 2, energyCost: 25, prepDays: 4,
+            desc: "Küçük yeraltı sahnesi. En az 1 şarkın olmalı. Kapora öde, 4 gün içinde prova ve tanıtım yap."
+        },
+        {
+            id: "underground_club", name: "Underground Hip-Hop Jam (Ön Grup)",
+            minSongs: 2, minFans: 650, deposit: 1400, maxTicketRevenue: 3400,
+            fanGain: 240, repGain: 3, energyCost: 30, prepDays: 5,
+            desc: "250 kişilik kulüp gecesi. İyi prova yapmazsan seyirci sıkılır ve bilet geliri düşer."
+        },
+        {
+            id: "mid_club", name: "Şehir Kulübü Konseri (IF / Dorock)",
+            minSongs: 4, minFans: 4500, deposit: 5200, maxTicketRevenue: 12500,
+            fanGain: 850, repGain: 5, energyCost: 35, prepDays: 6,
+            desc: "Kendi adını afişe yazdırdığın ilk ciddi kulüp konseri."
+        },
+        {
+            id: "uni_fest", name: "Üniversite Bahar Şenliği & Hip-Hop Fest",
+            minSongs: 6, minFans: 22000, deposit: 16000, maxTicketRevenue: 39000,
+            fanGain: 3000, repGain: 7, energyCost: 40, prepDays: 7,
+            desc: "Binlerce gencin katıldığı festival sahnesi. Tam hazırlık gerektirir."
+        },
+        {
+            id: "harbiye", name: "Bostancı / Harbiye Açıkhava Konseri",
+            minSongs: 10, minFans: 90000, deposit: 55000, maxTicketRevenue: 135000,
+            fanGain: 10000, repGain: 12, energyCost: 45, prepDays: 8,
+            desc: "Türkiye'nin en prestijli açıkhava sahnesinde kapalı gişe dev prodüksiyon!"
+        },
+        {
+            id: "euro_tour", name: "Avrupa Turnesi (Berlin, Köln, Amsterdam)",
+            minSongs: 12, minFans: 250000, deposit: 135000, maxTicketRevenue: 340000,
+            fanGain: 28000, repGain: 16, energyCost: 50, prepDays: 10,
+            desc: "Gurbetçi dinleyiciler ve global sahnelerle büyük Avrupa turnesi!"
+        }
+    ];
+
+    const STAT_LABELS = {
+        lyrics: "Lirik & Kafiye",
+        flow: "Flow & Ritim",
+        delivery: "Delivery & Vokal",
+        beatEar: "Beat Kulağı",
+        stage: "Sahne Enerjisi",
+        discipline: "Stüdyo Disiplini",
+        network: "Network & Çevre",
+        charisma: "Karizma & İmaj"
+    };
+
+    const TRAINING_FOCUSES = [
+        { id: "lyrics", stat: "lyrics", name: "Söz Yazımı & Kafiye Defteri", desc: "Lirikaliteyi güçlendirir", icon: "✍️" },
+        { id: "flow", stat: "flow", name: "Metronom & Nefes / Flow", desc: "Ritim ve hız tekniğini keskinleştirir", icon: "⚡" },
+        { id: "delivery", stat: "delivery", name: "Vokal Koçluğu & Delivery", desc: "Ses rengi ve duygu aktarımını artırır", icon: "🎙️" },
+        { id: "beatEar", stat: "beatEar", name: "FL Studio & Beat Analizi", desc: "Altyapı uyumunu artırır", icon: "🎹" },
+        { id: "stage", stat: "stage", name: "Sahne & Freestyle Provası", desc: "Konser performansını zirveye taşır", icon: "🔥" },
+        { id: "network", stat: "network", name: "Stüdyo Ziyaretleri & Network", desc: "Feat ikna gücünü yükseltir", icon: "🌐" }
+    ];
+
+    const RANDOM_TITLES = [
+        "Karanlık Sokaklar", "Gece Yarısı Ekspresi", "Yeraltı Ruhu", "Siren Sesleri", "Beton Çiçekleri",
+        "Küllerimden", "808 Sendromu", "Duman Altı", "Son Kurşun", "Gölge Oyunu",
+        "Mahalle Baskısı", "Zirveye Doğru", "Kırık Plak", "Yalnız Kurt", "Ateş Hattı",
+        "İstanbul Geceleri", "Buz Gibi", "Sıfırdan Zirveye", "Kafam Dumanlı", "Kral Tahtı"
+    ];
+
+    // 5-Stage Music Career Milestones (20 Goals Total -> Complete all to win!)
+    const CAREER_GOAL_STAGES = [
+        {
+            stage: 1, title: "AŞAMA 1: YERALTI KIVILCIMI (2015–2016)",
+            goals: [
+                { id: "g_first_song", text: "İlk demo veya single parçanı stüdyoda kaydedip yayınla", check: g => g.songs.length >= 1 },
+                { id: "g_1k_streams", text: "Toplam 1.000 dijital dinlenmeye ulaş", check: g => getTotalStreams(g) >= 1000 },
+                { id: "g_first_gig", text: "Hazırlığını tamamlayıp zarar etmeden ilk konserini ver", check: g => g.successfulConcerts >= 1 },
+                { id: "g_ug_feat", text: "Piyasadaki bir rapçiyle ilk feat anlaşmanı yayınla", check: g => g.featsCompleted >= 1 }
+            ]
+        },
+        {
+            stage: 2, title: "AŞAMA 2: ŞEHİR EFSANESİ (2017–2018)",
+            goals: [
+                { id: "g_50k_streams", text: "Toplam 50.000 dinlenmeye ulaş", check: g => getTotalStreams(g) >= 50000 },
+                { id: "g_first_ep", text: "4 parçalık ilk EP çalışmanı yayınla", check: g => g.songs.some(s => s.format === "EP") },
+                { id: "g_pro_clip", text: "En az bağımsız yönetmen seviyesinde klipli bir parça çıkar", check: g => g.hasGoodClip },
+                { id: "g_25k_cash", text: "Kasanda ₺25.000 nakit birikime ulaş", check: g => g.money >= 25000 }
+            ]
+        },
+        {
+            stage: 3, title: "AŞAMA 3: ANA AKIM PATLAMASI (2019–2020)",
+            goals: [
+                { id: "g_1m_streams", text: "Toplam 1.000.000 dinlenme barajını aş", check: g => getTotalStreams(g) >= 1000000 },
+                { id: "g_atop_feat", text: "Ana Akım, Süperstar veya Efsane seviyesinde bir isimle feat at", check: g => g.hasMajorFeat },
+                { id: "g_first_album", text: "İlk tam stüdyo albümünü (Album) yayınla", check: g => g.songs.some(s => s.format === "Album") },
+                { id: "g_top10", text: "Bir şarkınla Türkiye Rap Top 10 listesine gir", check: g => g.enteredTop10 }
+            ]
+        },
+        {
+            stage: 4, title: "AŞAMA 4: YENİ DALGA & ZİRVE (2021–2023)",
+            goals: [
+                { id: "g_25m_streams", text: "Toplam 25.000.000 dinlenmeye ulaş", check: g => getTotalStreams(g) >= 25000000 },
+                { id: "g_harbiye", text: "Bostancı / Harbiye Açıkhava konserini başarıyla tamamla", check: g => g.playedHarbiye },
+                { id: "g_rep_75", text: "Piyasa Saygınlığını (Rep) 75 seviyesine çıkar", check: g => g.rep >= 75 },
+                { id: "g_quality_90", text: "90+ kalite puanına sahip bir başyapıt parça üret", check: g => g.songs.some(s => s.quality >= 90) }
+            ]
+        },
+        {
+            stage: 5, title: "AŞAMA 5: GLOBAL TÜRK YILDIZI (2024–2026+)",
+            goals: [
+                { id: "g_100m_streams", text: "Toplam 100.000.000+ global dinlenme efsanesine ulaş", check: g => getTotalStreams(g) >= 100000000 },
+                { id: "g_global_feat", text: "Global bir yabancı rapçiyle (Central Cee / Travis Scott) feat yayınla", check: g => g.hasGlobalFeat },
+                { id: "g_euro_tour", text: "Avrupa Turnesini başarıyla tamamla", check: g => g.playedEuroTour },
+                { id: "g_rep_92", text: "Saygınlığını 92+ yaparak Türkçe Rap Efsanesi unvanını kazan", check: g => g.rep >= 92 }
+            ]
+        }
+    ];
+
+    function getTotalStreams(g) {
+        return g.songs.reduce((acc, s) => acc + s.streams, 0);
+    }
+
+    // ============================================================================
+    // 4. SETUP & CHARACTER CREATION LOGIC
+    // ============================================================================
+    let setupState = {
+        pointsLeft: 8,
+        stats: {
+            lyrics: 5,
+            flow: 5,
+            delivery: 4,
+            beatEar: 4,
+            stage: 4,
+            discipline: 4,
+            network: 3,
+            charisma: 4
+        }
+    };
+
+    let game = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+        renderSkinSwatches();
+        renderAvatarSVG();
+        renderSetupStats();
+        syncSetupPreview();
+        if (localStorage.getItem('tr_rap_manager_save_v2')) {
+            document.getElementById('load-save-wrapper').classList.remove('hidden');
+        }
+    });
+
+    function setSetupSection(sec) {
+        ['career', 'appearance', 'skills'].forEach(s => {
+            const panel = document.getElementById(`setup-panel-${s}`);
+            const sideBtn = document.getElementById(`side-menu-${s}`);
+            const topBtn = document.getElementById(`top-nav-${s}`);
+            const active = s === sec;
+
+            if (panel) panel.classList.toggle('hidden', !active);
+            if (sideBtn) sideBtn.className = active ? "menu-item-active transition-all text-left" : "menu-item-inactive transition-all text-left";
+            if (topBtn) {
+                topBtn.className = active
+                    ? "font-bold text-studio-orange border-b-2 border-studio-orange pb-1"
+                    : "font-bold text-studio-muted hover:text-studio-ink pb-1 transition";
+            }
+        });
+    }
+
+    function syncSetupPreview() {
+        const name = (document.getElementById('setup-name').value.trim() || "EMREADY").toUpperCase();
+        const city = document.getElementById('setup-city').value;
+        const style = document.getElementById('setup-style').value;
+
+        document.getElementById('preview-badge-name').textContent = name;
+        document.getElementById('avatar-caption').textContent = `${city} • ${style}`;
+
+        const cityInfo = {
+            "İstanbul": "İstanbul bonusu: Stüdyo ve piyasaya yakın merkez (+1 Network).",
+            "Ankara": "Ankara bonusu: Güçlü lirikalite ve yeraltı disiplini (+1 Lirik).",
+            "İzmir": "İzmir bonusu: Akıcı flow ve sahne rahatlığı (+1 Flow).",
+            "Bursa": "Bursa bonusu: Duygusal vokal ve nakarat gücü (+1 Delivery).",
+            "Eskişehir": "Eskişehir bonusu: Battle enerjisi ve sahne özgüveni (+1 Sahne).",
+            "Adana": "Adana bonusu: Yüksek sokak karizması (+1 Karizma)."
+        };
+        document.getElementById('setup-city-info').textContent = cityInfo[city];
+    }
+
+    function renderSetupStats() {
+        const container = document.getElementById('setup-stats-list');
+        document.getElementById('points-left').textContent = setupState.pointsLeft;
+        container.innerHTML = Object.entries(setupState.stats).map(([key, val]) => `
+            <div class="flex items-center justify-between bg-studio-bg px-3 py-2 rounded-xl border border-studio-border">
+                <div>
+                    <div class="text-xs font-bold text-studio-ink">${STAT_LABELS[key]}</div>
+                    <div class="w-32 h-1.5 bg-studio-subtle rounded-full mt-1 overflow-hidden">
+                        <div class="h-full bg-studio-orange transition-all" style="width: ${(val / 20) * 100}%"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="adjustSetupStat('${key}', -1)" class="w-6 h-6 rounded-lg bg-white hover:bg-studio-subtle text-studio-ink font-bold text-xs border border-studio-border">-</button>
+                    <span class="w-5 text-center font-mono font-bold text-xs text-studio-orange">${val}</span>
+                    <button onclick="adjustSetupStat('${key}', 1)" class="w-6 h-6 rounded-lg bg-white hover:bg-studio-subtle text-studio-orange font-bold text-xs border border-studio-border">+</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function adjustSetupStat(key, delta) {
+        if (delta > 0 && setupState.pointsLeft <= 0) return;
+        if (delta < 0 && setupState.stats[key] <= 2) return;
+        if (delta > 0 && setupState.stats[key] >= 12) return;
+        setupState.stats[key] += delta;
+        setupState.pointsLeft -= delta;
+        renderSetupStats();
+    }
+
+    function showHowToPlayModal() {
+        openModal(
+            "NASIL OYNANIR? (2015–2026+ KURALLARI)",
+            `<div class="space-y-2.5 text-xs sm:text-sm">
+                <p><strong>1. Günlük & Haftalık Gerçekçi Tempo:</strong> Zaman artık gün gün akar. Her hafta <strong>₺650</strong> (yıllar ilerledikçe enflasyonla artar) kira ve stüdyo yaşam giderin kesilir.</p>
+                <p><strong>2. İflas Kuralı (-₺2.000):</strong> Bütçen -₺2.000 altına düşerse kariyerin biter. Başlangıçta nakit bitmemesi için <em>Antrenman & Günlük İş</em> sekmesinden ek iş yapabilirsin.</p>
+                <p><strong>3. Konserler Hazırlık İster:</strong> En az 1 şarkın olmadan konser alamazsın! Mekan kiraladıktan sonra konser gününe kadar <strong>Prova</strong> ve <strong>Tanıtım</strong> yapmazsan mekan boş kalır ve zarar edersin.</p>
+                <p><strong>4. 5 Aşamalı Müzik Hedefleri:</strong> 2015 yeraltı sahnesinden başlayıp 20 hedefi tamamladığında Global Efsane finaline ulaşırsın.</p>
+            </div>`
+        );
+    }
+
+    function startNewCareer() {
+        const name = document.getElementById('setup-name').value.trim() || "emready";
+        const city = document.getElementById('setup-city').value;
+        const style = document.getElementById('setup-style').value;
+
+        let stats = { ...setupState.stats };
+        if (city === "İstanbul") stats.network += 1;
+        if (city === "Ankara") stats.lyrics += 1;
+        if (city === "İzmir") stats.flow += 1;
+        if (city === "Bursa") stats.delivery += 1;
+        if (city === "Eskişehir") stats.stage += 1;
+        if (city === "Adana") stats.charisma += 1;
+
+        const artists = ARTISTS_DB.map(a => ({
+            ...a,
+            currentName: a.name,
+            relation: 0,
+            hasFeated: false
+        }));
+
+        game = {
+            name,
+            city,
+            style,
+            avatar: { ...avatarConfig },
+            year: 2015,
+            month: 0, // Ocak
+            day: 1,   // 1..28
+            totalDays: 1,
+            money: 3500,
+            weeklyExpenseBase: 650,
+            rep: 4,
+            fans: 50,
+            monthlyListeners: 0,
+            energy: 100,
+            stats,
+            trainingFocus: "lyrics",
+            trainingProgress: 0,
+            activeFeatArtistId: null,
+            scheduledConcert: null, // { venueId, venueName, targetDay, deposit, maxTicketRevenue, fanGain, repGain, energyCost, rehearsal, promo }
+            songs: [],
+            artists,
+            inbox: [],
+            selectedInboxId: null,
+            ledger: [{ date: "1 Ocak 2015", desc: "Başlangıç Sermayesi", amount: 3500 }],
+            triggeredEvents: [],
+            // Milestone tracking flags
+            successfulConcerts: 0,
+            featsCompleted: 0,
+            hasGoodClip: false,
+            hasMajorFeat: false,
+            hasGlobalFeat: false,
+            enteredTop10: false,
+            playedHarbiye: false,
+            playedEuroTour: false,
+            endlessMode: false
+        };
+
+        pushInbox({
+            sender: "Yeraltı Kayıt Odası",
+            tag: "KARİYER BAŞLANGICI",
+            title: `1 Ocak 2015: ${name}, ${city} Yeraltı Sahnesine Hoş Geldin!`,
+            body: `Cebinde ₺3.500 başlangıç paran var. Her 7 günde bir ₺650 kira ve temel yaşam giderin kesilecek; bakiyen -₺2.000 altına inerse iflas edip müziği bırakmak zorunda kalırsın.\n\nİlk Adımlar:\n1. 'Stüdyo & Şarkı Yap' sekmesinden ilk parçanı kaydet.\n2. Paran azalırsa 'Antrenman & Günlük İş' sekmesinden günlük ek iş yap.\n3. İlk parçanı çıkardıktan sonra 'Konser & Prova' sekmesinden yeraltı bar sahnesi kiralayıp prova yaparak gelir elde et!`,
+            unread: true
+        });
+
+        // Start background beat automatically on career launch user click (if valid MP3 URL is set)
+        if (!beatPlaying) startBeatLoop(false);
+
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        saveGame(false);
+        refreshAllUI();
+    }
+
+    function loadSavedGame() {
+        try {
+            const raw = localStorage.getItem('tr_rap_manager_save_v2');
+            if (!raw) return;
+            game = JSON.parse(raw);
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            refreshAllUI();
+            showToast("Kayıtlı kariyer yüklendi!", "emerald");
+        } catch (e) {
+            showToast("Kayıt dosyası okunamadı.", "red");
+        }
+    }
+
+    function saveGame(notify = true) {
+        if (!game) return;
+        localStorage.setItem('tr_rap_manager_save_v2', JSON.stringify(game));
+        if (notify) showToast("Kariyer kaydedildi.", "emerald");
+    }
+
+    function confirmReset() {
+        openModal(
+            "YENİ KARİYER BAŞLAT",
+            "<p>Mevcut kariyerini sıfırlayıp 2015 yılından yeni bir karakter oluşturmak istediğine emin misin?</p>",
+            `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-studio-subtle text-studio-ink text-xs font-bold">Vazgeç</button>
+             <button onclick="restartFromScratch()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Evet, Sıfırla</button>`
+        );
+    }
+
+    function restartFromScratch() {
+        localStorage.removeItem('tr_rap_manager_save_v2');
+        location.reload();
+    }
+
+    // ============================================================================
+    // 5. SLOWER STRATEGIC DAY-BY-DAY / WEEK-BY-WEEK SIMULATION ENGINE
+    // ============================================================================
+    function getCurrentEra() {
+        return ERAS.find(e => game.year >= e.startYear && game.year <= e.endYear) || ERAS[ERAS.length - 1];
+    }
+
+    function getInflation() {
+        return YEAR_INFLATION[game.year] || (28.0 + (game.year - 2026) * 5);
+    }
+
+    function getCareerRank() {
+        if (game.rep >= 90 && getTotalStreams(game) >= 50000000) return "Global Türk Yıldızı";
+        if (game.rep >= 72 && getTotalStreams(game) >= 5000000) return "Ana Akım Süperstar";
+        if (game.rep >= 45 && getTotalStreams(game) >= 500000) return "Ulusal Tanınan Rapçi";
+        if (game.rep >= 20 && getTotalStreams(game) >= 15000) return "Yükselen Yeraltı Yıldızı";
+        return "Underground Çaylak";
+    }
+
+    function advanceWeek() {
+        for (let i = 0; i < 7; i++) {
+            if (!game) return;
+            const halted = advanceDay(1, true);
+            if (halted) break;
+        }
+        refreshAllUI();
+        saveGame(false);
+    }
+
+    function advanceDay(days = 1, silent = false) {
+        for (let d = 0; d < days; d++) {
+            game.day += 1;
+            game.totalDays += 1;
+
+            let isNewMonth = false;
+            let isNewYear = false;
+
+            if (game.day > 28) {
+                game.day = 1;
+                game.month += 1;
+                isNewMonth = true;
+                if (game.month > 11) {
+                    game.month = 0;
+                    game.year += 1;
+                    isNewYear = true;
+                }
+            }
+
+            const era = getCurrentEra();
+            const inflation = getInflation();
+
+            // Historical Name Evolution (Ais Ezhel -> Ezhel in May 2017)
+            if (game.year === 2017 && game.month === 4 && game.day === 1) {
+                const ezhel = game.artists.find(a => a.id === "ezhel");
+                if (ezhel) { ezhel.currentName = "Ezhel"; ezhel.pop = 96; }
+            }
+
+            // Historical Events on 1st of month
+            if (game.day === 1) {
+                const ev = TIMELINE_EVENTS.find(e => e.year === game.year && e.month === (game.month + 1));
+                const evKey = `${game.year}-${game.month + 1}`;
+                if (ev && !game.triggeredEvents.includes(evKey)) {
+                    game.triggeredEvents.push(evKey);
+                    pushInbox({
+                        sender: "Türkçe Rap Arşivi",
+                        tag: "TARİHİ GELİŞME",
+                        title: ev.title,
+                        body: `${ev.body}\n\n🔥 Güncel Dönem: ${era.name} (Enflasyon: ${inflation.toFixed(1)}x)`,
+                        unread: true
+                    });
+                }
+            }
+
+            // New Year Artist Debuts
+            if (isNewYear) {
+                const newcomers = game.artists.filter(a => a.debut === game.year);
+                if (newcomers.length > 0) {
+                    pushInbox({
+                        sender: "Piyasa Radarı",
+                        tag: "YENİ DALGA",
+                        title: `${game.year} Yılında Yeni İsimler Sahneye Çıktı!`,
+                        body: `Yeni yılda piyasaya giren isimler:\n• ${newcomers.map(n => `${n.currentName} (${n.style})`).join("\n• ")}`,
+                        unread: true
+                    });
+                }
+            }
+
+            // Daily Training Progression (Gradual!)
+            const focusObj = TRAINING_FOCUSES.find(f => f.id === game.trainingFocus);
+            if (focusObj && game.energy >= 20) {
+                const discBonus = 1 + (game.stats.discipline / 30);
+                game.trainingProgress += (3.8 * discBonus);
+                if (game.trainingProgress >= 100) {
+                    game.trainingProgress -= 100;
+                    if (game.stats[focusObj.stat] < 20) {
+                        game.stats[focusObj.stat] += 1;
+                        if (!silent) showToast(`Gelişim! ${STAT_LABELS[focusObj.stat]} +1 yükseldi (${game.stats[focusObj.stat]}/20)`, "emerald");
+                    }
+                }
+            }
+
+            // Slow daily energy recovery (+6%)
+            game.energy = Math.min(100, game.energy + 6);
+
+            // Daily Song Streams & Royalties
+            let dailyStreams = 0;
+            let dailyRoyalty = 0;
+
+            game.songs.forEach(song => {
+                if (song.hype > 0.03) {
+                    const trendMult = era.trends[song.genre] || 1.0;
+                    const raw = Math.floor(song.basePotential * song.hype * trendMult * (0.85 + Math.random() * 0.3));
+                    song.streams += raw;
+                    dailyStreams += raw;
+
+                    const perStreamTL = 0.005 * Math.pow(inflation, 0.72);
+                    const earned = Math.floor(raw * perStreamTL);
+                    song.revenue += earned;
+                    dailyRoyalty += earned;
+
+                    // Decay daily
+                    song.hype *= (song.format === "Album" ? 0.985 : 0.976);
+                }
+            });
+
+            if (dailyRoyalty > 0) {
+                game.money += dailyRoyalty;
+            }
+
+            if (dailyStreams > 0) {
+                const fanGain = Math.floor(dailyStreams * 0.015);
+                game.fans += fanGain;
+                game.monthlyListeners = Math.floor(game.monthlyListeners * 0.92 + (dailyStreams * 18) * 0.08);
+            }
+
+            // Check Scheduled Concert Day!
+            if (game.scheduledConcert && game.totalDays >= game.scheduledConcert.targetDay) {
+                resolveScheduledConcert();
+            }
+
+            // Weekly Living & Studio Overhead Expenses (Every 7 days!)
+            if (game.totalDays % 7 === 0) {
+                const weeklyCost = Math.floor(game.weeklyExpenseBase * inflation);
+                game.money -= weeklyCost;
+                addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, "Haftalık Kira, Fatura & Yaşam Gideri", -weeklyCost);
+
+                if (dailyRoyalty > 0) {
+                    addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, "Haftalık Streaming Telif Geliri", dailyRoyalty * 5);
+                }
+
+                // Low Cash Warning
+                const bankruptcyLimit = Math.floor(-2000 * Math.pow(inflation, 0.65));
+                if (game.money < 0 && game.money >= bankruptcyLimit) {
+                    showToast(`⚠️ Dikkat! Kasan ekside (₺${game.money.toLocaleString('tr-TR')}). İflas sınırı: ₺${bankruptcyLimit.toLocaleString('tr-TR')}`, "red");
+                }
+
+                // BANKRUPTCY GAME OVER CHECK!
+                if (game.money < bankruptcyLimit) {
+                    triggerGameOverBankruptcy(bankruptcyLimit);
+                    return true;
+                }
+            }
+
+            // Random Industry Event (5% per day)
+            if (Math.random() < 0.05) {
+                triggerRandomDailyEvent();
+            }
+
+            // Check if all 20 Music Career Goals are completed!
+            if (!game.endlessMode && checkAllGoalsCompleted()) {
+                triggerCareerVictory();
+                return true;
+            }
+        }
+
+        if (!silent) {
+            refreshAllUI();
+            saveGame(false);
+        }
+        return false;
+    }
+
+    function addLedger(date, desc, amount) {
+        game.ledger.unshift({ date, desc, amount });
+        if (game.ledger.length > 35) game.ledger.pop();
+    }
+
+    // ============================================================================
+    // 6. BANKRUPTCY (GAME OVER) & CAREER VICTORY SCREENS
+    // ============================================================================
+    function triggerGameOverBankruptcy(limit) {
+        saveGame(false);
+        const overlay = document.getElementById('endgame-overlay');
+        document.getElementById('endgame-badge').className = "inline-block px-4 py-1 rounded-full bg-red-100 text-red-700 font-mono text-xs font-bold uppercase tracking-widest";
+        document.getElementById('endgame-badge').textContent = "KARİYER SONA ERDİ • İFLAS";
+        document.getElementById('endgame-title').textContent = "EKONOMİK İFLAS";
+        document.getElementById('endgame-reason').textContent = `${game.year} yılında kasa bakiyen ₺${game.money.toLocaleString('tr-TR')} seviyesine gerileyerek ₺${limit.toLocaleString('tr-TR')} iflas sınırını aştı. Kira ve stüdyo masraflarını ödeyemediğin için mikrofonu asıp tam zamanlı bir işe girmek zorunda kaldın.`;
+
+        document.getElementById('endgame-stats').innerHTML = `
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Ulaşılan Yıl</span><strong class="font-mono text-lg text-studio-ink">${game.year}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Toplam Dinlenme</span><strong class="font-mono text-lg text-studio-orange">${getTotalStreams(game).toLocaleString('tr-TR')}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Çıkan Parça</span><strong class="font-mono text-lg text-studio-ink">${game.songs.length}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Saygınlık</span><strong class="font-mono text-lg text-studio-ink">${game.rep} / 100</strong></div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function checkAllGoalsCompleted() {
+        let total = 0;
+        let done = 0;
+        CAREER_GOAL_STAGES.forEach(st => {
+            st.goals.forEach(gl => {
+                total++;
+                if (gl.check(game)) done++;
+            });
+        });
+        return done === total;
+    }
+
+    function triggerCareerVictory() {
+        game.endlessMode = true;
+        saveGame(false);
+        const overlay = document.getElementById('endgame-overlay');
+        document.getElementById('endgame-badge').className = "inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 font-mono text-xs font-bold uppercase tracking-widest";
+        document.getElementById('endgame-badge').textContent = "TÜM MÜZİK HEDEFLERİ TAMAMLANDI • ZAFER";
+        document.getElementById('endgame-title').textContent = "TÜRKÇE RAP EFSANESİ!";
+        document.getElementById('endgame-reason').textContent = `2015 yılında ${game.city} yeraltı sahnesinden başlattığın yolculukta tüm müzik kariyer hedeflerini tamamladın! Artık hem Türkiye'nin hem de global sahnelerin yaşayan efsanesisin.`;
+
+        document.getElementById('endgame-stats').innerHTML = `
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Zirve Yılı</span><strong class="font-mono text-lg text-studio-ink">${game.year}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Toplam Dinlenme</span><strong class="font-mono text-lg text-emerald-700">${getTotalStreams(game).toLocaleString('tr-TR')}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Kasa Bakiyesi</span><strong class="font-mono text-lg text-studio-ink">₺${game.money.toLocaleString('tr-TR')}</strong></div>
+            <div><span class="text-[10px] text-studio-muted block uppercase font-bold">Saygınlık</span><strong class="font-mono text-lg text-studio-orange">${game.rep} / 100</strong></div>
+        `;
+
+        document.getElementById('endgame-actions').innerHTML = `
+            <button onclick="continueEndlessMode()" class="px-6 py-3.5 rounded-xl bg-studio-ink hover:bg-neutral-800 text-white font-display text-xl tracking-wider uppercase transition">
+                SONSUZ MODDA DEVAM ET →
+            </button>
+            <button onclick="restartFromScratch()" class="px-6 py-3.5 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white font-display text-xl tracking-wider uppercase transition">
+                YENİ KARİYER BAŞLAT
+            </button>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function continueEndlessMode() {
+        const overlay = document.getElementById('endgame-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        refreshAllUI();
+    }
+
+    // ============================================================================
+    // 7. CONCERT BOOKING, REHEARSAL & PROMO SYSTEM (NO FREE WINS!)
+    // ============================================================================
+    function bookConcert(venueId) {
+        const venue = VENUES.find(v => v.id === venueId);
+        if (!venue) return;
+
+        if (game.scheduledConcert) {
+            showToast("Zaten planlanmış bir konserin var! Önce onu tamamla.", "amber");
+            return;
+        }
+        if (game.songs.length < venue.minSongs) {
+            showToast(`Repertuvar yetersiz! Bu mekan için en az ${venue.minSongs} yayınlanmış şarkın olmalı.`, "red");
+            return;
+        }
+        if (game.fans < venue.minFans) {
+            showToast(`Kitlen yetersiz! En az ${venue.minFans.toLocaleString('tr-TR')} takipçin olmalı.`, "red");
+            return;
+        }
+
+        const inflation = getInflation();
+        const depositCost = Math.floor(venue.deposit * inflation);
+
+        if (game.money < depositCost) {
+            showToast(`Mekan kaporası için en az ₺${depositCost.toLocaleString('tr-TR')} nakit gerekiyor!`, "red");
+            return;
+        }
+
+        game.money -= depositCost;
+        addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, `Konser Mekan Kaporası: ${venue.name}`, -depositCost);
+
+        game.scheduledConcert = {
+            venueId: venue.id,
+            venueName: venue.name,
+            targetDay: game.totalDays + venue.prepDays,
+            prepDays: venue.prepDays,
+            deposit: depositCost,
+            maxTicketRevenue: Math.floor(venue.maxTicketRevenue * inflation),
+            fanGain: venue.fanGain,
+            repGain: venue.repGain,
+            energyCost: venue.energyCost,
+            rehearsal: 0, // 0 to 100
+            promo: 0      // 0 to 100
+        };
+
+        refreshAllUI();
+        saveGame(false);
+        showToast(`${venue.name} için tarih alındı! Şimdi Prova ve Bilet Tanıtımı yapmalısın.`, "emerald");
+    }
+
+    function doConcertRehearsal() {
+        if (!game.scheduledConcert) return;
+        if (game.energy < 20) {
+            showToast("Prova yapmak için enerjin yetersiz! Önce dinlen.", "red");
+            return;
+        }
+        game.energy -= 20;
+        const stageBonus = 25 + Math.floor(game.stats.stage * 1.5);
+        game.scheduledConcert.rehearsal = Math.min(100, game.scheduledConcert.rehearsal + stageBonus);
+        showToast(`Sahne provası yapıldı! Hazırlık: %${game.scheduledConcert.rehearsal}`, "emerald");
+        advanceDay(1);
+    }
+
+    function doConcertPromo() {
+        if (!game.scheduledConcert) return;
+        const inflation = getInflation();
+        const promoCost = Math.floor(220 * inflation);
+        if (game.money < promoCost) {
+            showToast(`Afiş ve sosyal medya tanıtımı için ₺${promoCost.toLocaleString('tr-TR')} gerekiyor!`, "red");
+            return;
+        }
+        if (game.energy < 10) {
+            showToast("Enerjin çok düşük!", "red");
+            return;
+        }
+        game.money -= promoCost;
+        game.energy -= 10;
+        addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, `Konser Bilet Tanıtımı`, -promoCost);
+
+        const netBonus = 28 + Math.floor(game.stats.charisma * 1.4);
+        game.scheduledConcert.promo = Math.min(100, game.scheduledConcert.promo + netBonus);
+        showToast(`Bilet tanıtımı yapıldı! Satış ivmesi: %${game.scheduledConcert.promo}`, "emerald");
+        advanceDay(1);
+    }
+
+    function resolveScheduledConcert() {
+        const sc = game.scheduledConcert;
+        game.scheduledConcert = null;
+
+        // Calculate attendance & performance score from Rehearsal + Promo + Energy
+        const prepScore = (sc.rehearsal * 0.5) + (sc.promo * 0.5);
+        const energyFactor = game.energy >= sc.energyCost ? 1.0 : 0.65;
+        const finalQuality = (prepScore / 100) * energyFactor;
+
+        game.energy = Math.max(0, game.energy - sc.energyCost);
+
+        const ticketIncome = Math.floor(sc.maxTicketRevenue * finalQuality * (1 + game.stats.stage / 40));
+        const netProfit = ticketIncome - sc.deposit;
+
+        game.money += ticketIncome;
+        addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, `Konser Bilet Hasılatı: ${sc.venueName}`, ticketIncome);
+
+        if (netProfit > 0 && finalQuality >= 0.45) {
+            const fansWon = Math.floor(sc.fanGain * finalQuality);
+            game.fans += fansWon;
+            game.rep = Math.min(100, game.rep + sc.repGain);
+            game.successfulConcerts += 1;
+            if (sc.venueId === "harbiye") game.playedHarbiye = true;
+            if (sc.venueId === "euro_tour") game.playedEuroTour = true;
+
+            pushInbox({
+                sender: "Sahne & Bilet Gişesi",
+                tag: "BAŞARILI KONSER",
+                title: `${sc.venueName} Konseri Harika Geçti! (+₺${netProfit.toLocaleString('tr-TR')} Net Kâr)`,
+                body: `Hazırlık ve tanıtım emeğinin karşılığını aldın!\n\n🎟️ Bilet Hasılatı: ₺${ticketIncome.toLocaleString('tr-TR')}\n💸 Ödenen Kapora: -₺${sc.deposit.toLocaleString('tr-TR')}\n💰 Net Kâr: +₺${netProfit.toLocaleString('tr-TR')}\n👥 Yeni Takipçi: +${fansWon.toLocaleString('tr-TR')} (+${sc.repGain} Rep)`,
+                unread: true
+            });
+            showToast(`Konser başarılı! Net kâr: +₺${netProfit.toLocaleString('tr-TR')}`, "emerald");
+        } else {
+            // Flop concert! Lose money and reputation!
+            game.rep = Math.max(0, game.rep - 2);
+            pushInbox({
+                sender: "Sahne & Bilet Gişesi",
+                tag: "KONSER ZARARI",
+                title: `${sc.venueName} Boş Kaldı! (Net Zarar: ₺${Math.abs(netProfit).toLocaleString('tr-TR')})`,
+                body: `Yeterli prova (%${sc.rehearsal}) veya bilet tanıtımı (%${sc.promo}) yapmadan sahneye çıktığın için salon dolmadı!\n\n🎟️ Bilet Geliri: ₺${ticketIncome.toLocaleString('tr-TR')}\n💸 Mekan Kaporası: -₺${sc.deposit.toLocaleString('tr-TR')}\n📉 Net Zarar: -₺${Math.abs(netProfit).toLocaleString('tr-TR')} (-2 Rep)`,
+                unread: true
+            });
+            showToast(`Konser zarar etti! Yeterli prova/tanıtım yapmadın.`, "red");
+        }
+    }
+
+    // ============================================================================
+    // 8. STUDIO, FEAT, TRAINING & SIDE HUSTLE ACTIONS
+    // ============================================================================
+    function generateRandomSongTitle() {
+        document.getElementById('song-title').value = RANDOM_TITLES[Math.floor(Math.random() * RANDOM_TITLES.length)];
+    }
+
+    function populateStudioDropdowns() {
+        if (!game) return;
+        const inflation = getInflation();
+        const beatSel = document.getElementById('song-beat');
+        const mixSel = document.getElementById('song-mix');
+        const clipSel = document.getElementById('song-clip');
+        const dissSel = document.getElementById('song-diss-target');
+
+        const prevBeat = beatSel.value;
+        const prevMix = mixSel.value;
+        const prevClip = clipSel.value;
+
+        beatSel.innerHTML = PRODUCERS.filter(p => p.debut <= game.year).map(p => {
+            const cost = Math.floor(p.baseCost * inflation);
+            return `<option value="${p.id}">${p.name} (Kalite: ${p.quality} • ₺${cost.toLocaleString('tr-TR')})</option>`;
+        }).join('');
+        if (prevBeat) beatSel.value = prevBeat;
+
+        mixSel.innerHTML = MIX_TIERS.map(m => {
+            const cost = Math.floor(m.baseCost * inflation);
+            return `<option value="${m.id}">${m.name} (₺${cost.toLocaleString('tr-TR')})</option>`;
+        }).join('');
+        if (prevMix) mixSel.value = prevMix;
+
+        clipSel.innerHTML = CLIP_TIERS.map(c => {
+            const cost = Math.floor(c.baseCost * inflation);
+            return `<option value="${c.id}">${c.name} (₺${cost.toLocaleString('tr-TR')})</option>`;
+        }).join('');
+        if (prevClip) clipSel.value = prevClip;
+
+        const activeArtists = game.artists.filter(a => a.debut <= game.year);
+        dissSel.innerHTML = activeArtists.map(a => `<option value="${a.id}">${a.currentName} (${a.tier})</option>`).join('');
+
+        updateStudioCost();
+    }
+
+    function updateStudioCost() {
+        if (!game) return;
+        const inflation = getInflation();
+        const format = document.getElementById('song-format').value;
+        const genre = document.getElementById('song-genre').value;
+        const beat = PRODUCERS.find(p => p.id === document.getElementById('song-beat').value) || PRODUCERS[0];
+        const mix = MIX_TIERS.find(m => m.id === document.getElementById('song-mix').value) || MIX_TIERS[0];
+        const clip = CLIP_TIERS.find(c => c.id === document.getElementById('song-clip').value) || CLIP_TIERS[0];
+
+        document.getElementById('diss-target-wrapper').classList.toggle('hidden', format !== 'Diss');
+
+        let formatMult = format === "EP" ? 2.4 : (format === "Album" ? 4.5 : 1);
+        const totalCost = Math.floor((beat.baseCost + mix.baseCost + clip.baseCost) * inflation * formatMult);
+        document.getElementById('studio-total-cost').textContent = `₺${totalCost.toLocaleString('tr-TR')}`;
+
+        const featBox = document.getElementById('studio-feat-status');
+        if (game.activeFeatArtistId) {
+            const fa = game.artists.find(a => a.id === game.activeFeatArtistId);
+            featBox.innerHTML = `<span class="text-emerald-700 font-bold">✅ ${fa.currentName}</span> bu parçada konuk sanatçı olarak yer alacak!`;
+        } else {
+            featBox.textContent = "Şu an aktif bir feat anlaşman yok (Solo parça).";
+        }
+
+        const era = getCurrentEra();
+        const trendMult = era.trends[genre] || 1.0;
+        const skillAvg = (game.stats.lyrics + game.stats.flow + game.stats.delivery + game.stats.beatEar) / 4;
+        const estQuality = Math.min(99, Math.floor((skillAvg * 3.3) + (beat.quality * 0.25) + (mix.quality * 0.18)));
+
+        document.getElementById('studio-analysis').innerHTML = `
+            <div class="flex justify-between py-1.5 border-b border-studio-border">
+                <span class="text-studio-muted">Tahmini Parça Kalitesi:</span>
+                <span class="font-mono font-bold text-studio-ink">${estQuality} / 100</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-studio-border">
+                <span class="text-studio-muted">${game.year} "${genre}" Trendi:</span>
+                <span class="font-mono font-bold ${trendMult >= 1.6 ? 'text-emerald-700' : 'text-studio-orange'}">${trendMult.toFixed(2)}x</span>
+            </div>
+            <div class="flex justify-between py-1.5">
+                <span class="text-studio-muted">Mevcut Enerji:</span>
+                <span class="font-mono font-bold ${game.energy < 25 ? 'text-red-600' : 'text-emerald-700'}">${game.energy}%</span>
+            </div>
+        `;
+    }
+
+    function releaseTrack() {
+        const titleInput = document.getElementById('song-title').value.trim();
+        const title = titleInput || RANDOM_TITLES[Math.floor(Math.random() * RANDOM_TITLES.length)];
+        const format = document.getElementById('song-format').value;
+        const genre = document.getElementById('song-genre').value;
+        const beat = PRODUCERS.find(p => p.id === document.getElementById('song-beat').value) || PRODUCERS[0];
+        const mix = MIX_TIERS.find(m => m.id === document.getElementById('song-mix').value) || MIX_TIERS[0];
+        const clip = CLIP_TIERS.find(c => c.id === document.getElementById('song-clip').value) || CLIP_TIERS[0];
+
+        const inflation = getInflation();
+        let formatMult = format === "EP" ? 2.4 : (format === "Album" ? 4.5 : 1);
+        const totalCost = Math.floor((beat.baseCost + mix.baseCost + clip.baseCost) * inflation * formatMult);
+
+        if (game.money < totalCost) {
+            showToast("Bu prodüksiyon için bütçen yetersiz!", "red");
+            return;
+        }
+        if (game.energy < 25) {
+            showToast("Enerjin çok düşük! Stüdyoya girmeden önce dinlenmelisin.", "red");
+            return;
+        }
+
+        game.money -= totalCost;
+        game.energy -= 25;
+        if (totalCost > 0) {
+            addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, `Stüdyo Prodüksiyon: ${title}`, -totalCost);
+        }
+
+        if (clip.id === "indie_dir" || clip.id === "cinematic") {
+            game.hasGoodClip = true;
+        }
+
+        const era = getCurrentEra();
+        const skillScore = (game.stats.lyrics * 1.1 + game.stats.flow * 1.1 + game.stats.delivery + game.stats.beatEar * 0.9) * 2.1;
+        const quality = Math.min(99, Math.max(15, Math.floor((skillScore * 0.55) + (beat.quality * 0.25) + (mix.quality * 0.20) + (Math.random() * 8 - 4))));
+
+        let featArtist = null;
+        let featBoost = 1.0;
+        let displayTitle = title;
+
+        if (game.activeFeatArtistId) {
+            featArtist = game.artists.find(a => a.id === game.activeFeatArtistId);
+            if (featArtist) {
+                displayTitle = `${title} (feat. ${featArtist.currentName})`;
+                featBoost = 1 + (featArtist.pop / 42);
+                featArtist.hasFeated = true;
+                game.featsCompleted += 1;
+                if (["Ana Akım", "Süperstar", "Efsane"].includes(featArtist.tier)) game.hasMajorFeat = true;
+                if (featArtist.isGlobal) game.hasGlobalFeat = true;
+                game.activeFeatArtistId = null;
+            }
+        }
+
+        if (format === "Diss") {
+            const target = game.artists.find(a => a.id === document.getElementById('song-diss-target').value);
+            if (target) {
+                displayTitle = `${title} (${target.currentName} Diss)`;
+                target.relation = Math.max(-100, target.relation - 45);
+                featBoost *= 1.5;
+            }
+        }
+
+        const basePotential = Math.floor(
+            (45 + game.fans * 0.14 + (game.rep * 14)) *
+            (quality / 45) *
+            clip.hype *
+            featBoost *
+            formatMult *
+            Math.sqrt(era.streamScale)
+        );
+
+        const initialDrop = Math.floor(basePotential * 2.2);
+        const newSong = {
+            id: "song_" + Date.now(),
+            title: displayTitle,
+            format,
+            genre,
+            quality,
+            releaseDate: `${game.day} ${MONTHS_TR[game.month]} ${game.year}`,
+            streams: initialDrop,
+            revenue: 0,
+            basePotential,
+            hype: 1.4
+        };
+
+        game.songs.unshift(newSong);
+
+        const repGain = Math.max(1, Math.floor((quality / 30) * (featArtist ? 1.6 : 1) * (format === "Album" ? 2 : 1)));
+        const fanGain = Math.floor(initialDrop * 0.12);
+        game.rep = Math.min(100, game.rep + repGain);
+        game.fans += fanGain;
+        game.monthlyListeners += Math.floor(initialDrop * 0.8);
+
+        document.getElementById('song-title').value = '';
+
+        pushInbox({
+            sender: "Dijital Dağıtım",
+            tag: "YENİ YAYIN",
+            title: `"${displayTitle}" Yayında! (Kalite: ${quality}/100)`,
+            body: `Parçan tüm platformlarda yayınlandı!\n\n📊 Kalite: ${quality}/100\n🎧 İlk Gün Dinlenmesi: ${initialDrop.toLocaleString('tr-TR')}\n⭐ Saygınlık: +${repGain} Rep (+${fanGain.toLocaleString('tr-TR')} Takipçi)`,
+            unread: true
+        });
+
+        advanceDay(1, true);
+        refreshAllUI();
+        saveGame(false);
+        switchTab('discography');
+        showToast(`"${displayTitle}" yayınlandı!`, "emerald");
+    }
+
+    function proposeFeat(artistId) {
+        const artist = game.artists.find(a => a.id === artistId);
+        if (!artist) return;
+
+        const inflation = getInflation();
+        const fee = Math.floor(artist.baseFee * inflation);
+
+        if (game.activeFeatArtistId === artist.id) {
+            showToast(`${artist.currentName} ile zaten aktif bir feat anlaşman var!`, "cyan");
+            return;
+        }
+
+        const playerClout = game.rep + (game.stats.network * 1.6) + (game.stats.charisma * 0.9) + (artist.relation * 0.25);
+        const requiredClout = artist.pop * 0.74;
+
+        if (playerClout < requiredClout) {
+            openModal(
+                "❌ FEAT TEKLİFİ REDDEDİLDİ",
+                `<p class="text-red-600 font-bold">${artist.currentName} teklifini geri çevirdi: "Şu an sadece kendi ligimizdeki isimlerle stüdyoya giriyoruz."</p>
+                 <div class="p-3 rounded-xl bg-studio-bg border border-studio-border text-xs space-y-1">
+                    <div><strong>Sanatçı Popülerliği:</strong> ${artist.pop} / 100</div>
+                    <div><strong>Senin Etki Gücün (Rep + Network + Karizma):</strong> ${Math.floor(playerClout)} / ${Math.floor(requiredClout)}</div>
+                 </div>`
+            );
+            return;
+        }
+
+        if (game.money < fee) {
+            openModal(
+                "💸 YETERSİZ BÜTÇE",
+                `<p><strong>${artist.currentName}</strong> feat ücreti olarak <strong class="font-mono text-studio-orange">₺${fee.toLocaleString('tr-TR')}</strong> talep ediyor. Mevcut kasan: ₺${game.money.toLocaleString('tr-TR')}</p>`
+            );
+            return;
+        }
+
+        openModal(
+            `🤝 ${artist.currentName} FEAT ANLAŞMASI`,
+            `<p><strong>${artist.currentName}</strong> (${artist.tier} • ${artist.style}) seninle ortak parça yapmayı kabul etti!</p>
+             <div class="p-3 rounded-xl bg-studio-bg border border-studio-border text-xs space-y-1">
+                <div><strong>Feat Ücreti:</strong> <span class="font-mono font-bold text-studio-orange">₺${fee.toLocaleString('tr-TR')}</span></div>
+                <div>Anlaşma sonrası Stüdyo sekmesinde çıkaracağın ilk parçaya otomatik eklenecek.</div>
+             </div>`,
+            `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-studio-subtle text-studio-ink text-xs font-bold">İptal</button>
+             <button onclick="confirmFeatDeal('${artist.id}', ${fee})" class="px-4 py-2 rounded-xl bg-studio-orange text-white text-xs font-bold">İmzala (-₺${fee.toLocaleString('tr-TR')})</button>`
+        );
+    }
+
+    function confirmFeatDeal(artistId, fee) {
+        const artist = game.artists.find(a => a.id === artistId);
+        if (!artist || game.money < fee) return;
+        game.money -= fee;
+        game.activeFeatArtistId = artist.id;
+        artist.relation = Math.min(100, artist.relation + 15);
+        addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, `Feat Anlaşması: ${artist.currentName}`, -fee);
+        closeModal();
+        refreshAllUI();
+        saveGame(false);
+        showToast(`${artist.currentName} ile el sıkışıldı!`, "emerald");
+    }
+
+    function setTrainingFocus(id) {
+        game.trainingFocus = id;
+        refreshAllUI();
+        saveGame(false);
+    }
+
+    function restDay() {
+        if (game.energy >= 95) {
+            showToast("Enerjin zaten tam!", "cyan");
+            return;
+        }
+        game.energy = Math.min(100, game.energy + 30);
+        advanceDay(1);
+        showToast("Evde dinlendin (+30% Enerji).", "emerald");
+    }
+
+    function workSideHustle() {
+        if (game.rep >= 45) {
+            showToast("Artık tanınan bir rapçisin, kuryelik yapmana gerek kalmadı!", "amber");
+            return;
+        }
+        if (game.energy < 25) {
+            showToast("Çalışmak için çok yorgunsun! Önce dinlen.", "red");
+            return;
+        }
+        const inflation = getInflation();
+        const pay = Math.floor(240 * Math.pow(inflation, 0.85));
+        game.money += pay;
+        game.energy -= 25;
+        addLedger(`${game.day} ${MONTHS_TR[game.month]} ${game.year}`, "Günlük Ek İş / Kuryelik Kazancı", pay);
+        advanceDay(1);
+        showToast(`Ek iş vardiyası tamamlandı: +₺${pay.toLocaleString('tr-TR')}`, "emerald");
+    }
+
+    function triggerRandomDailyEvent() {
+        const inflation = getInflation();
+        const activeArtists = game.artists.filter(a => a.debut <= game.year);
+        const host = activeArtists.filter(a => a.pop <= game.rep + 28)[0] || activeArtists[0];
+
+        if (Math.random() < 0.5 && host) {
+            pushInbox({
+                sender: host.currentName,
+                tag: "STÜDYO DAVETİ",
+                title: `${host.currentName}: "Akşam freestyle oturumu var, gelir misin?"`,
+                body: `Selam ${game.name}, mahalle stüdyosunda toplanıyoruz. Hem çevre edinir hem de mikrofon pasını atarsın.`,
+                unread: true,
+                choices: [
+                    { label: "Katıl (-15 Enerji, +1 Rep, +Network)", actionId: "cypher_yes", payload: { artistId: host.id } },
+                    { label: "Evde Dinlen (+10 Enerji)", actionId: "cypher_no", payload: {} }
+                ]
+            });
+        } else if (game.songs.length > 0) {
+            const s = game.songs[0];
+            const bonus = Math.floor(120 + game.rep * 15);
+            s.hype += 0.45;
+            game.fans += bonus;
+            pushInbox({
+                sender: "Sosyal Medya Radarı",
+                tag: "PAYLAŞIM DALGASI",
+                title: `"${s.title}" Forumlarda ve Sosyal Medyada Konuşuluyor!`,
+                body: `Parçan yeni dinleyicilerin keşfetine düştü (+${bonus.toLocaleString('tr-TR')} Takipçi).`,
+                unread: true
+            });
+        }
+    }
+
+    function handleInboxChoice(msgId, idx) {
+        const msg = game.inbox.find(m => m.id === msgId);
+        if (!msg || msg.resolved) return;
+        const c = msg.choices[idx];
+        msg.resolved = true;
+        msg.chosenLabel = c.label;
+
+        if (c.actionId === "cypher_yes") {
+            game.energy = Math.max(0, game.energy - 15);
+            game.rep = Math.min(100, game.rep + 1);
+            game.stats.network = Math.min(20, game.stats.network + 1);
+            const art = game.artists.find(a => a.id === c.payload.artistId);
+            if (art) art.relation += 10;
+            showToast("Freestyle gecesi harika geçti!", "emerald");
+        } else {
+            game.energy = Math.min(100, game.energy + 10);
+            showToast("Evde dinlendin (+10 Enerji).", "cyan");
+        }
+        refreshAllUI();
+        saveGame(false);
+    }
+
+    function pushInbox(obj) {
+        const id = "msg_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        game.inbox.unshift({
+            id,
+            date: `${game.day} ${MONTHS_TR[game.month]} ${game.year}`,
+            resolved: false,
+            ...obj
+        });
+        game.selectedInboxId = id;
+    }
+
+    // ============================================================================
+    // 9. UI REFRESH & RENDERING
+    // ============================================================================
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('grid');
+        });
+        const target = document.getElementById(`tab-${tabId}`);
+        if (target) {
+            target.classList.remove('hidden');
+            if (['inbox', 'studio', 'discography', 'training', 'finance'].includes(tabId)) {
+                target.classList.add('grid');
+            }
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            const match = btn.getAttribute('data-tab') === tabId;
+            btn.className = match
+                ? "nav-btn active flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-studio-ink text-white"
+                : "nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-studio-muted hover:text-studio-ink border border-studio-border";
+        });
+
+        if (tabId === 'studio') populateStudioDropdowns();
+        if (tabId === 'artists') renderArtistsTable();
+    }
+
+    function refreshAllUI() {
+        if (!game) return;
+        const era = getCurrentEra();
+        const inflation = getInflation();
+        const dayName = DAYS_TR[(game.totalDays - 1) % 7];
+
+        document.getElementById('hdr-mini-avatar').innerHTML = buildRapperSVG(game.avatar);
+        document.getElementById('hdr-name').textContent = game.name.toUpperCase();
+        document.getElementById('hdr-tier-badge').textContent = getCareerRank();
+        document.getElementById('hdr-city').textContent = `${game.city} • ${game.style}`;
+        document.getElementById('hdr-listeners').textContent = `${game.monthlyListeners.toLocaleString('tr-TR')} Aylık Dinleyici`;
+
+        const moneyColor = game.money >= 0 ? 'text-emerald-700' : 'text-red-600';
+        document.getElementById('hdr-money').className = `text-sm font-mono font-bold ${moneyColor}`;
+        document.getElementById('hdr-money').textContent = `₺${game.money.toLocaleString('tr-TR')}`;
+        document.getElementById('hdr-rep').textContent = `${game.rep} / 100`;
+        document.getElementById('hdr-fans').textContent = game.fans.toLocaleString('tr-TR');
+        document.getElementById('hdr-energy').textContent = `${game.energy}%`;
+
+        document.getElementById('hdr-date').textContent = `${game.day} ${MONTHS_TR[game.month]} ${game.year} • ${dayName}`;
+        document.getElementById('hdr-era').textContent = era.name;
+
+        document.getElementById('mob-money').textContent = `₺${game.money.toLocaleString('tr-TR')}`;
+        document.getElementById('mob-rep').textContent = `Rep: ${game.rep}`;
+        document.getElementById('mob-fans').textContent = `Fan: ${game.fans.toLocaleString('tr-TR')}`;
+        document.getElementById('mob-energy').textContent = `Enerji: ${game.energy}%`;
+
+        // Sidebar trends
+        document.getElementById('sidebar-year').textContent = game.year;
+        document.getElementById('sidebar-inflation').textContent = `${inflation.toFixed(1)}x`;
+        document.getElementById('sidebar-trends').innerHTML = Object.entries(era.trends)
+            .sort((a, b) => b[1] - a[1])
+            .map(([genre, mult]) => `
+                <div>
+                    <div class="flex justify-between text-[11px] mb-0.5">
+                        <span class="font-medium text-studio-ink">${genre}</span>
+                        <span class="font-mono text-studio-muted">${mult.toFixed(1)}x</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-studio-subtle rounded-full overflow-hidden">
+                        <div class="h-full ${mult >= 1.6 ? 'bg-studio-orange' : 'bg-studio-ink'}" style="width: ${Math.min(100, (mult / 2.1) * 100)}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+        document.getElementById('scheduled-gig-dot').classList.toggle('hidden', !game.scheduledConcert);
+
+        renderInbox();
+        renderGoals();
+        populateStudioDropdowns();
+        renderConcerts();
+        renderArtistsTable();
+        renderDiscographyAndCharts();
+        renderTrainingAndStats();
+        renderFinance();
+    }
+
+    function renderInbox() {
+        const unread = game.inbox.filter(m => m.unread).length;
+        const badge = document.getElementById('unread-badge');
+        badge.textContent = unread;
+        badge.classList.toggle('hidden', unread === 0);
+        document.getElementById('inbox-count').textContent = `${game.inbox.length} Mesaj`;
+
+        document.getElementById('inbox-list').innerHTML = game.inbox.map(msg => {
+            const sel = msg.id === game.selectedInboxId;
+            return `
+                <div onclick="selectInboxMsg('${msg.id}')" class="p-3.5 cursor-pointer transition hover:bg-studio-bg ${sel ? 'bg-studio-bg border-l-4 border-l-studio-orange' : ''}">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-orange-100 text-studio-orange">${msg.tag}</span>
+                        <span class="text-[10px] text-studio-muted font-mono">${msg.date}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm ${msg.unread ? 'font-bold text-studio-ink' : 'font-medium text-studio-muted'} line-clamp-1">${msg.title}</div>
+                    <div class="text-[11px] text-studio-muted mt-0.5">${msg.sender}</div>
+                </div>
+            `;
+        }).join('');
+
+        const current = game.inbox.find(m => m.id === game.selectedInboxId) || game.inbox[0];
+        const reader = document.getElementById('inbox-reader');
+        if (!current) return;
+        current.unread = false;
+
+        let choicesHtml = '';
+        if (current.choices && current.choices.length > 0) {
+            choicesHtml = current.resolved
+                ? `<div class="mt-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">✅ Kararın: <strong>${current.chosenLabel}</strong></div>`
+                : `<div class="mt-6 pt-4 border-t border-studio-border space-y-2">
+                    <div class="text-xs font-bold uppercase text-studio-orange">Kararını Ver:</div>
+                    ${current.choices.map((c, idx) => `
+                        <button onclick="handleInboxChoice('${current.id}', ${idx})" class="w-full text-left px-4 py-3 rounded-xl bg-studio-bg hover:bg-orange-50 border border-studio-border hover:border-studio-orange text-xs sm:text-sm font-bold text-studio-ink transition">
+                            → ${c.label}
+                        </button>
+                    `).join('')}
+                   </div>`;
+        }
+
+        reader.innerHTML = `
+            <div>
+                <div class="pb-4 border-b border-studio-border">
+                    <span class="text-xs font-mono font-bold text-studio-orange">${current.tag}</span>
+                    <h3 class="font-display text-2xl tracking-wide uppercase text-studio-ink mt-1">${current.title}</h3>
+                    <div class="text-xs text-studio-muted mt-1">Gönderen: <strong class="text-studio-ink">${current.sender}</strong> • ${current.date}</div>
+                </div>
+                <div class="mt-5 text-sm text-studio-ink/90 whitespace-pre-line leading-relaxed">${current.body}</div>
+            </div>
+            ${choicesHtml}
+        `;
+    }
+
+    function selectInboxMsg(id) {
+        game.selectedInboxId = id;
+        renderInbox();
+    }
+
+    function renderGoals() {
+        let total = 0;
+        let completed = 0;
+
+        const html = CAREER_GOAL_STAGES.map(st => {
+            const goalsHtml = st.goals.map(gl => {
+                total++;
+                const isDone = gl.check(game);
+                if (isDone) completed++;
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-studio-bg border-studio-border'}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-base">${isDone ? '✅' : '⬜'}</span>
+                            <span class="text-xs sm:text-sm ${isDone ? 'font-bold text-emerald-900 line-through decoration-emerald-600/50' : 'font-medium text-studio-ink'}">${gl.text}</span>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${isDone ? 'bg-emerald-600 text-white' : 'bg-white text-studio-muted border border-studio-border'}">
+                            ${isDone ? 'TAMAMLANDI' : 'DEVAM EDİYOR'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-2.5">
+                    <h3 class="font-display text-lg tracking-wide uppercase text-studio-ink border-l-4 border-l-studio-orange pl-2.5">${st.title}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${goalsHtml}</div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('goals-stages-container').innerHTML = html;
+        document.getElementById('goals-progress-pill').textContent = `${completed}/${total}`;
+        document.getElementById('goals-big-counter').textContent = `${completed} / ${total}`;
+    }
+
+    function renderConcerts() {
+        const inflation = getInflation();
+        const banner = document.getElementById('scheduled-concert-banner');
+
+        if (game.scheduledConcert) {
+            const sc = game.scheduledConcert;
+            const daysLeft = Math.max(0, sc.targetDay - game.totalDays);
+            const promoCost = Math.floor(220 * inflation);
+
+            banner.innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono font-bold uppercase px-2.5 py-0.5 rounded bg-orange-100 text-studio-orange">PLANLANMIŞ KONSER • ${daysLeft} GÜN KALDI</span>
+                        <h3 class="font-display text-2xl uppercase text-studio-ink mt-1">${sc.venueName}</h3>
+                        <p class="text-xs text-studio-muted mt-0.5">Konser günü gelmeden önce Prova ve Bilet Tanıtımı yüzdelerini yükseltmezsen salon boş kalır ve kaporan yanar!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="bg-studio-bg px-3.5 py-2 rounded-xl border border-studio-border text-xs">
+                            <span class="text-studio-muted block">Sahne Provası</span>
+                            <strong class="font-mono text-base ${sc.rehearsal >= 60 ? 'text-emerald-700' : 'text-studio-orange'}">%${sc.rehearsal}</strong>
+                        </div>
+                        <div class="bg-studio-bg px-3.5 py-2 rounded-xl border border-studio-border text-xs">
+                            <span class="text-studio-muted block">Bilet Tanıtımı</span>
+                            <strong class="font-mono text-base ${sc.promo >= 60 ? 'text-emerald-700' : 'text-studio-orange'}">%${sc.promo}</strong>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="doConcertRehearsal()" class="px-3.5 py-2.5 rounded-xl bg-studio-ink hover:bg-neutral-800 text-white text-xs font-bold transition">
+                                🎤 Prova Yap (-20% Enerji)
+                            </button>
+                            <button onclick="doConcertPromo()" class="px-3.5 py-2.5 rounded-xl bg-studio-orange hover:bg-studio-orangeHover text-white text-xs font-bold transition">
+                                📣 Tanıtım (-₺${promoCost.toLocaleString('tr-TR')})
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            banner.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-display text-xl uppercase text-studio-ink">ŞU AN PLANLANMIŞ BİR KONSERİN YOK</h3>
+                        <p class="text-xs text-studio-muted">Aşağıdaki mekanlardan repertuvarına ve takipçi sayına uygun olanı seçip tarih alabilirsin.</p>
+                    </div>
+                    <span class="text-xs font-mono font-bold text-studio-muted">Şarkı Sayın: ${game.songs.length}</span>
+                </div>
+            `;
+        }
+
+        document.getElementById('concerts-grid').innerHTML = VENUES.map(v => {
+            const hasSongs = game.songs.length >= v.minSongs;
+            const hasFans = game.fans >= v.minFans;
+            const unlocked = hasSongs && hasFans;
+            const dep = Math.floor(v.deposit * inflation);
+            const maxRev = Math.floor(v.maxTicketRevenue * inflation);
+
+            return `
+                <div class="p-4 rounded-2xl border flex flex-col justify-between ${unlocked ? 'bg-studio-bg border-studio-border' : 'bg-studio-subtle/60 border-studio-border/60 opacity-70'}">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-studio-muted border border-studio-border'}">
+                                ${unlocked ? 'AÇIK' : `${v.minSongs} Şarkı • ${v.minFans.toLocaleString('tr-TR')} Fan`}
+                            </span>
+                            <span class="text-[11px] font-mono text-studio-muted">${v.prepDays} Gün Hazırlık</span>
+                        </div>
+                        <h3 class="font-display text-xl tracking-wide uppercase text-studio-ink">${v.name}</h3>
+                        <p class="text-xs text-studio-muted mt-1 leading-relaxed">${v.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-studio-border flex items-center justify-between">
+                        <div class="text-xs font-mono">
+                            <span class="text-red-600 block">Kapora: -₺${dep.toLocaleString('tr-TR')}</span>
+                            <span class="text-emerald-700 font-bold">Max Hasılat: ₺${maxRev.toLocaleString('tr-TR')}</span>
+                        </div>
+                        <button onclick="bookConcert('${v.id}')" ${!unlocked || game.scheduledConcert ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase transition ${unlocked && !game.scheduledConcert ? 'bg-studio-orange hover:bg-studio-orangeHover text-white' : 'bg-studio-border text-studio-muted cursor-not-allowed'}">
+                            Tarih Al
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderArtistsTable() {
+        const search = (document.getElementById('artist-search').value || '').toLowerCase();
+        const tierFilter = document.getElementById('artist-tier-filter').value;
+        const styleFilter = document.getElementById('artist-style-filter').value;
+        const inflation = getInflation();
+
+        const visible = game.artists
+            .filter(a => a.debut <= game.year)
+            .filter(a => a.currentName.toLowerCase().includes(search))
+            .filter(a => tierFilter === "ALL" || a.tier === tierFilter)
+            .filter(a => styleFilter === "ALL" || a.style === styleFilter)
+            .sort((a, b) => b.pop - a.pop);
+
+        document.getElementById('artists-tbody').innerHTML = visible.map(a => {
+            const fee = Math.floor(a.baseFee * inflation);
+            const playerClout = game.rep + (game.stats.network * 1.6) + (game.stats.charisma * 0.9) + (a.relation * 0.25);
+            const isReachable = playerClout >= (a.pop * 0.74);
+
+            let statusText = isReachable
+                ? `<span class="text-emerald-700 font-bold">● Görüşmeye Açık</span>`
+                : `<span class="text-studio-muted">🔒 Seviye Yetersiz</span>`;
+            if (game.activeFeatArtistId === a.id) statusText = `<span class="text-studio-orange font-bold">✅ Stüdyoda Hazır</span>`;
+
+            return `
+                <tr class="hover:bg-studio-bg transition">
+                    <td class="py-3 px-3">
+                        <div class="font-bold text-studio-ink">${a.currentName}</div>
+                        <div class="text-[11px] text-studio-muted line-clamp-1 max-w-xs">${a.bio}</div>
+                    </td>
+                    <td class="py-3 px-3 font-mono text-xs text-studio-muted">${a.debut}</td>
+                    <td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-studio-bg border border-studio-border">${a.tier}</span></td>
+                    <td class="py-3 px-3 text-xs font-medium">${a.style}</td>
+                    <td class="py-3 px-3 font-mono font-bold text-xs">${a.pop} / 100</td>
+                    <td class="py-3 px-3 font-mono text-xs text-studio-orange font-bold">₺${fee.toLocaleString('tr-TR')}</td>
+                    <td class="py-3 px-3 text-xs">${statusText}</td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="proposeFeat('${a.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition ${isReachable ? 'bg-studio-ink hover:bg-studio-orange text-white' : 'bg-studio-subtle text-studio-muted'}">
+                            Feat Teklif Et
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderDiscographyAndCharts() {
+        const totalStreams = getTotalStreams(game);
+        document.getElementById('disco-total-streams').textContent = `Toplam Dinlenme: ${totalStreams.toLocaleString('tr-TR')}`;
+
+        const listEl = document.getElementById('discography-list');
+        if (game.songs.length === 0) {
+            listEl.innerHTML = `
+                <div class="p-8 text-center rounded-2xl bg-studio-bg border border-dashed border-studio-border space-y-3">
+                    <div class="text-3xl">💿</div>
+                    <div class="font-display text-xl uppercase text-studio-ink">HENÜZ YAYINLANMIŞ PARÇAN YOK</div>
+                    <p class="text-xs text-studio-muted">Stüdyoya girip ilk kaydını alarak diskografini başlat.</p>
+                    <button onclick="switchTab('studio')" class="px-4 py-2 rounded-xl bg-studio-orange text-white text-xs font-bold uppercase">Stüdyoya Git →</button>
+                </div>`;
+        } else {
+            listEl.innerHTML = game.songs.map(s => `
+                <div class="p-4 rounded-xl bg-studio-bg border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-studio-ink text-white">${s.format}</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-studio-border text-studio-ink">${s.genre}</span>
+                            <span class="text-[11px] text-studio-muted font-mono">${s.releaseDate}</span>
+                        </div>
+                        <div class="text-sm sm:text-base font-extrabold text-studio-ink mt-1">${s.title}</div>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-mono">
+                        <div><span class="text-studio-muted block text-[10px]">KALİTE</span><strong class="text-studio-ink">${s.quality}/100</strong></div>
+                        <div><span class="text-studio-muted block text-[10px]">DİNLENME</span><strong class="text-studio-orange">${s.streams.toLocaleString('tr-TR')}</strong></div>
+                        <div><span class="text-studio-muted block text-[10px]">GELİR</span><strong class="text-emerald-700">₺${s.revenue.toLocaleString('tr-TR')}</strong></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const era = getCurrentEra();
+        const topArtists = game.artists.filter(a => a.debut <= game.year).sort((a, b) => b.pop - a.pop).slice(0, 10);
+        let chartEntries = topArtists.map((a, idx) => ({
+            artist: a.currentName,
+            track: `${a.style} Hit #${idx + 1}`,
+            streams: Math.floor((a.pop * 35000) * era.streamScale),
+            isPlayer: false
+        }));
+
+        game.songs.forEach(s => {
+            if (s.streams > 2500) {
+                chartEntries.push({ artist: game.name, track: s.title, streams: s.streams, isPlayer: true });
+            }
+        });
+
+        chartEntries.sort((a, b) => b.streams - a.streams);
+        chartEntries = chartEntries.slice(0, 10);
+
+        if (chartEntries.some(c => c.isPlayer)) {
+            game.enteredTop10 = true;
+        }
+
+        document.getElementById('top-charts-list').innerHTML = chartEntries.map((c, i) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${c.isPlayer ? 'bg-orange-50 border border-studio-orange' : 'bg-studio-bg border border-studio-border'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-display text-lg w-5 text-center ${i < 3 ? 'text-studio-orange' : 'text-studio-muted'}">${i + 1}</span>
+                    <div class="truncate">
+                        <div class="font-bold text-studio-ink truncate">${c.track}</div>
+                        <div class="text-[11px] ${c.isPlayer ? 'text-studio-orange font-bold' : 'text-studio-muted'}">${c.artist}</div>
+                    </div>
+                </div>
+                <span class="font-mono text-[11px] font-bold text-studio-ink ml-2">${(c.streams / 1000).toFixed(0)}K</span>
+            </div>
+        `).join('');
+    }
+
+    function renderTrainingAndStats() {
+        const vals = Object.values(game.stats);
+        const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+        document.getElementById('overall-rating-badge').textContent = `Ortalama: ${avg} / 20`;
+
+        document.getElementById('player-attributes-panel').innerHTML = Object.entries(game.stats).map(([key, val]) => {
+            let pill = 'stat-pill-low';
+            if (val >= 16) pill = 'stat-pill-elite';
+            else if (val >= 12) pill = 'stat-pill-high';
+            else if (val >= 8) pill = 'stat-pill-mid';
+
+            return `
+                <div class="bg-studio-bg p-2.5 rounded-xl border border-studio-border">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-studio-ink">${STAT_LABELS[key]}</span>
+                        <span class="px-2 py-0.5 rounded font-mono text-xs font-bold ${pill}">${val} / 20</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-studio-subtle rounded-full overflow-hidden">
+                        <div class="h-full bg-studio-orange transition-all" style="width: ${(val / 20) * 100}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('training-options').innerHTML = TRAINING_FOCUSES.map(f => {
+            const active = game.trainingFocus === f.id;
+            return `
+                <div onclick="setTrainingFocus('${f.id}')" class="p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${active ? 'bg-orange-50 border-studio-orange' : 'bg-studio-bg border-studio-border hover:border-studio-ink'}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">${f.icon}</span>
+                        <div>
+                            <div class="text-xs font-bold text-studio-ink">${f.name}</div>
+                            <div class="text-[11px] text-studio-muted">${f.desc}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono font-bold ${active ? 'text-studio-orange' : 'text-studio-muted'}">
+                        ${active ? `%${Math.floor(game.trainingProgress)}` : 'Seç'}
+                    </span>
+                </div>
+            `;
+        }).join('');
+
+        const inflation = getInflation();
+        const pay = Math.floor(240 * Math.pow(inflation, 0.85));
+        document.getElementById('side-hustle-desc').textContent = `+₺${pay.toLocaleString('tr-TR')} nakit kazandırır (-25% Enerji).`;
+    }
+
+    function renderFinance() {
+        const inflation = getInflation();
+        const weeklyCost = Math.floor(game.weeklyExpenseBase * inflation);
+        const bankruptcyLimit = Math.floor(-2000 * Math.pow(inflation, 0.65));
+
+        document.getElementById('finance-summary').innerHTML = `
+            <div class="flex justify-between py-2 border-b border-studio-border">
+                <span class="text-studio-muted">Mevcut Kasa Bakiyesi:</span>
+                <span class="font-mono font-bold text-base ${game.money >= 0 ? 'text-emerald-700' : 'text-red-600'}">₺${game.money.toLocaleString('tr-TR')}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-studio-border">
+                <span class="text-studio-muted">Haftalık Kira & Yaşam Gideri (Her 7 Günde):</span>
+                <span class="font-mono font-bold text-red-600">-₺${weeklyCost.toLocaleString('tr-TR')}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-studio-border">
+                <span class="text-studio-muted">İflas Sınırı (Kariyer Bitiş Eşiği):</span>
+                <span class="font-mono font-bold text-red-700">₺${bankruptcyLimit.toLocaleString('tr-TR')}</span>
+            </div>
+            <div class="flex justify-between py-2">
+                <span class="text-studio-muted">Dönem Enflasyon Çarpanı (${game.year}):</span>
+                <span class="font-mono font-bold text-studio-ink">${inflation.toFixed(1)}x</span>
+            </div>
+        `;
+
+        document.getElementById('finance-ledger').innerHTML = game.ledger.map(item => `
+            <div class="flex justify-between items-center p-2 rounded-lg bg-studio-bg border border-studio-border">
+                <div>
+                    <span class="text-studio-muted mr-2">[${item.date}]</span>
+                    <span class="text-studio-ink font-medium">${item.desc}</span>
+                </div>
+                <span class="${item.amount >= 0 ? 'text-emerald-700' : 'text-red-600'} font-bold">
+                    ${item.amount >= 0 ? '+' : ''}₺${item.amount.toLocaleString('tr-TR')}
+                </span>
+            </div>
+        `).join('');
+    }
+
+    // ============================================================================
+    // 10. MODAL & TOAST HELPERS
+    // ============================================================================
+    function openModal(title, bodyHtml, actionsHtml = null) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-actions').innerHTML = actionsHtml || `<button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-studio-ink hover:bg-studio-orange text-white font-bold text-xs uppercase tracking-wider transition">Tamam</button>`;
+        const m = document.getElementById('custom-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    }
+
+    function closeModal() {
+        const m = document.getElementById('custom-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
+
+    function showToast(text, color = "emerald") {
+        const container = document.getElementById('toast-container');
+        const styles = {
+            emerald: "bg-white border-emerald-500 text-emerald-900",
+            cyan: "bg-white border-studio-ink text-studio-ink",
+            amber: "bg-white border-studio-orange text-studio-orange",
+            red: "bg-white border-red-600 text-red-700"
+        };
+        const t = document.createElement('div');
+        t.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-bold transition-all ${styles[color] || styles.emerald}`;
+        t.textContent = text;
+        container.appendChild(t);
+        setTimeout(() => {
+            t.style.opacity = '0';
+            setTimeout(() => t.remove(), 300);
+        }, 3200);
+    }
+    </script>
+</body>
+</html>
