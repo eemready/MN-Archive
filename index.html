@@ -1255,6 +1255,11 @@
                     <span id="tab-badge-female_artists" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-pink-300">0</span>
                 </button>
 
+                <button type="button" data-tab="live" onclick="setMainTab('live')" class="main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-red-200 hover:bg-red-500/10 border border-transparent">
+                    <span class="flex items-center gap-2 truncate"><i data-lucide="video" class="w-4 h-4 text-red-400 shrink-0"></i> <span class="truncate">Live</span></span>
+                    <span id="tab-badge-live" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950 text-red-300">0</span>
+                </button>
+
             </nav>
 
         </aside>
@@ -1510,6 +1515,9 @@
 
             <!-- SEKME 10: KADIN SANATÇILAR -->
             <section id="female-artists-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 10B: LIVE (KONSER / CANLI / AKUSTİK) -->
+            <section id="live-main-section" class="hidden space-y-4"></section>
 
             <!-- SEKME 11: GENEL ARAMA SONUÇLARI -->
             <section id="search-results-main-section" class="hidden space-y-6"></section>
@@ -3040,6 +3048,7 @@
             records: [],
             albumsEp: [],
             unreleasedDemos: [],
+            liveEntries: [],
             chronologyEntries: [],
             sampleEntries: [],
             dissEntries: [],
@@ -3173,6 +3182,7 @@
                         : [];
 
                     state.unreleasedDemos = sanitizeDemosList(remoteData.unreleasedDemos);
+            state.liveEntries = sanitizeLiveEntries(remoteData.liveEntries);
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.dissEntries = sanitizeDissList(remoteData.dissEntries);
@@ -3198,6 +3208,7 @@
                         records: state.records,
                         albumsEp: state.albumsEp || [],
                         unreleasedDemos: state.unreleasedDemos || [],
+                liveEntries: state.liveEntries || [],
                         chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
@@ -3249,6 +3260,7 @@
                     records: state.records,
                     albumsEp: state.albumsEp || [],
                     unreleasedDemos: state.unreleasedDemos || [],
+                liveEntries: state.liveEntries || [],
                     chronologyEntries: state.chronologyEntries || [],
                     sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
@@ -3289,6 +3301,7 @@
                     state.records = (parsed.records || []).map(normalizeRecordRatings);
                     state.albumsEp = Array.isArray(parsed.albumsEp) ? parsed.albumsEp.map(normalizeRecordRatings) : [];
                     state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
+                if (parsed.liveEntries) state.liveEntries = sanitizeLiveEntries(parsed.liveEntries);
                     state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
                     state.dissEntries = sanitizeDissList(parsed.dissEntries);
@@ -3333,6 +3346,7 @@
                 records: state.records,
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
+                liveEntries: state.liveEntries || [],
                 chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
@@ -3459,6 +3473,8 @@
             if (femaleArtistsBadge) femaleArtistsBadge.innerText = getFemaleArtistsList().length;
             const featuringsBadge = document.getElementById('tab-badge-featurings');
             if (featuringsBadge) featuringsBadge.innerText = (state.curatedLists.featurings || []).length;
+            const liveBadge = document.getElementById('tab-badge-live');
+            if (liveBadge) liveBadge.innerText = (state.liveEntries || []).length;
 
 
             const headerHomeBtn = document.getElementById('header-home-btn');
@@ -3477,7 +3493,7 @@
                 const baseBtn = 'main-tab-btn shrink-0 w-auto lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition-all';
                 if (isActive && isMonoTheme) {
                     btn.className = `${baseBtn} font-bold bg-white text-zinc-950 border border-white shadow-md`;
-                } else if (t === 'archive' || t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat' || t === 'diss' || t === 'female_artists') {
+                } else if (t === 'archive' || t === 'albums_ep' || t === 'artists' || t === 'unreleased_demo' || t === 'chronology' || t === 'samples' || t === 'goat' || t === 'diss' || t === 'female_artists' || t === 'live') {
                     btn.className = isActive
                         ? `${baseBtn} font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm`
                         : `${baseBtn} font-medium text-zinc-400 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent`;
@@ -3504,6 +3520,7 @@
             const dissMain = document.getElementById('diss-main-section');
             const freestyleMain = document.getElementById('freestyle-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
+            const liveMain = document.getElementById('live-main-section');
             const searchResultsMain = document.getElementById('search-results-main-section');
 
             if (homeMain) homeMain.classList.toggle('hidden', state.activeTab !== 'home');
@@ -3517,6 +3534,7 @@
             if (dissMain) dissMain.classList.toggle('hidden', state.activeTab !== 'diss');
             if (freestyleMain) freestyleMain.classList.toggle('hidden', state.activeTab !== 'freestyle');
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
+            if (liveMain) liveMain.classList.toggle('hidden', state.activeTab !== 'live');
             if (searchResultsMain) searchResultsMain.classList.toggle('hidden', state.activeTab !== 'search');
             curatedMain.classList.toggle(
                 'hidden',
@@ -3531,6 +3549,7 @@
                 state.activeTab === 'diss' ||
                 state.activeTab === 'freestyle' ||
                 state.activeTab === 'female_artists' ||
+                state.activeTab === 'live' ||
                 state.activeTab === 'search'
             );
         }
@@ -4627,6 +4646,7 @@
             const artist = decodeURIComponent(encodedArtist || '');
             const cover = decodeURIComponent(encodedCover || '');
             const trackKey = getTrackPlayKey(title, artist);
+            if (typeof stopHiddenLivePlayback === 'function') stopHiddenLivePlayback();
 
             const audio = document.getElementById('bg-audio-element');
             const titleEl = document.getElementById('player-track-title');
@@ -6514,7 +6534,8 @@
                 return;
             }
 
-            if (state.activeTab === 'female_artists') {
+            if (state.activeTab === 'live') { renderLiveSection(); }
+            else if (state.activeTab === 'female_artists') {
                 renderFemaleArtistsPanelView();
                 lucide.createIcons();
                 return;
@@ -7652,6 +7673,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 records: state.records,
                 albumsEp: state.albumsEp || [],
                 unreleasedDemos: state.unreleasedDemos || [],
+                liveEntries: state.liveEntries || [],
                 chronologyEntries: state.chronologyEntries || [],
                 sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
@@ -7716,6 +7738,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     }
                     if (parsed.unreleasedDemos) {
                         state.unreleasedDemos = sanitizeDemosList(parsed.unreleasedDemos);
+                if (parsed.liveEntries) state.liveEntries = sanitizeLiveEntries(parsed.liveEntries);
                     }
                     if (parsed.chronologyEntries) {
                         state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
@@ -7784,6 +7807,13 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         sanitizeDemosList(parsed.unreleasedDemos).forEach(incDemo => {
                             const exists = state.unreleasedDemos.some(ex => ex.id === incDemo.id);
                             if (!exists) state.unreleasedDemos.unshift(incDemo);
+                        });
+                    }
+                    if (parsed.liveEntries) {
+                        if (!Array.isArray(state.liveEntries)) state.liveEntries = [];
+                        sanitizeLiveEntries(parsed.liveEntries).forEach(incLive => {
+                            const exists = state.liveEntries.some(ex => ex.id === incLive.id);
+                            if (!exists) state.liveEntries.unshift(incLive);
                         });
                     }
 
@@ -13456,5 +13486,410 @@ if (state.filters.era === '2026' && y !== 2026) return false;
         })();
 
     </script>
+
+    <!-- LIVE: Tamamen gizli YouTube ses oynatıcı kapsayıcısı (ekranda hiçbir şekilde görünmez) -->
+    <div id="mn-hidden-yt-live-host" aria-hidden="true" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1;"></div>
+
+    <script>
+        // ==========================================
+        // LIVE (KONSER / CANLI KAYIT / AKUSTİK)
+        // ==========================================
+        let mnLiveYtPlayer = null;
+        let mnLiveYtApiReady = false;
+        let mnLiveYtApiLoading = false;
+        let mnLiveActiveId = null;
+        let mnLiveActiveVideoId = null;
+        let mnLiveIsPlaying = false;
+        let mnLiveProgressTimer = null;
+        let mnLivePendingVideoId = null;
+        let mnLivePendingMeta = null;
+
+        function extractLiveYoutubeId(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+            try {
+                const u = new URL(raw);
+                if (u.hostname.includes('youtu.be')) {
+                    const id = u.pathname.replace(/^\/+/, '').split('/')[0];
+                    if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+                }
+                const v = u.searchParams.get('v');
+                if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+                const m = u.pathname.match(/\/(?:embed|live|shorts|v)\/([a-zA-Z0-9_-]{11})/);
+                if (m && m[1]) return m[1];
+            } catch (e) {}
+            const rx = raw.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+            return rx && rx[1] ? rx[1] : '';
+        }
+
+        function getLiveYoutubeThumb(videoId) {
+            return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : '';
+        }
+
+        function sanitizeLiveEntries(list) {
+            if (!Array.isArray(list)) return [];
+            const out = [];
+            const seen = new Set();
+            list.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                const title = String(item.title || '').trim();
+                const youtubeUrl = String(item.youtubeUrl || item.url || '').trim();
+                const videoId = String(item.videoId || extractLiveYoutubeId(youtubeUrl) || '').trim();
+                if (!title || !videoId) return;
+                const id = String(item.id || `live_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+                if (seen.has(id)) return;
+                seen.add(id);
+                out.push({
+                    id,
+                    title,
+                    youtubeUrl: youtubeUrl || `https://www.youtube.com/watch?v=${videoId}`,
+                    videoId,
+                    createdAt: Number(item.createdAt || Date.now())
+                });
+            });
+            return out;
+        }
+
+        function ensureHiddenYtApiLoaded(onReady) {
+            if (window.YT && window.YT.Player) {
+                mnLiveYtApiReady = true;
+                if (typeof onReady === 'function') onReady();
+                return;
+            }
+            if (mnLiveYtApiLoading) {
+                const check = setInterval(() => {
+                    if (window.YT && window.YT.Player) {
+                        clearInterval(check);
+                        mnLiveYtApiReady = true;
+                        if (typeof onReady === 'function') onReady();
+                    }
+                }, 150);
+                return;
+            }
+            mnLiveYtApiLoading = true;
+            const prevCb = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = function () {
+                if (typeof prevCb === 'function') {
+                    try { prevCb(); } catch (e) {}
+                }
+                mnLiveYtApiReady = true;
+                mnLiveYtApiLoading = false;
+                if (mnLivePendingVideoId) {
+                    const vid = mnLivePendingVideoId;
+                    const meta = mnLivePendingMeta;
+                    mnLivePendingVideoId = null;
+                    mnLivePendingMeta = null;
+                    startHiddenLivePlayer(vid, meta);
+                }
+            };
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            tag.async = true;
+            document.head.appendChild(tag);
+        }
+
+        function startLiveProgressSync() {
+            stopLiveProgressSync();
+            mnLiveProgressTimer = setInterval(() => {
+                if (!mnLiveYtPlayer || !mnLiveActiveId || !mnLiveIsPlaying) return;
+                try {
+                    const cur = Number(mnLiveYtPlayer.getCurrentTime ? mnLiveYtPlayer.getCurrentTime() : 0) || 0;
+                    const dur = Number(mnLiveYtPlayer.getDuration ? mnLiveYtPlayer.getDuration() : 0) || 0;
+                    const curEl = document.getElementById('player-current-time');
+                    const durEl = document.getElementById('player-total-time');
+                    const seekEl = document.getElementById('player-seek-bar');
+                    const fmt = s => {
+                        const t = Math.max(0, Math.floor(s || 0));
+                        return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+                    };
+                    if (curEl) curEl.innerText = fmt(cur);
+                    if (durEl && dur > 0) durEl.innerText = fmt(dur);
+                    if (seekEl && dur > 0) seekEl.value = Math.min(100, (cur / dur) * 100);
+                } catch (e) {}
+            }, 500);
+        }
+
+        function stopLiveProgressSync() {
+            if (mnLiveProgressTimer) {
+                clearInterval(mnLiveProgressTimer);
+                mnLiveProgressTimer = null;
+            }
+        }
+
+        function stopHiddenLivePlayback() {
+            stopLiveProgressSync();
+            mnLiveActiveId = null;
+            mnLiveActiveVideoId = null;
+            mnLiveIsPlaying = false;
+            try {
+                if (mnLiveYtPlayer && typeof mnLiveYtPlayer.stopVideo === 'function') {
+                    mnLiveYtPlayer.stopVideo();
+                }
+            } catch (e) {}
+            updateLiveCardButtonsUI();
+        }
+
+        function startHiddenLivePlayer(videoId, meta) {
+            const host = document.getElementById('mn-hidden-yt-live-host');
+            if (!host) return;
+
+            const hintEl = document.getElementById('player-status-hint');
+            if (!mnLiveYtApiReady) {
+                mnLivePendingVideoId = videoId;
+                mnLivePendingMeta = meta;
+                if (hintEl) hintEl.innerText = 'Live ses hazırlanıyor...';
+                ensureHiddenYtApiLoaded();
+                return;
+            }
+
+            if (mnLiveYtPlayer && typeof mnLiveYtPlayer.loadVideoById === 'function') {
+                try {
+                    mnLiveYtPlayer.loadVideoById(videoId);
+                    mnLiveYtPlayer.playVideo();
+                    mnLiveIsPlaying = true;
+                    startLiveProgressSync();
+                    return;
+                } catch (e) {}
+            }
+
+            host.innerHTML = '<div id="mn-hidden-yt-live-frame"></div>';
+            mnLiveYtPlayer = new YT.Player('mn-hidden-yt-live-frame', {
+                height: '1',
+                width: '1',
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1,
+                    controls: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                    playsinline: 1
+                },
+                events: {
+                    onReady: function (ev) {
+                        try {
+                            ev.target.setVolume(65);
+                            ev.target.playVideo();
+                            mnLiveIsPlaying = true;
+                            startLiveProgressSync();
+                            if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(true);
+                        } catch (e) {}
+                    },
+                    onStateChange: function (ev) {
+                        if (ev.data === 1) { // PLAYING
+                            mnLiveIsPlaying = true;
+                            if (hintEl) hintEl.innerText = `Live çalıyor: ${meta?.title || ''}`;
+                            if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(true);
+                            startLiveProgressSync();
+                        } else if (ev.data === 2) { // PAUSED
+                            mnLiveIsPlaying = false;
+                            if (hintEl) hintEl.innerText = 'Duraklatıldı';
+                            if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(false);
+                        } else if (ev.data === 0) { // ENDED
+                            mnLiveIsPlaying = false;
+                            if (hintEl) hintEl.innerText = 'Bitti';
+                            if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(false);
+                            stopLiveProgressSync();
+                        }
+                        updateLiveCardButtonsUI();
+                    }
+                }
+            });
+        }
+
+        function updateLiveCardButtonsUI() {
+            document.querySelectorAll('.live-card-play-btn').forEach(btn => {
+                const id = btn.dataset.liveId;
+                const playing = mnLiveActiveId === id && mnLiveIsPlaying;
+                btn.innerHTML = `<i data-lucide="${playing ? 'pause' : 'play'}" class="w-5 h-5 fill-current"></i>`;
+                btn.title = playing ? 'Duraklat' : 'Çal';
+            });
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function playLiveEntry(id) {
+            const item = (state.liveEntries || []).find(x => x.id === id);
+            if (!item) return;
+
+            const audio = document.getElementById('bg-audio-element');
+            const titleEl = document.getElementById('player-track-title');
+            const artistEl = document.getElementById('player-track-artist');
+            const coverBox = document.getElementById('player-cover-box');
+            const hintEl = document.getElementById('player-status-hint');
+
+            // Aynı kayıt çalıyorsa duraklat / devam et
+            if (mnLiveActiveId === item.id && mnLiveYtPlayer) {
+                try {
+                    if (mnLiveIsPlaying) {
+                        mnLiveYtPlayer.pauseVideo();
+                        mnLiveIsPlaying = false;
+                        if (hintEl) hintEl.innerText = 'Duraklatıldı';
+                        if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(false);
+                    } else {
+                        if (audio && !audio.paused) audio.pause();
+                        mnLiveYtPlayer.playVideo();
+                        mnLiveIsPlaying = true;
+                        if (hintEl) hintEl.innerText = `Live çalıyor: ${item.title}`;
+                        if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(true);
+                    }
+                    updateLiveCardButtonsUI();
+                    return;
+                } catch (e) {}
+            }
+
+            // Normal ses elementini durdur
+            if (audio && !audio.paused) audio.pause();
+            if (typeof activeCoverTrackKey !== 'undefined') activeCoverTrackKey = null;
+
+            mnLiveActiveId = item.id;
+            mnLiveActiveVideoId = item.videoId;
+            mnLiveIsPlaying = true;
+
+            const thumb = getLiveYoutubeThumb(item.videoId);
+            if (titleEl) titleEl.innerText = item.title;
+            if (artistEl) artistEl.innerText = 'Live';
+            if (coverBox) {
+                coverBox.innerHTML = thumb
+                    ? `<img src="${escapeHTML(thumb)}" alt="" class="w-full h-full object-cover">`
+                    : `<i data-lucide="video" class="w-5 h-5 text-red-400"></i>`;
+            }
+            if (hintEl) hintEl.innerText = 'Live yükleniyor...';
+            if (typeof updatePlayerButtonUI === 'function') updatePlayerButtonUI(true);
+            updateLiveCardButtonsUI();
+
+            startHiddenLivePlayer(item.videoId, item);
+        }
+
+        function handleLiveEntrySubmit(event) {
+            event.preventDefault();
+            const titleInput = document.getElementById('live-input-title');
+            const urlInput = document.getElementById('live-input-url');
+            const title = (titleInput?.value || '').trim();
+            const rawUrl = (urlInput?.value || '').trim();
+            const videoId = extractLiveYoutubeId(rawUrl);
+
+            if (!title) {
+                showToast('Lütfen bir isim gir.', 'error');
+                return;
+            }
+            if (!videoId) {
+                showToast('Geçerli bir YouTube URL’si gir.', 'error');
+                return;
+            }
+
+            if (!Array.isArray(state.liveEntries)) state.liveEntries = [];
+            state.liveEntries.unshift({
+                id: `live_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                title,
+                youtubeUrl: rawUrl,
+                videoId,
+                createdAt: Date.now()
+            });
+
+            if (titleInput) titleInput.value = '';
+            if (urlInput) urlInput.value = '';
+
+            if (typeof persistState === 'function') persistState();
+            else if (typeof saveData === 'function') saveData();
+            updateTabNavigationUI();
+            renderLiveSection();
+            showToast(`"${title}" Live listesine eklendi.`, 'success');
+        }
+
+        function deleteLiveEntry(id) {
+            const target = (state.liveEntries || []).find(x => x.id === id);
+            if (!target) return;
+            if (!confirm(`"${target.title}" kaydını silmek istiyor musun?`)) return;
+            if (mnLiveActiveId === id) stopHiddenLivePlayback();
+            state.liveEntries = (state.liveEntries || []).filter(x => x.id !== id);
+            if (typeof persistState === 'function') persistState();
+            else if (typeof saveData === 'function') saveData();
+            updateTabNavigationUI();
+            renderLiveSection();
+            showToast('Live kaydı silindi.', 'info');
+        }
+
+        function renderLiveSection() {
+            const sec = document.getElementById('live-main-section');
+            if (!sec) return;
+            const list = sanitizeLiveEntries(state.liveEntries);
+            state.liveEntries = list;
+
+            const cardsHTML = list.length === 0
+                ? `<div class="glass-panel rounded-2xl p-8 text-center border border-zinc-800/80">
+                        <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="video" class="w-6 h-6 text-red-400"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-zinc-200">Henüz Live kaydı eklenmedi</p>
+                        <p class="text-xs text-zinc-500 mt-1">Yukarıdan isim ve YouTube URL ekleyerek konser, canlı kayıt ve akustikleri toplayabilirsin.</p>
+                   </div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${list.map(item => {
+                        const thumb = getLiveYoutubeThumb(item.videoId);
+                        const isPlaying = mnLiveActiveId === item.id && mnLiveIsPlaying;
+                        return `
+                        <div class="glass-panel rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-red-500/40 transition-all group flex flex-col">
+                            <div class="relative aspect-video bg-zinc-950 overflow-hidden">
+                                <img src="${escapeHTML(thumb)}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-center justify-center">
+                                    <button type="button"
+                                        data-live-id="${escapeHTML(item.id)}"
+                                        onclick="playLiveEntry('${escapeHTML(item.id)}')"
+                                        class="live-card-play-btn w-12 h-12 rounded-full bg-red-500/90 hover:bg-red-400 text-white shadow-xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                                        title="${isPlaying ? 'Duraklat' : 'Çal'}">
+                                        <i data-lucide="${isPlaying ? 'pause' : 'play'}" class="w-5 h-5 fill-current"></i>
+                                    </button>
+                                </div>
+                                <button type="button"
+                                    onclick="deleteLiveEntry('${escapeHTML(item.id)}')"
+                                    class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/65 hover:bg-red-600/90 border border-white/10 text-zinc-300 hover:text-white opacity-0 group-hover:opacity-100 transition-all"
+                                    title="Sil">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div class="p-3.5 flex items-center justify-between gap-2">
+                                <h3 class="text-xs sm:text-sm font-bold text-white truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</h3>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                   </div>`;
+
+            sec.innerHTML = `
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+                                <i data-lucide="video" class="w-4.5 h-4.5 text-red-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight">Live</h2>
+                                <p class="text-[11px] text-zinc-400">Konserler, canlı kayıtlar ve akustikler</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-red-300">${list.length} kayıt</span>
+                    </div>
+
+                    <form onsubmit="handleLiveEntrySubmit(event)" class="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2.5">
+                        <input id="live-input-title" type="text" placeholder="İsim (ör. Ceza - Açık Hava Konseri)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border border-zinc-800 focus:border-red-500/60 focus:outline-none text-xs sm:text-sm text-white placeholder-zinc-500" required>
+                        <input id="live-input-url" type="url" placeholder="YouTube URL (ör. https://www.youtube.com/watch?v=...)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border border-zinc-800 focus:border-red-500/60 focus:outline-none text-xs sm:text-sm text-white placeholder-zinc-500" required>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Ekle
+                        </button>
+                    </form>
+                </div>
+
+                ${cardsHTML}
+            `;
+
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+    </script>
+
 </body>
 </html>
