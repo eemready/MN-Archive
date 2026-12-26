@@ -66,6 +66,34 @@
                 inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
                 0 24px 60px rgba(0, 0, 0, 0.8) !important;
         }
+                html {
+            zoom: 0.9;
+        }
+        .home-edit-badge-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 30;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            background: rgba(9, 9, 11, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            color: #fde68a;
+            font-size: 10px;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .home-edit-badge-btn:hover {
+            background: rgba(245, 158, 11, 0.95);
+            color: #09090b;
+            transform: scale(1.06);
+        }
+
         :root {
             color-scheme: dark;
         }
@@ -381,7 +409,8 @@
             -webkit-backdrop-filter: blur(22px) saturate(165%);
         }
         /* Harita penceresi sayfa akışından bağımsız olarak ekranın üzerinde açılır. */
-        #rap-map-modal {
+        #rap-map-modal,
+        #simulation-modal {
             position: fixed !important;
             inset: 0 !important;
             z-index: 9998 !important;
@@ -391,14 +420,16 @@
             inset: 0 !important;
             z-index: 9999 !important;
         }
-        #rap-map-modal > div {
+        #rap-map-modal > div,
+        #simulation-modal > div {
             background: linear-gradient(145deg, rgba(16, 18, 28, 0.94) 0%, rgba(8, 9, 14, 0.98) 100%) !important;
             backdrop-filter: blur(22px) saturate(160%) !important;
             -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
             border: 1px solid rgba(255, 255, 255, 0.16) !important;
             box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88) !important;
         }
-        html.theme-mono #rap-map-modal > div {
+        html.theme-mono #rap-map-modal > div,
+        html.theme-mono #simulation-modal > div {
             background: linear-gradient(145deg, rgba(14, 14, 16, 0.96) 0%, rgba(4, 4, 5, 0.99) 100%) !important;
             border-color: rgba(255, 255, 255, 0.22) !important;
         }
@@ -642,8 +673,8 @@
         #mn-splash-loader {
             position: fixed !important;
             inset: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
+            width: 100% !important;
+            height: 100% !important;
             z-index: 99999 !important;
             display: flex;
             flex-direction: column;
@@ -1141,6 +1172,10 @@
                     <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i>
                     <span class="hidden md:inline">Yedek / Paylaş</span>
                 </button>
+                <button type="button" id="home-edit-mode-btn" onclick="toggleHomeEditMode()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors" title="Ana sayfa kutu görsellerini düzenleme modunu aç/kapat">
+                    <i data-lucide="pencil" class="w-4 h-4 text-amber-400"></i>
+                    <span id="home-edit-mode-label" class="hidden md:inline">Düzenle</span>
+                </button>
                 <!-- Tema Değiştirici (2 Nokta: Mavi-Mor Gradyan & Siyah-Beyaz Gradyan) -->
                 <div id="theme-switcher-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-zinc-900/95 border border-zinc-700/80 shadow-inner" role="group" aria-label="Tema Seçici">
                     <button type="button" id="theme-dot-neon" onclick="setSiteTheme('neon')" title="Mavi & Mor Tema" aria-label="Mavi ve Mor Tema" class="w-4 h-4 rounded-full transition-all duration-200 focus:outline-none ring-2 ring-white/90 scale-105" style="background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 48%, #a855f7 100%); box-shadow: 0 0 8px rgba(168, 85, 247, 0.55);"></button>
@@ -1290,7 +1325,7 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <button type="button" onclick="setMainTab('chronology')" class="glass-panel rounded-xl px-3.5 py-3 border border-amber-500/25 hover:border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                        <button type="button" data-curiosity-key="chronology" onclick="setMainTab('chronology')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-amber-500/25 hover:border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
                                     <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
@@ -1299,7 +1334,7 @@
                             </span>
                         </button>
 
-                        <button type="button" onclick="setMainTab('diss')" class="glass-panel rounded-xl px-3.5 py-3 border border-rose-500/25 hover:border-rose-400/60 bg-gradient-to-br from-rose-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                        <button type="button" data-curiosity-key="diss" onclick="setMainTab('diss')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-rose-500/25 hover:border-rose-400/60 bg-gradient-to-br from-rose-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
                                     <i data-lucide="swords" class="w-4 h-4 text-rose-400"></i>
@@ -1309,7 +1344,7 @@
                             <span id="tab-badge-diss" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-rose-300 border border-rose-500/25 shrink-0">0</span>
                         </button>
 
-                        <button type="button" onclick="setMainTab('freestyle')" class="glass-panel rounded-xl px-3.5 py-3 border border-emerald-500/25 hover:border-emerald-400/60 bg-gradient-to-br from-emerald-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                        <button type="button" data-curiosity-key="freestyle" onclick="setMainTab('freestyle')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-emerald-500/25 hover:border-emerald-400/60 bg-gradient-to-br from-emerald-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
                                     <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
@@ -1319,7 +1354,7 @@
                             <span id="tab-badge-freestyle" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-emerald-300 border border-emerald-500/25 shrink-0">0</span>
                         </button>
 
-                        <button type="button" onclick="setMainTab('featurings')" class="glass-panel rounded-xl px-3.5 py-3 border border-cyan-500/25 hover:border-cyan-400/60 bg-gradient-to-br from-cyan-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                        <button type="button" data-curiosity-key="featurings" onclick="setMainTab('featurings')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-cyan-500/25 hover:border-cyan-400/60 bg-gradient-to-br from-cyan-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
                                     <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
@@ -1331,7 +1366,24 @@
                     </div>
                 </div>
 
-                <!-- 4. Müzik Keşfi (Modlar) -->
+                <!-- 4. Oyunlar (Kare Kutucuklar + Altında Ortalı Oyun Adı) -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center">
+                                <i data-lucide="gamepad-2" class="w-4 h-4 text-purple-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Oyunlar</h2>
+                                <p class="text-[11px] text-zinc-400">Tahmin oyunları, sanal konser ve simülasyon</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-950/80 text-zinc-400 border border-zinc-800">4 Mod</span>
+                    </div>
+                    <div id="home-games-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- 5. Müzik Keşfi (Modlar) -->
                 <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center">
@@ -1345,7 +1397,7 @@
                     <div id="home-moods-grid" class="flex flex-nowrap gap-2 overflow-x-auto pb-1"></div>
                 </div>
 
-                <!-- 5. Yıllar -->
+                <!-- 6. Yıllar -->
                 <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
@@ -1559,39 +1611,6 @@
                 </p>
             </button>
 
-            <!-- OYUNLAR KUTUCUĞU (EN ALTTA LİSTE DÜZENİNDE) -->
-            <div class="glass-panel rounded-2xl p-4 border border-zinc-800/90 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                        <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-purple-400"></i>
-                        <span>Oyunlar</span>
-                    </div>
-                    <span class="text-[10px] font-mono text-zinc-500">3 Mod</span>
-                </div>
-                <div class="space-y-1.5">
-                    <button type="button" onclick="openMiniGameModal('artist_guess')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-purple-500/40 text-left transition-all group">
-                        <span class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="user-search" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
-                            <span class="text-xs font-semibold text-zinc-200 group-hover:text-white truncate">Sanatçı Bul</span>
-                        </span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-zinc-500 group-hover:text-purple-300 shrink-0"></i>
-                    </button>
-                    <button type="button" onclick="openMiniGameModal('song_guess')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-cyan-500/40 text-left transition-all group">
-                        <span class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="music-2" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
-                            <span class="text-xs font-semibold text-zinc-200 group-hover:text-white truncate">Şarkı Tahmini</span>
-                        </span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-zinc-500 group-hover:text-cyan-300 shrink-0"></i>
-                    </button>
-                    <button type="button" onclick="openVirtualConcertModal()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/85 hover:bg-zinc-900 border border-zinc-800/90 hover:border-amber-500/40 text-left transition-all group">
-                        <span class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                            <span class="text-xs font-semibold text-zinc-200 group-hover:text-white truncate">Sanal Konser</span>
-                        </span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-zinc-500 group-hover:text-amber-300 shrink-0"></i>
-                    </button>
-                </div>
-            </div>
         </aside>
     </div>
 
@@ -1906,6 +1925,50 @@
         </div>
     </div>
 
+
+    <!-- ========================================== -->
+    <!-- MODAL: ANA SAYFA KUTU GÖRSEL DÜZENLEYİCİ    -->
+    <!-- ========================================== -->
+    <div id="home-card-img-modal" class="fixed inset-0 z-[9998] hidden items-center justify-center bg-black/82 backdrop-blur-md p-4 overflow-y-auto" onclick="if(event.target===this) closeHomeCardImageModal()">
+        <div class="glass-panel rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl relative my-auto space-y-4 border border-zinc-700/80" style="background: linear-gradient(145deg, rgba(24,26,38,0.96) 0%, rgba(12,14,22,0.98) 100%);">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="image" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                    <h3 id="home-card-img-modal-title" class="text-base font-extrabold text-white truncate">Kutu Görseli Düzenle</h3>
+                </div>
+                <button type="button" onclick="closeHomeCardImageModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="home-card-img-preview" class="w-full h-40 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center overflow-hidden bg-cover bg-center">
+                <span class="text-xs text-zinc-500">Görsel seçilmedi</span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Görsel URL</label>
+                    <input id="home-card-img-url-input" type="url" oninput="previewHomeCardImageInput(this.value)" placeholder="https://..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="document.getElementById('home-card-img-file-input').click()" class="flex-1 py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i> Dosyadan Yükle
+                    </button>
+                    <input id="home-card-img-file-input" type="file" accept="image/*" class="hidden" onchange="handleHomeCardImageFileUpload(event)">
+                    <button type="button" onclick="clearHomeCardImageFromModal()" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kaldır
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+                <button type="button" onclick="closeHomeCardImageModal()" class="px-3.5 py-2 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-zinc-800">İptal</button>
+                <button type="button" onclick="saveHomeCardImageFromModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white shadow-lg transition-all">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ========================================== -->
     <!-- MODAL 3.6: DİJİTAL BİLET KOLEKSİYON KARTI  -->
     <!-- ========================================== -->
@@ -2086,6 +2149,25 @@
                 </button>
             </div>
             <iframe id="rap-map-iframe" title="Türkçe Rap Haritası" class="w-full flex-1 border-0 bg-[#0b0b0b]"></iframe>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6B: SİMÜLASYON (TAM EKRAN rm.html)   -->
+    <!-- ========================================== -->
+    <div id="simulation-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4" onclick="if(event.target===this) closeSimulationModal()">
+        <div class="w-full h-full max-w-[96vw] max-h-[94vh] rounded-2xl overflow-hidden flex flex-col relative">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800/90 bg-zinc-950/90 shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-xs sm:text-sm font-bold text-white">Simülasyon</span>
+                    <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">ESC ile kapat</span>
+                </div>
+                <button type="button" onclick="closeSimulationModal()" class="p-1.5 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-zinc-800 hover:border-rose-500/40 transition-colors" title="Kapat (ESC)">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <iframe id="simulation-iframe" title="Simülasyon" class="w-full flex-1 border-0 bg-[#0b0b0b]"></iframe>
         </div>
     </div>
 
@@ -2966,6 +3048,7 @@
             femaleArtists: [],
             releaseNightTracks: ['', '', ''],
             artistPhotos: {},
+            homeCardImages: null,
             curatedLists: {
                 u1_top100: [],
                 u1_recent15: [],
@@ -3103,6 +3186,9 @@
                     }
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
+                    if (remoteData.homeCardImages && typeof remoteData.homeCardImages === 'object') {
+                        state.homeCardImages = remoteData.homeCardImages;
+                    }
 
                     if (remoteData.settings) {
                         state.settings = { ...state.settings, ...remoteData.settings };
@@ -3172,6 +3258,7 @@
                     releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                     curatedLists: state.curatedLists,
                     artistPhotos: state.artistPhotos || {},
+                homeCardImages: getHomeCardImages(),
                     settings: state.settings,
                     updatedAt: Date.now()
                 }));
@@ -3223,6 +3310,9 @@
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
                         state.artistPhotos = parsed.artistPhotos;
                     }
+                    if (parsed.homeCardImages && typeof parsed.homeCardImages === 'object') {
+                        state.homeCardImages = parsed.homeCardImages;
+                    }
                     if (parsed.settings) {
                         if (parsed.settings.user1Name === 'Ben') parsed.settings.user1Name = 'Marwin';
                         if (parsed.settings.user2Name === 'Agam') parsed.settings.user2Name = 'Ruans';
@@ -3251,6 +3341,7 @@
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
+                homeCardImages: getHomeCardImages(),
                 settings: state.settings
             }));
             pushStateToFirebase();
@@ -6058,7 +6149,83 @@
                 }
             }
 
-            // 3. Müzik Keşfi (Modlar)
+            // ==========================================================
+            // ANA SAYFA KART GÖRSELLERİ (SADECE KOD İÇİNDEN YÖNETİLİR)
+            // İlgili tırnakların içine görsel URL veya yerel dosya yolu yaz.
+            // Örnek: 'img/gece.jpg' veya 'https://.../kapak.png'
+            // Boş ('') bırakılırsa varsayılan renkli gradyan / ikon görünür.
+            // ==========================================================
+            const HOME_CARD_IMAGES = getHomeCardImages();
+
+            const buildCardBgStyle = (imgUrl) => {
+                if (!imgUrl || !String(imgUrl).trim()) return '';
+                const safe = String(imgUrl).trim().replace(/'/g, '%27').replace(/"/g, '%22');
+                return `background-image: linear-gradient(180deg, rgba(9,9,11,0.42) 0%, rgba(9,9,11,0.78) 100%), url('${safe}'); background-size: cover; background-position: center;`;
+            };
+
+            const buildEditBtnHTML = (category, key, label) => {
+                if (!isHomeEditMode) return '';
+                const safeCat = String(category).replace(/'/g, "\\'");
+                const safeKey = String(key).replace(/'/g, "\\'");
+                const safeLabel = String(label || key).replace(/'/g, "\\'");
+                return `<span role="button" tabindex="0" onclick="event.preventDefault(); event.stopPropagation(); openHomeCardImageModal('${safeCat}', '${safeKey}', '${safeLabel}')" class="home-edit-badge-btn" title="Görseli düzenle">Düzenle</span>`;
+            };
+
+            // 3. Meraklısına kart görsellerini uygula
+            const curiosityLabels = { chronology: 'Kronoloji', diss: 'Diss', freestyle: 'Freestyle', featurings: 'Featurings' };
+            document.querySelectorAll('[data-curiosity-key]').forEach(btn => {
+                const key = btn.getAttribute('data-curiosity-key');
+                const imgUrl = (HOME_CARD_IMAGES.curiosity && HOME_CARD_IMAGES.curiosity[key]) || '';
+                if (imgUrl && String(imgUrl).trim()) {
+                    const safe = String(imgUrl).trim().replace(/"/g, '%22');
+                    btn.style.backgroundImage = `linear-gradient(135deg, rgba(9,9,11,0.52) 0%, rgba(9,9,11,0.82) 100%), url("${safe}")`;
+                    btn.style.backgroundSize = 'cover';
+                    btn.style.backgroundPosition = 'center';
+                } else {
+                    btn.style.backgroundImage = '';
+                }
+                const oldEdit = btn.querySelector('.home-edit-badge-btn');
+                if (oldEdit) oldEdit.remove();
+                if (isHomeEditMode) {
+                    const badge = document.createElement('span');
+                    badge.className = 'home-edit-badge-btn';
+                    badge.setAttribute('role', 'button');
+                    badge.setAttribute('tabindex', '0');
+                    badge.title = 'Görseli düzenle';
+                    badge.textContent = 'Düzenle';
+                    badge.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        openHomeCardImageModal('curiosity', key, curiosityLabels[key] || key);
+                    });
+                    btn.appendChild(badge);
+                }
+            });
+
+            // 4. Oyunlar (Kare Kutucuklar + Altında Ortalı Oyun Adı)
+            const gamesEl = document.getElementById('home-games-grid');
+            if (gamesEl) {
+                const gamesList = [
+                    { key: 'artist_guess', title: 'Sanatçı Bul', icon: 'user-search', color: 'text-purple-400', grad: 'from-purple-600/30 via-zinc-900/70 to-zinc-950', border: 'border-purple-500/30 hover:border-purple-400/70', action: "openMiniGameModal('artist_guess')" },
+                    { key: 'song_guess', title: 'Şarkı Tahmini', icon: 'music-2', color: 'text-cyan-400', grad: 'from-cyan-600/30 via-zinc-900/70 to-zinc-950', border: 'border-cyan-500/30 hover:border-cyan-400/70', action: "openMiniGameModal('song_guess')" },
+                    { key: 'virtual_concert', title: 'Sanal Konser', icon: 'sparkles', color: 'text-amber-400', grad: 'from-amber-600/30 via-zinc-900/70 to-zinc-950', border: 'border-amber-500/30 hover:border-amber-400/70', action: 'openVirtualConcertModal()' },
+                    { key: 'simulation', title: 'Simülasyon', icon: 'cpu', color: 'text-emerald-400', grad: 'from-emerald-600/30 via-zinc-900/70 to-zinc-950', border: 'border-emerald-500/30 hover:border-emerald-400/70', action: 'openSimulationModal()' }
+                ];
+                gamesEl.innerHTML = gamesList.map(g => {
+                    const imgUrl = (HOME_CARD_IMAGES.games && HOME_CARD_IMAGES.games[g.key]) || '';
+                    const hasImg = !!(imgUrl && String(imgUrl).trim());
+                    return `
+                    <button type="button" onclick="${g.action}" class="group flex flex-col items-center gap-2 text-center focus:outline-none">
+                        <div class="relative w-full aspect-square rounded-2xl overflow-hidden border ${g.border} bg-gradient-to-br ${g.grad} flex items-center justify-center transition-all duration-200 group-hover:scale-[1.03] group-active:scale-95 shadow-lg" style="${buildCardBgStyle(imgUrl)}">
+                            ${buildEditBtnHTML('games', g.key, g.title)}
+                            ${hasImg ? '' : `<i data-lucide="${g.icon}" class="w-10 h-10 sm:w-12 sm:h-12 ${g.color} drop-shadow-[0_0_16px_rgba(255,255,255,0.12)] transition-transform duration-200 group-hover:scale-110"></i>`}
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-zinc-200 group-hover:text-white transition-colors truncate w-full">${escapeHTML(g.title)}</span>
+                    </button>`;
+                }).join('');
+            }
+
+            // 5. Müzik Keşfi (Modlar)
             const moodsEl = document.getElementById('home-moods-grid');
             if (moodsEl) {
                 const defaultVibes = ['Gece', 'Efkar', 'Hype', 'Chill', 'Diss', 'Protest', 'Efsane'];
@@ -6074,17 +6241,19 @@
                 ];
                 moodsEl.innerHTML = vibes.map((v, idx) => {
                     const count = state.records.filter(r => r.vibe === v).length;
-                    const safeV = String(v).replace(/'/g, "\'");
+                    const safeV = String(v).replace(/'/g, "\\'");
                     const grad = moodGradients[idx % moodGradients.length];
+                    const imgUrl = (HOME_CARD_IMAGES.moods && HOME_CARD_IMAGES.moods[v]) || '';
                     return `
-                    <button type="button" onclick="goToArchiveWithMood('${safeV}')" class="group relative overflow-hidden rounded-2xl px-2.5 py-4 flex-1 min-w-[82px] min-h-[108px] flex flex-col justify-between text-center bg-gradient-to-br ${grad} border transition-all active:scale-95">
-                        <div class="text-xs sm:text-sm font-bold text-white leading-tight break-words">${escapeHTML(v)}</div>
-                        <div class="text-[10px] sm:text-[11px] text-zinc-300/80 font-mono mt-2">${count} parça</div>
+                    <button type="button" onclick="goToArchiveWithMood('${safeV}')" class="group relative overflow-hidden rounded-2xl px-2.5 py-4 flex-1 min-w-[82px] min-h-[108px] flex flex-col justify-between text-center bg-gradient-to-br ${grad} border transition-all active:scale-95" style="${buildCardBgStyle(imgUrl)}">
+                        ${buildEditBtnHTML('moods', v, v)}
+                        <div class="relative z-10 text-xs sm:text-sm font-bold text-white leading-tight break-words drop-shadow">${escapeHTML(v)}</div>
+                        <div class="relative z-10 text-[10px] sm:text-[11px] text-zinc-200/90 font-mono mt-2 drop-shadow">${count} parça</div>
                     </button>`;
                 }).join('');
             }
 
-            // 4. Yıllar
+            // 6. Yıllar
             const yearsEl = document.getElementById('home-years-grid');
             if (yearsEl) {
                 const eras = [
@@ -6101,14 +6270,183 @@
                     { key: '2027', label: '2027' }
                 ];
                 yearsEl.innerHTML = eras.map(e => {
-                    const safeKey = String(e.key).replace(/'/g, "\'");
+                    const safeKey = String(e.key).replace(/'/g, "\\'");
+                    const imgUrl = (HOME_CARD_IMAGES.years && HOME_CARD_IMAGES.years[e.key]) || '';
                     return `
-                    <button type="button" onclick="goToArchiveWithEra('${safeKey}')" class="rounded-2xl p-3.5 text-left bg-zinc-950/75 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/45 transition-all active:scale-95">
-                        <div class="text-sm font-mono font-bold text-amber-300">${escapeHTML(e.label)}</div>
-                        <div class="text-[10px] text-zinc-400 mt-0.5">Arşivde aç →</div>
+                    <button type="button" onclick="goToArchiveWithEra('${safeKey}')" class="relative overflow-hidden rounded-2xl p-3.5 text-left bg-zinc-950/75 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/45 transition-all active:scale-95" style="${buildCardBgStyle(imgUrl)}">
+                        ${buildEditBtnHTML('years', e.key, e.label)}
+                        <div class="relative z-10 text-sm font-mono font-bold text-amber-300 drop-shadow">${escapeHTML(e.label)}</div>
+                        <div class="relative z-10 text-[10px] text-zinc-200/85 mt-0.5 drop-shadow">Arşivde aç →</div>
                     </button>`;
                 }).join('');
             }
+        }
+
+        // ==========================================
+        // ANA SAYFA KUTU GÖRSELLERİ — SİTE İÇİ DÜZENLEME
+        // (Düzenleme modu her yenilemede kapalı başlar)
+        // ==========================================
+        const DEFAULT_HOME_CARD_IMAGES = {
+            games: {
+                artist_guess: '',
+                song_guess: '',
+                virtual_concert: '',
+                simulation: ''
+            },
+            curiosity: {
+                chronology: 'https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da844fada436edd478266e78c630',
+                diss: 'https://i.ytimg.com/vi/DbF9yq6LMDc/maxresdefault.jpg',
+                freestyle: 'https://i.ytimg.com/vi/6rjoDYwKfjY/mqdefault.jpg',
+                featurings: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTTbrOZtnSN50AYWLNz-jkLh4r2T7Jq5Aa9jwFDPwA2w0DzonemEIW0qY&s=10'
+            },
+            moods: {
+                'Gece': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTTbrOZtnSN50AYWLNz-jkLh4r2T7Jq5Aa9jwFDPwA2w0DzonemEIW0qY&s=10',
+                'Efkar': '',
+                'Hype': '',
+                'Chill': '',
+                'Diss': 'https://pbs.twimg.com/profile_images/2135770455101333504/KqmBu7KM_400x400.jpg',
+                'Protest': '',
+                'Efsane': ''
+            },
+            years: {
+                '2000s': 'https://img-s1.onedio.com/id-65acdfbf82f5b86336b7ad49/rev-0/w-600/h-387/f-jpg/s-ce49031ba873bf503aea3b58eef7f780f513bcf6.jpg',
+                '2010s': '',
+                '2015s': '',
+                '2020': '',
+                '2021': '',
+                '2022': '',
+                '2023': '',
+                '2024': '',
+                '2025': '',
+                '2026': '',
+                '2027': ''
+            }
+        };
+
+        let isHomeEditMode = false;
+        let currentHomeCardEdit = { category: null, key: null, label: '', tempDataUrl: '' };
+
+        function getHomeCardImages() {
+            const base = {
+                games: { ...DEFAULT_HOME_CARD_IMAGES.games },
+                curiosity: { ...DEFAULT_HOME_CARD_IMAGES.curiosity },
+                moods: { ...DEFAULT_HOME_CARD_IMAGES.moods },
+                years: { ...DEFAULT_HOME_CARD_IMAGES.years }
+            };
+            const saved = state.homeCardImages;
+            if (saved && typeof saved === 'object') {
+                ['games', 'curiosity', 'moods', 'years'].forEach(cat => {
+                    if (saved[cat] && typeof saved[cat] === 'object') {
+                        Object.assign(base[cat], saved[cat]);
+                    }
+                });
+            }
+            return base;
+        }
+
+        function updateHomeEditModeButtonUI() {
+            const btn = document.getElementById('home-edit-mode-btn');
+            const label = document.getElementById('home-edit-mode-label');
+            if (!btn) return;
+            if (isHomeEditMode) {
+                btn.className = 'p-2 sm:px-3 sm:py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-[0_0_12px_rgba(245,158,11,0.25)]';
+                if (label) label.textContent = 'Düzenleme Açık';
+            } else {
+                btn.className = 'p-2 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors';
+                if (label) label.textContent = 'Düzenle';
+            }
+        }
+
+        function toggleHomeEditMode() {
+            isHomeEditMode = !isHomeEditMode;
+            updateHomeEditModeButtonUI();
+            if (state.activeTab === 'home') {
+                renderHomeView();
+                lucide.createIcons();
+            }
+            showToast(isHomeEditMode ? 'Düzenleme modu aktif. Kutulardaki "Düzenle" butonuna tıklayabilirsin.' : 'Düzenleme modu kapatıldı.', 'info');
+        }
+
+        function openHomeCardImageModal(category, key, label) {
+            const imgs = getHomeCardImages();
+            const current = (imgs[category] && imgs[category][key]) || '';
+            currentHomeCardEdit = { category, key, label, tempDataUrl: current };
+
+            const titleEl = document.getElementById('home-card-img-modal-title');
+            const urlInput = document.getElementById('home-card-img-url-input');
+            const fileInput = document.getElementById('home-card-img-file-input');
+            if (titleEl) titleEl.textContent = `${label} — Görsel Düzenle`;
+            if (urlInput) urlInput.value = current.startsWith('data:') ? '' : current;
+            if (fileInput) fileInput.value = '';
+            previewHomeCardImageInput(current);
+
+            const modal = document.getElementById('home-card-img-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            }
+        }
+
+        function closeHomeCardImageModal() {
+            const modal = document.getElementById('home-card-img-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            currentHomeCardEdit = { category: null, key: null, label: '', tempDataUrl: '' };
+        }
+
+        function previewHomeCardImageInput(val) {
+            const preview = document.getElementById('home-card-img-preview');
+            if (!preview) return;
+            const trimmed = (val || '').trim();
+            if (trimmed) {
+                currentHomeCardEdit.tempDataUrl = trimmed;
+                const safe = trimmed.replace(/"/g, '%22');
+                preview.style.backgroundImage = `url("${safe}")`;
+                preview.innerHTML = '';
+            } else {
+                currentHomeCardEdit.tempDataUrl = '';
+                preview.style.backgroundImage = '';
+                preview.innerHTML = '<span class="text-xs text-zinc-500">Görsel seçilmedi</span>';
+            }
+        }
+
+        async function handleHomeCardImageFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageToVerticalDataURL(file, 720, 720, 0.84);
+                const urlInput = document.getElementById('home-card-img-url-input');
+                if (urlInput) urlInput.value = '';
+                previewHomeCardImageInput(dataUrl);
+                showToast('Görsel hazır, kaydetmeyi unutma.', 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Görsel yüklenirken hata oluştu.', 'error');
+            }
+        }
+
+        function clearHomeCardImageFromModal() {
+            const urlInput = document.getElementById('home-card-img-url-input');
+            if (urlInput) urlInput.value = '';
+            previewHomeCardImageInput('');
+        }
+
+        function saveHomeCardImageFromModal() {
+            const { category, key, label, tempDataUrl } = currentHomeCardEdit;
+            if (!category || !key) return;
+            const imgs = getHomeCardImages();
+            if (!imgs[category]) imgs[category] = {};
+            imgs[category][key] = (tempDataUrl || '').trim();
+            state.homeCardImages = imgs;
+            saveToStorage();
+            closeHomeCardImageModal();
+            renderHomeView();
+            lucide.createIcons();
+            showToast(`${label} görseli güncellendi!`, 'success');
         }
 
         function renderApp() {
@@ -7321,6 +7659,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
                 artistPhotos: state.artistPhotos || {},
+                homeCardImages: getHomeCardImages(),
                 curatedLists: state.curatedLists
             };
             const jsonStr = JSON.stringify(payload);
@@ -10831,6 +11170,29 @@ if (state.filters.era === '2026' && y !== 2026) return false;
 
         function closeRapMapModal() {
             const modal = document.getElementById('rap-map-modal');
+            if (!modal) return;
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openSimulationModal() {
+            const modal = document.getElementById('simulation-modal');
+            const iframe = document.getElementById('simulation-iframe');
+            if (!modal) return;
+
+            if (iframe) {
+                iframe.src = 'rm.html';
+                iframe.setAttribute('src', 'rm.html');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeSimulationModal() {
+            const modal = document.getElementById('simulation-modal');
             if (!modal) return;
 
             modal.classList.add('hidden');
