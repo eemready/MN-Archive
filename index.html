@@ -3182,7 +3182,11 @@
                         : [];
 
                     state.unreleasedDemos = sanitizeDemosList(remoteData.unreleasedDemos);
-            state.liveEntries = sanitizeLiveEntries(remoteData.liveEntries);
+            if (remoteData.liveEntries !== undefined) {
+                        state.liveEntries = sanitizeLiveEntries(remoteData.liveEntries);
+                    } else if (Array.isArray(state.liveEntries) && state.liveEntries.length > 0) {
+                        pushStateToFirebase();
+                    }
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.dissEntries = sanitizeDissList(remoteData.dissEntries);
