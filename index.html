@@ -605,7 +605,7 @@
             pointer-events: none;
             white-space: nowrap;
         }
-        body > *:not(#bg-loop-canvas):not(#dynamic-cover-bg):not(#filter-visual-wall):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root):not(#digital-ticket-modal):not(#home-card-img-modal) {
+        body > *:not(#bg-loop-canvas):not(#dynamic-cover-bg):not(#filter-visual-wall):not(#toast-container):not(#player-queue-popover):not(#record-modal):not(#curated-add-modal):not(#sync-modal):not(#track-note-modal):not(#lyrics-modal):not(#artist-page-modal):not(#rap-map-modal):not(#mini-game-modal):not(#diss-detail-modal-root):not(#freestyle-bracket-modal-root):not(#crew-detail-modal-root):not(#crew-form-modal-root):not(#digital-ticket-modal):not(#home-card-img-modal) {
             position: relative;
             z-index: 1;
         }
@@ -1326,10 +1326,10 @@
                         </div>
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Meraklısına</h2>
-                            <p class="text-[11px] text-zinc-400">Kronoloji, diss tarihi, freestyle turnuvaları ve feat arşivi</p>
+                            <p class="text-[11px] text-zinc-400">Kronoloji, diss tarihi, freestyle turnuvaları, feat ve tayfa arşivi</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                         <button type="button" data-curiosity-key="chronology" onclick="setMainTab('chronology')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-amber-500/25 hover:border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
@@ -1367,6 +1367,16 @@
                                 <span class="text-xs sm:text-sm font-bold text-cyan-100 group-hover:text-white truncate">Featurings</span>
                             </span>
                             <span id="tab-badge-featurings" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-cyan-300 border border-cyan-500/25 shrink-0">0</span>
+                        </button>
+
+                        <button type="button" data-curiosity-key="crews" onclick="setMainTab('crews')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-violet-500/25 hover:border-violet-400/60 bg-gradient-to-br from-violet-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield" class="w-4 h-4 text-violet-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-violet-100 group-hover:text-white truncate">Tayfalar</span>
+                            </span>
+                            <span id="tab-badge-crews" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-violet-300 border border-violet-500/25 shrink-0">0</span>
                         </button>
                     </div>
                 </div>
@@ -1512,6 +1522,9 @@
 
             <!-- SEKME 9B: FREESTYLE -->
             <section id="freestyle-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 9C: TAYFALAR -->
+            <section id="crews-main-section" class="hidden space-y-4"></section>
 
             <!-- SEKME 10: KADIN SANATÇILAR -->
             <section id="female-artists-main-section" class="hidden space-y-4"></section>
@@ -2202,6 +2215,10 @@
 
     <!-- DISS DETAY MODAL KÖKÜ (BODY DİREKT ÇOCUĞU - KAYMA SORUNSUZ) -->
     <div id="diss-detail-modal-root"></div>
+
+    <!-- TAYFALAR MODAL KÖKLERİ (BODY DİREKT ÇOCUĞU) -->
+    <div id="crew-detail-modal-root"></div>
+    <div id="crew-form-modal-root"></div>
 
     <!-- FREESTYLE TURNUVA AĞACI MODAL KÖKÜ (BODY DİREKT ÇOCUĞU) -->
     <div id="freestyle-bracket-modal-root"></div>
@@ -3052,6 +3069,7 @@
             chronologyEntries: [],
             sampleEntries: [],
             dissEntries: [],
+            crewEntries: [],
             freestyleTournaments: [],
             artistCollectives: {},
             femaleArtists: [],
@@ -3190,6 +3208,7 @@
                     state.chronologyEntries = sanitizeChronologyList(remoteData.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(remoteData.sampleEntries);
                     state.dissEntries = sanitizeDissList(remoteData.dissEntries);
+                        if (remoteData.crewEntries !== undefined) state.crewEntries = sanitizeCrewsList(remoteData.crewEntries);
                         if (remoteData.freestyleTournaments !== undefined) state.freestyleTournaments = sanitizeFreestyleList(remoteData.freestyleTournaments);
                     state.artistCollectives = (remoteData.artistCollectives && typeof remoteData.artistCollectives === 'object') ? remoteData.artistCollectives : {};
                     state.femaleArtists = sanitizeFemaleArtistsList(remoteData.femaleArtists);
@@ -3216,6 +3235,7 @@
                         chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                        crewEntries: state.crewEntries || [],
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                         femaleArtists: state.femaleArtists || [],
@@ -3268,6 +3288,7 @@
                     chronologyEntries: state.chronologyEntries || [],
                     sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                        crewEntries: state.crewEntries || [],
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                     femaleArtists: state.femaleArtists || [],
@@ -3309,6 +3330,7 @@
                     state.chronologyEntries = sanitizeChronologyList(parsed.chronologyEntries);
                     state.sampleEntries = sanitizeSamplesList(parsed.sampleEntries);
                     state.dissEntries = sanitizeDissList(parsed.dissEntries);
+                    if (parsed.crewEntries !== undefined) state.crewEntries = sanitizeCrewsList(parsed.crewEntries);
                     if (parsed.freestyleTournaments !== undefined) state.freestyleTournaments = sanitizeFreestyleList(parsed.freestyleTournaments);
                     state.artistCollectives = (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') ? parsed.artistCollectives : {};
                     state.femaleArtists = sanitizeFemaleArtistsList(parsed.femaleArtists);
@@ -3354,6 +3376,7 @@
                 chronologyEntries: state.chronologyEntries || [],
                         sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                        crewEntries: state.crewEntries || [],
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
@@ -3374,6 +3397,12 @@
             if (tabKey !== 'freestyle') {
                 const fRoot = document.getElementById('freestyle-bracket-modal-root');
                 if (fRoot) fRoot.innerHTML = '';
+            }
+            if (tabKey !== 'crews') {
+                const cRoot = document.getElementById('crew-detail-modal-root');
+                if (cRoot) cRoot.innerHTML = '';
+                const cfRoot = document.getElementById('crew-form-modal-root');
+                if (cfRoot) cfRoot.innerHTML = '';
             }
             state.activeTab = tabKey;
             renderApp();
@@ -3471,6 +3500,8 @@
             if (goatBadge) goatBadge.innerText = (state.curatedLists.goat || []).length;
             const dissBadge = document.getElementById('tab-badge-diss');
             if (dissBadge) dissBadge.innerText = (state.dissEntries || []).length;
+            const crewsBadge = document.getElementById('tab-badge-crews');
+            if (crewsBadge) crewsBadge.innerText = (state.crewEntries || []).length;
             const freestyleBadge = document.getElementById('tab-badge-freestyle');
             if (freestyleBadge) freestyleBadge.innerText = (state.freestyleTournaments || []).length;
             const femaleArtistsBadge = document.getElementById('tab-badge-female_artists');
@@ -3523,6 +3554,7 @@
             const goatMain = document.getElementById('goat-main-section');
             const dissMain = document.getElementById('diss-main-section');
             const freestyleMain = document.getElementById('freestyle-main-section');
+            const crewsMain = document.getElementById('crews-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
             const liveMain = document.getElementById('live-main-section');
             const searchResultsMain = document.getElementById('search-results-main-section');
@@ -3537,6 +3569,7 @@
             if (goatMain) goatMain.classList.toggle('hidden', state.activeTab !== 'goat');
             if (dissMain) dissMain.classList.toggle('hidden', state.activeTab !== 'diss');
             if (freestyleMain) freestyleMain.classList.toggle('hidden', state.activeTab !== 'freestyle');
+            if (crewsMain) crewsMain.classList.toggle('hidden', state.activeTab !== 'crews');
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
             if (liveMain) liveMain.classList.toggle('hidden', state.activeTab !== 'live');
             if (searchResultsMain) searchResultsMain.classList.toggle('hidden', state.activeTab !== 'search');
@@ -3552,6 +3585,7 @@
                 state.activeTab === 'goat' ||
                 state.activeTab === 'diss' ||
                 state.activeTab === 'freestyle' ||
+                state.activeTab === 'crews' ||
                 state.activeTab === 'female_artists' ||
                 state.activeTab === 'live' ||
                 state.activeTab === 'search'
@@ -6196,7 +6230,7 @@
             };
 
             // 3. Meraklısına kart görsellerini uygula
-            const curiosityLabels = { chronology: 'Kronoloji', diss: 'Diss', freestyle: 'Freestyle', featurings: 'Featurings' };
+            const curiosityLabels = { chronology: 'Kronoloji', diss: 'Diss', freestyle: 'Freestyle', featurings: 'Featurings', crews: 'Tayfalar' };
             document.querySelectorAll('[data-curiosity-key]').forEach(btn => {
                 const key = btn.getAttribute('data-curiosity-key');
                 const imgUrl = (HOME_CARD_IMAGES.curiosity && HOME_CARD_IMAGES.curiosity[key]) || '';
@@ -6534,6 +6568,12 @@
 
             if (state.activeTab === 'freestyle') {
                 if (typeof renderFreestyleView === 'function') renderFreestyleView();
+                lucide.createIcons();
+                return;
+            }
+
+            if (state.activeTab === 'crews') {
+                if (typeof renderCrewsView === 'function') renderCrewsView();
                 lucide.createIcons();
                 return;
             }
@@ -7681,6 +7721,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 chronologyEntries: state.chronologyEntries || [],
                 sampleEntries: state.sampleEntries || [],
                         dissEntries: state.dissEntries || [],
+                        crewEntries: state.crewEntries || [],
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
@@ -7753,6 +7794,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     if (parsed.freestyleTournaments) state.freestyleTournaments = sanitizeFreestyleList(parsed.freestyleTournaments);
                     if (parsed.dissEntries) {
                         state.dissEntries = sanitizeDissList(parsed.dissEntries);
+                    if (parsed.crewEntries !== undefined) state.crewEntries = sanitizeCrewsList(parsed.crewEntries);
                     }
                     if (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') {
                         state.artistCollectives = parsed.artistCollectives;
@@ -13891,6 +13933,400 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 lucide.createIcons();
             }
         }
+    
+        // ==========================================
+        // TAYFALAR (EKİPLER / KOLEKTİFLER) MODÜLÜ
+        // ==========================================
+        let crewSearchQuery = '';
+        let selectedCrewId = null;
+        let _crewFormCoverData = '';
+
+        function sanitizeCrewsList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            return rawList.filter(Boolean).map(item => {
+                const members = Array.isArray(item.members)
+                    ? item.members.map(m => String(m || '').trim()).filter(Boolean)
+                    : String(item.members || '').split(/[,\n]+/).map(m => m.trim()).filter(Boolean);
+                return {
+                    id: String(item.id || ('crew_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                    name: String(item.name || '').trim() || 'İsimsiz Tayfa',
+                    era: String(item.era || '').trim(),
+                    cover: String(item.cover || '').trim(),
+                    description: String(item.description || '').trim(),
+                    members
+                };
+            });
+        }
+
+        function setCrewSearchQuery(val) {
+            crewSearchQuery = String(val || '');
+            renderCrewsView();
+            const inp = document.getElementById('crew-search-input');
+            if (inp) {
+                inp.focus();
+                inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+        }
+
+        function renderCrewsView() {
+            const container = document.getElementById('crews-main-section');
+            if (!container) return;
+
+            if (!Array.isArray(state.crewEntries)) state.crewEntries = [];
+
+            const q = crewSearchQuery.toLowerCase().trim();
+            const filtered = state.crewEntries.filter(c => {
+                if (!q) return true;
+                const hay = `${c.name} ${c.era} ${c.description} ${(c.members || []).join(' ')}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            const badge = document.getElementById('tab-badge-crews');
+            if (badge) badge.innerText = state.crewEntries.length;
+
+            const cardsHTML = filtered.length > 0
+                ? filtered.map(c => {
+                    const safeId = escapeHTML(c.id);
+                    const safeName = escapeHTML(c.name);
+                    const safeEra = escapeHTML(c.era || '');
+                    const memberCount = (c.members || []).length;
+                    const initials = safeName.slice(0, 2).toUpperCase();
+                    const coverHTML = c.cover
+                        ? `<img src="${escapeHTML(c.cover)}" alt="${safeName}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy">`
+                        : `<div class="w-full h-full bg-gradient-to-br from-violet-900/60 via-zinc-900 to-indigo-950/80 flex flex-col items-center justify-center gap-1.5">
+                               <span class="text-2xl sm:text-3xl font-black tracking-tight text-violet-200/80">${initials}</span>
+                               <i data-lucide="shield" class="w-4 h-4 text-violet-400/60"></i>
+                           </div>`;
+
+                    return `
+                        <button type="button" onclick="openCrewDetailModal('${safeId}')" class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-violet-400/60 bg-zinc-950/80 transition-all duration-200 hover:shadow-lg hover:shadow-violet-950/40 active:scale-[0.98] text-left">
+                            ${coverHTML}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none"></div>
+                            <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-sm border border-white/10 text-[10px] font-mono font-bold text-violet-200">
+                                ${memberCount} üye
+                            </div>
+                            <div class="absolute inset-x-0 bottom-0 p-2.5 sm:p-3 flex flex-col gap-0.5">
+                                <span class="text-xs sm:text-sm font-extrabold text-white leading-tight line-clamp-2 drop-shadow">${safeName}</span>
+                                ${safeEra ? `<span class="text-[10px] font-mono text-zinc-300/90 truncate">${safeEra}</span>` : ''}
+                            </div>
+                        </button>
+                    `;
+                }).join('')
+                : `<div class="col-span-full glass-panel rounded-2xl border border-dashed border-zinc-700/80 p-10 text-center space-y-2">
+                       <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center mx-auto">
+                           <i data-lucide="shield" class="w-6 h-6 text-violet-400"></i>
+                       </div>
+                       <p class="text-sm font-bold text-zinc-200">${q ? 'Aramayla eşleşen tayfa bulunamadı' : 'Henüz tayfa eklenmemiş'}</p>
+                       <p class="text-xs text-zinc-400">${q ? 'Farklı bir isim veya üye aramayı dene.' : 'İlk rap ekibini eklemek için yukarıdaki "Yeni Tayfa Ekle" butonuna tıkla.'}</p>
+                   </div>`;
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border bg-violet-500/15 text-violet-300 border-violet-500/30">
+                                    ${state.crewEntries.length} Tayfa
+                                </span>
+                                <span class="text-xs text-zinc-500">Türkçe Rap Ekipleri & Kolektifleri</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 mt-1.5">
+                                <i data-lucide="shield" class="w-6 h-6 text-violet-400"></i>
+                                <span>Tayfalar</span>
+                            </h2>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative w-full sm:w-56">
+                                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="crew-search-input" type="text" value="${escapeHTML(crewSearchQuery)}" oninput="setCrewSearchQuery(this.value)" placeholder="Tayfa veya üye ara..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-xs text-white placeholder-zinc-500">
+                            </div>
+                            <button type="button" onclick="openCrewFormModal()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Yeni Tayfa Ekle</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-3.5">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function openCrewDetailModal(crewId) {
+            const crew = (state.crewEntries || []).find(x => x.id === crewId);
+            const root = document.getElementById('crew-detail-modal-root');
+            if (!crew || !root) return;
+            selectedCrewId = crewId;
+
+            const safeName = escapeHTML(crew.name);
+            const safeEra = escapeHTML(crew.era || '');
+            const safeDesc = escapeHTML(crew.description || '');
+            const members = Array.isArray(crew.members) ? crew.members : [];
+            const initials = safeName.slice(0, 2).toUpperCase();
+
+            const coverHTML = crew.cover
+                ? `<img src="${escapeHTML(crew.cover)}" alt="${safeName}" class="w-full h-full object-cover">`
+                : `<div class="w-full h-full bg-gradient-to-br from-violet-900/70 via-zinc-900 to-indigo-950/80 flex items-center justify-center">
+                       <span class="text-4xl font-black text-violet-200/80">${initials}</span>
+                   </div>`;
+
+            const membersHTML = members.length > 0
+                ? members.map(m => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-violet-400/50 text-xs sm:text-sm font-semibold text-zinc-100 transition-colors">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+                        ${escapeHTML(m)}
+                    </span>
+                `).join('')
+                : `<p class="text-xs text-zinc-500">Bu tayfaya henüz üye eklenmemiş.</p>`;
+
+            root.innerHTML = `
+                <div class="fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" onclick="if(event.target===this) closeCrewDetailModal()">
+                    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-zinc-700/80 bg-zinc-950/95 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                        <div class="flex items-start gap-4 p-5 border-b border-zinc-800/80">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-zinc-700/70 shrink-0 bg-zinc-900">
+                                ${coverHTML}
+                            </div>
+                            <div class="flex-1 min-w-0 space-y-1.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-tight">${safeName}</h3>
+                                    <button type="button" onclick="closeCrewDetailModal()" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition-colors shrink-0">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${safeEra ? `<span class="px-2 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/30 text-[11px] font-mono text-violet-300">${safeEra}</span>` : ''}
+                                    <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-300">${members.length} Üye</span>
+                                </div>
+                                ${safeDesc ? `<p class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1">${safeDesc}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="p-5 overflow-y-auto space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                                <i data-lucide="users" class="w-3.5 h-3.5 text-violet-400"></i>
+                                <span>Üyeler</span>
+                            </h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${membersHTML}
+                            </div>
+                        </div>
+
+                        <div class="px-5 py-3.5 border-t border-zinc-800/80 bg-zinc-950/60 flex items-center justify-between gap-2">
+                            <button type="button" onclick="deleteCrew('${escapeHTML(crew.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Sil</span>
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="closeCrewDetailModal(); openCrewFormModal('${escapeHTML(crew.id)}')" class="px-3.5 py-1.5 rounded-xl bg-violet-600/90 hover:bg-violet-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Düzenle</span>
+                                </button>
+                                <button type="button" onclick="closeCrewDetailModal()" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-bold transition-all">
+                                    Kapat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeCrewDetailModal() {
+            const root = document.getElementById('crew-detail-modal-root');
+            if (root) root.innerHTML = '';
+            selectedCrewId = null;
+        }
+
+        function openCrewFormModal(crewId = null) {
+            const root = document.getElementById('crew-form-modal-root');
+            if (!root) return;
+            const existing = crewId ? (state.crewEntries || []).find(x => x.id === crewId) : null;
+            _crewFormCoverData = existing ? (existing.cover || '') : '';
+
+            const safeId = existing ? escapeHTML(existing.id) : '';
+            const safeName = existing ? escapeHTML(existing.name) : '';
+            const safeEra = existing ? escapeHTML(existing.era || '') : '';
+            const safeDesc = existing ? escapeHTML(existing.description || '') : '';
+            const safeMembers = existing ? escapeHTML((existing.members || []).join('\n')) : '';
+
+            root.innerHTML = `
+                <div class="fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" onclick="if(event.target===this) closeCrewFormModal()">
+                    <form onsubmit="submitCrewForm(event, '${safeId}')" class="glass-panel w-full max-w-lg rounded-2xl border border-zinc-700/80 bg-zinc-950/95 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                        <div class="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between">
+                            <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                <i data-lucide="shield" class="w-5 h-5 text-violet-400"></i>
+                                <span>${existing ? 'Tayfayı Düzenle' : 'Yeni Tayfa Ekle'}</span>
+                            </h3>
+                            <button type="button" onclick="closeCrewFormModal()" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-5 overflow-y-auto space-y-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-24 h-24 rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-900 shrink-0 flex items-center justify-center relative" id="crew-cover-preview">
+                                    ${_crewFormCoverData
+                                        ? `<img src="${escapeHTML(_crewFormCoverData)}" class="w-full h-full object-cover">`
+                                        : `<i data-lucide="image" class="w-6 h-6 text-zinc-600"></i>`
+                                    }
+                                </div>
+                                <div class="flex-1 space-y-2">
+                                    <label class="block text-xs font-bold text-zinc-300">Kapak Görseli (Kare önerilir)</label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Görsel Yükle</span>
+                                            <input type="file" accept="image/*" class="hidden" onchange="handleCrewCoverUpload(event)">
+                                        </label>
+                                        <button type="button" onclick="clearCrewCoverPreview()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white text-xs font-semibold">
+                                            Temizle
+                                        </button>
+                                    </div>
+                                    <input id="crew-form-cover-url" type="text" value="${escapeHTML(_crewFormCoverData.startsWith('data:') ? '' : _crewFormCoverData)}" oninput="handleCrewCoverUrlInput(this.value)" placeholder="veya görsel URL yapıştır..." class="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-xs text-white placeholder-zinc-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-zinc-300 mb-1">Tayfa / Ekip Adı *</label>
+                                    <input id="crew-form-name" type="text" required value="${safeName}" placeholder="Örn: İstanbul Trip, 90BPM..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-sm text-white placeholder-zinc-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-300 mb-1">Dönem / Yıl</label>
+                                    <input id="crew-form-era" type="text" value="${safeEra}" placeholder="Örn: 2015–2026" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-sm text-white placeholder-zinc-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-300 mb-1">Üyeler <span class="text-zinc-500 font-normal">(her satıra bir isim veya virgülle ayır)</span></label>
+                                <textarea id="crew-form-members" rows="4" placeholder="Örn:&#10;Heja&#10;No.1&#10;Şam" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-sm text-white placeholder-zinc-500 resize-y">${safeMembers}</textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-300 mb-1">Kısa Açıklama (İsteğe bağlı)</label>
+                                <textarea id="crew-form-desc" rows="2" placeholder="Tayfa hakkında kısa bilgi..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500/60 focus:outline-none text-xs text-white placeholder-zinc-500 resize-y">${safeDesc}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="px-5 py-3.5 border-t border-zinc-800/80 bg-zinc-950/60 flex items-center justify-end gap-2">
+                            <button type="button" onclick="closeCrewFormModal()" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-bold">
+                                İptal
+                            </button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all active:scale-95">
+                                ${existing ? 'Güncelle' : 'Kaydet'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeCrewFormModal() {
+            const root = document.getElementById('crew-form-modal-root');
+            if (root) root.innerHTML = '';
+        }
+
+        function handleCrewCoverUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    const side = Math.min(w, h);
+                    const sx = (w - side) / 2;
+                    const sy = (h - side) / 2;
+                    const target = Math.min(side, MAX);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = target;
+                    canvas.height = target;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+                    _crewFormCoverData = canvas.toDataURL('image/jpeg', 0.85);
+                    const urlInput = document.getElementById('crew-form-cover-url');
+                    if (urlInput) urlInput.value = '';
+                    updateCrewCoverPreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleCrewCoverUrlInput(val) {
+            _crewFormCoverData = String(val || '').trim();
+            updateCrewCoverPreview();
+        }
+
+        function clearCrewCoverPreview() {
+            _crewFormCoverData = '';
+            const urlInput = document.getElementById('crew-form-cover-url');
+            if (urlInput) urlInput.value = '';
+            updateCrewCoverPreview();
+        }
+
+        function updateCrewCoverPreview() {
+            const preview = document.getElementById('crew-cover-preview');
+            if (!preview) return;
+            if (_crewFormCoverData) {
+                preview.innerHTML = `<img src="${escapeHTML(_crewFormCoverData)}" class="w-full h-full object-cover">`;
+            } else {
+                preview.innerHTML = `<i data-lucide="image" class="w-6 h-6 text-zinc-600"></i>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
+
+        function submitCrewForm(event, crewId) {
+            event.preventDefault();
+            const name = (document.getElementById('crew-form-name')?.value || '').trim();
+            if (!name) return;
+            const era = (document.getElementById('crew-form-era')?.value || '').trim();
+            const description = (document.getElementById('crew-form-desc')?.value || '').trim();
+            const rawMembers = (document.getElementById('crew-form-members')?.value || '').trim();
+            const members = rawMembers ? rawMembers.split(/[,\n]+/).map(m => m.trim()).filter(Boolean) : [];
+            const cover = (_crewFormCoverData || '').trim();
+
+            if (!Array.isArray(state.crewEntries)) state.crewEntries = [];
+
+            if (crewId) {
+                const idx = state.crewEntries.findIndex(x => x.id === crewId);
+                if (idx !== -1) {
+                    state.crewEntries[idx] = { ...state.crewEntries[idx], name, era, cover, description, members };
+                }
+            } else {
+                const newId = 'crew_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                state.crewEntries.unshift({ id: newId, name, era, cover, description, members });
+            }
+
+            if (typeof saveStateToLocal === 'function') saveStateToLocal();
+            if (typeof saveToFirebase === 'function') saveToFirebase();
+            else if (typeof persistState === 'function') persistState();
+            else if (typeof saveState === 'function') saveState();
+
+            closeCrewFormModal();
+            renderCrewsView();
+        }
+
+        function deleteCrew(crewId) {
+            if (!confirm('Bu tayfayı silmek istediğine emin misin?')) return;
+            state.crewEntries = (state.crewEntries || []).filter(x => x.id !== crewId);
+            if (typeof saveStateToLocal === 'function') saveStateToLocal();
+            if (typeof saveToFirebase === 'function') saveToFirebase();
+            else if (typeof persistState === 'function') persistState();
+            else if (typeof saveState === 'function') saveState();
+            closeCrewDetailModal();
+            renderCrewsView();
+        }
+
     </script>
 
 </body>
