@@ -14307,10 +14307,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 state.crewEntries.unshift({ id: newId, name, era, cover, description, members });
             }
 
-            if (typeof saveStateToLocal === 'function') saveStateToLocal();
-            if (typeof saveToFirebase === 'function') saveToFirebase();
-            else if (typeof persistState === 'function') persistState();
-            else if (typeof saveState === 'function') saveState();
+            saveToStorage();
 
             closeCrewFormModal();
             renderCrewsView();
@@ -14319,10 +14316,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
         function deleteCrew(crewId) {
             if (!confirm('Bu tayfayı silmek istediğine emin misin?')) return;
             state.crewEntries = (state.crewEntries || []).filter(x => x.id !== crewId);
-            if (typeof saveStateToLocal === 'function') saveStateToLocal();
-            if (typeof saveToFirebase === 'function') saveToFirebase();
-            else if (typeof persistState === 'function') persistState();
-            else if (typeof saveState === 'function') saveState();
+            saveToStorage();
             closeCrewDetailModal();
             renderCrewsView();
         }
