@@ -2571,7 +2571,13 @@
             return [...state.records].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))[0];
         }
 
-        function queryDeezerOnce(query) {
+        function extractDeezerAlbumHash(url) {
+            if (!url || typeof url !== 'string') return '';
+            const m = url.match(/\/cover\/([a-f0-9]+)\//i);
+            return m ? m[1].toLowerCase() : '';
+        }
+
+        function queryDeezerOnce(query, preferredCover = '') {
             return new Promise((resolve) => {
                 if (!query) return resolve(null);
                 const cbName = 'bg_dz_prev_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -2589,11 +2595,37 @@
 
                 window[cbName] = function(res) {
                     cleanup();
-                    const item = res && Array.isArray(res.data) ? res.data.find(d => d.preview) : null;
-                    resolve(item ? item.preview : null);
+                    if (!res || !Array.isArray(res.data)) {
+                        resolve(null);
+                        return;
+                    }
+                    const itemsWithPreview = res.data.filter(d => d.preview);
+                    if (itemsWithPreview.length === 0) {
+                        resolve(null);
+                        return;
+                    }
+                    if (preferredCover) {
+                        const targetHash = extractDeezerAlbumHash(preferredCover);
+                        const matched = itemsWithPreview.find(d => {
+                            const cBig = d.album?.cover_big || '';
+                            const cMed = d.album?.cover_medium || '';
+                            const cXl = d.album?.cover_xl || '';
+                            if (cBig === preferredCover || cMed === preferredCover || cXl === preferredCover) return true;
+                            if (targetHash) {
+                                const h = extractDeezerAlbumHash(cBig || cMed || cXl);
+                                if (h && h === targetHash) return true;
+                            }
+                            return false;
+                        });
+                        if (matched) {
+                            resolve(matched.preview);
+                            return;
+                        }
+                    }
+                    resolve(itemsWithPreview[0].preview);
                 };
 
-                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=8&output=jsonp&callback=${cbName}`;
+                script.src = `https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=15&output=jsonp&callback=${cbName}`;
                 script.onerror = () => {
                     cleanup();
                     resolve(null);
@@ -2633,7 +2665,7 @@
             });
         }
 
-        async function fetchDeezerPreviewOnly(title, artist) {
+        async function fetchDeezerPreviewOnly(title, artist, preferredCover = '') {
             const {
                 cleanTitle,
                 cleanArtist,
@@ -2651,7 +2683,7 @@
 
             const uniqueQueries = [...new Set(candidates.filter(Boolean))];
             for (const q of uniqueQueries) {
-                const dzPreview = await queryDeezerOnce(q);
+                const dzPreview = await queryDeezerOnce(q, preferredCover);
                 if (dzPreview) return dzPreview;
             }
 
@@ -2719,7 +2751,7 @@
             currentBgRecordId = latest.id;
             if (hintEl) hintEl.innerText = 'Deezer önizlemesi aranıyor...';
 
-            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist);
+            const previewUrl = await fetchDeezerPreviewOnly(latest.title, latest.artist, latest.cover || '');
             if (currentBgRecordId !== latest.id) return;
 
             if (!previewUrl) {
@@ -4764,7 +4796,7 @@
             if (hintEl) hintEl.innerText = hideTrackInfo ? 'Gizli önizleme aranıyor...' : `"${title}" aranıyor...`;
             showToast(hideTrackInfo ? 'Şarkı önizlemesi yükleniyor...' : `"${title}" önizlemesi yükleniyor...`, 'info');
 
-            const previewUrl = await fetchDeezerPreviewOnly(title, artist);
+            const previewUrl = await fetchDeezerPreviewOnly(title, artist, cover);
             if (activeCoverTrackKey !== trackKey) return;
 
             if (!previewUrl) {
