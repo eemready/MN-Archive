@@ -1577,6 +1577,18 @@
                 </div>
             </div>
 
+            <!-- BİR GÜN ÇIKACAKLAR (Dinamik Satırlar) -->
+            <div class="glass-panel rounded-2xl p-4 border border-zinc-800/90 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-purple-300 to-pink-300 flex items-center gap-1.5">
+                        <i data-lucide="hourglass" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                        <span>BİR GÜN ÇIKACAKLAR</span>
+                    </div>
+                    <span id="someday-tracks-count" class="font-mono text-[10px] font-semibold text-cyan-300/90">0</span>
+                </div>
+                <div id="someday-tracks-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+            </div>
+
             <!-- Özet İstatistik Kartı -->
             <div class="glass-panel rounded-2xl p-4 border border-zinc-800/90 space-y-3">
                 <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
@@ -3074,6 +3086,7 @@
             artistCollectives: {},
             femaleArtists: [],
             releaseNightTracks: ['', '', ''],
+            somedayReleaseTracks: ['', '', ''],
             artistPhotos: {},
             homeCardImages: null,
             curatedLists: {
@@ -3217,6 +3230,11 @@
                     if (!isActivelyEditingRn) {
                         state.releaseNightTracks = normalizeReleaseNightTracks(remoteData.releaseNightTracks);
                     }
+                    const activeElSomeday = document.activeElement;
+                    const isActivelyEditingSomeday = (activeElSomeday && activeElSomeday.dataset && activeElSomeday.dataset.somedayIdx !== undefined) || (Date.now() - somedayLastLocalEditAt < 1500);
+                    if (!isActivelyEditingSomeday && remoteData.somedayReleaseTracks !== undefined) {
+                        state.somedayReleaseTracks = normalizeReleaseNightTracks(remoteData.somedayReleaseTracks);
+                    }
                     state.curatedLists = sanitizeCuratedLists(remoteData.curatedLists);
                     state.artistPhotos = (remoteData.artistPhotos && typeof remoteData.artistPhotos === 'object') ? remoteData.artistPhotos : {};
                     if (remoteData.homeCardImages && typeof remoteData.homeCardImages === 'object') {
@@ -3240,6 +3258,9 @@
                         artistCollectives: state.artistCollectives || {},
                         femaleArtists: state.femaleArtists || [],
                         releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
+                somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
+                    somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
+                        somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
                         curatedLists: state.curatedLists,
                         artistPhotos: state.artistPhotos,
                         settings: state.settings
@@ -3254,6 +3275,7 @@
                         updateTabNavigationUI();
                         updateStats();
                         renderReleaseNightTracks();
+                        renderSomedayTracks();
                     } else {
                         renderApp();
                     }
@@ -3293,6 +3315,7 @@
                         artistCollectives: state.artistCollectives || {},
                     femaleArtists: state.femaleArtists || [],
                     releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
+                somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
                     curatedLists: state.curatedLists,
                     artistPhotos: state.artistPhotos || {},
                 homeCardImages: getHomeCardImages(),
@@ -3335,6 +3358,7 @@
                     state.artistCollectives = (parsed.artistCollectives && typeof parsed.artistCollectives === 'object') ? parsed.artistCollectives : {};
                     state.femaleArtists = sanitizeFemaleArtistsList(parsed.femaleArtists);
                     state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
+                    state.somedayReleaseTracks = normalizeReleaseNightTracks(parsed.somedayReleaseTracks);
 
                     if (parsed.curatedLists) {
                         state.curatedLists = {
@@ -3380,6 +3404,7 @@
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
+                somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
                 curatedLists: state.curatedLists,
                 artistPhotos: state.artistPhotos || {},
                 homeCardImages: getHomeCardImages(),
@@ -7725,6 +7750,7 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                 freestyleTournaments: state.freestyleTournaments || [],
                         artistCollectives: state.artistCollectives || {},
                 releaseNightTracks: normalizeReleaseNightTracks(state.releaseNightTracks),
+                somedayReleaseTracks: normalizeReleaseNightTracks(state.somedayReleaseTracks),
                 artistPhotos: state.artistPhotos || {},
                 homeCardImages: getHomeCardImages(),
                 curatedLists: state.curatedLists
@@ -7801,6 +7827,9 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                     }
                     if (parsed.releaseNightTracks) {
                         state.releaseNightTracks = normalizeReleaseNightTracks(parsed.releaseNightTracks);
+                    }
+                    if (parsed.somedayReleaseTracks) {
+                        state.somedayReleaseTracks = normalizeReleaseNightTracks(parsed.somedayReleaseTracks);
                     }
                     if (parsed.artistPhotos && typeof parsed.artistPhotos === 'object') {
                         state.artistPhotos = parsed.artistPhotos;
@@ -7921,6 +7950,18 @@ if (state.filters.era === '2026' && y !== 2026) return false;
                             }
                         });
                         state.releaseNightTracks = normalizeReleaseNightTracks(merged);
+                    }
+
+                    if (parsed.somedayReleaseTracks) {
+                        const existingSomeday = normalizeReleaseNightTracks(state.somedayReleaseTracks).filter(t => t.trim() !== '');
+                        const incomingSomeday = normalizeReleaseNightTracks(parsed.somedayReleaseTracks).filter(t => t.trim() !== '');
+                        const mergedSomeday = [...existingSomeday];
+                        incomingSomeday.forEach(t => {
+                            if (!mergedSomeday.some(m => m.toLocaleLowerCase('tr-TR') === t.toLocaleLowerCase('tr-TR'))) {
+                                mergedSomeday.push(t);
+                            }
+                        });
+                        state.somedayReleaseTracks = normalizeReleaseNightTracks(mergedSomeday);
                     }
 
                     if (parsed.curatedLists) {
@@ -8601,11 +8642,178 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             renderReleaseNightTracks(true);
         }
 
+        function updateSomedayTracksBadge() {
+            const countEl = document.getElementById('someday-tracks-count');
+            if (!countEl) return;
+            const filledCount = (state.somedayReleaseTracks || []).filter(t => String(t || '').trim() !== '').length;
+            countEl.innerText = filledCount;
+        }
+
+        let somedaySaveDebounceTimer = null;
+        let somedayLastLocalEditAt = 0;
+
+        function scheduleSomedayPersist() {
+            somedayLastLocalEditAt = Date.now();
+            if (somedaySaveDebounceTimer) clearTimeout(somedaySaveDebounceTimer);
+            somedaySaveDebounceTimer = setTimeout(() => {
+                somedaySaveDebounceTimer = null;
+                saveToStorage();
+            }, 650);
+        }
+
+        function flushSomedayPersist() {
+            if (somedaySaveDebounceTimer) {
+                clearTimeout(somedaySaveDebounceTimer);
+                somedaySaveDebounceTimer = null;
+                saveToStorage();
+            }
+        }
+
+        function updateSomedayRowVisual(idx, val) {
+            const listEl = document.getElementById('someday-tracks-list');
+            if (!listEl) return;
+            const row = listEl.children[idx];
+            if (!row) return;
+            const hasText = val.trim().length > 0;
+            const numSpan = row.querySelector('span');
+            if (numSpan) {
+                numSpan.className = `font-mono text-[10px] w-4 text-right shrink-0 ${hasText ? 'text-cyan-300 font-bold' : 'text-zinc-600'}`;
+            }
+            const clearBtn = row.querySelector('button');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !hasText);
+            }
+        }
+
+        function appendSomedayEmptyRow(idx) {
+            const listEl = document.getElementById('someday-tracks-list');
+            if (!listEl) return;
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'flex items-center gap-1.5 group';
+            rowDiv.innerHTML = `
+                <span class="font-mono text-[10px] w-4 text-right shrink-0 text-zinc-600">${idx + 1}.</span>
+                <input
+                    type="text"
+                    data-someday-idx="${idx}"
+                    value=""
+                    oninput="onSomedayTrackInput(${idx}, this.value)"
+                    onkeydown="onSomedayTrackKeydown(event, ${idx})"
+                    onblur="flushSomedayPersist()"
+                    placeholder="Sanatçı - Şarkı..."
+                    class="w-full bg-zinc-950/85 border border-zinc-800/90 focus:border-cyan-400/60 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
+                >
+                <button type="button" onclick="removeSomedayTrack(${idx})" class="hidden p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-zinc-900 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" title="Satırı sil">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+            `;
+            listEl.appendChild(rowDiv);
+            if (typeof lucide !== 'undefined') lucide.createIcons({ nodes: [rowDiv] });
+        }
+
+        function renderSomedayTracks(forceFull = false) {
+            const listEl = document.getElementById('someday-tracks-list');
+            if (!listEl) return;
+
+            const activeEl = document.activeElement;
+            const isTyping = !!(activeEl && activeEl.dataset && activeEl.dataset.somedayIdx !== undefined);
+
+            if (isTyping && !forceFull) {
+                updateSomedayTracksBadge();
+                return;
+            }
+
+            const focusedIdx = isTyping ? Number(activeEl.dataset.somedayIdx) : null;
+            const selStart = focusedIdx !== null ? activeEl.selectionStart : null;
+            const selEnd = focusedIdx !== null ? activeEl.selectionEnd : null;
+
+            state.somedayReleaseTracks = normalizeReleaseNightTracks(state.somedayReleaseTracks);
+            updateSomedayTracksBadge();
+
+            listEl.innerHTML = state.somedayReleaseTracks.map((val, idx) => {
+                const hasText = val.trim().length > 0;
+                return `
+                    <div class="flex items-center gap-1.5 group">
+                        <span class="font-mono text-[10px] w-4 text-right shrink-0 ${hasText ? 'text-cyan-300 font-bold' : 'text-zinc-600'}">${idx + 1}.</span>
+                        <input
+                            type="text"
+                            data-someday-idx="${idx}"
+                            value="${escapeHTML(val)}"
+                            oninput="onSomedayTrackInput(${idx}, this.value)"
+                            onkeydown="onSomedayTrackKeydown(event, ${idx})"
+                            onblur="flushSomedayPersist()"
+                            placeholder="Sanatçı - Şarkı..."
+                            class="w-full bg-zinc-950/85 border border-zinc-800/90 focus:border-cyan-400/60 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
+                        >
+                        <button type="button" onclick="removeSomedayTrack(${idx})" class="${hasText ? '' : 'hidden '}p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-zinc-900 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" title="Satırı sil">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons({ nodes: [listEl] });
+
+            if (focusedIdx !== null) {
+                const targetInput = listEl.querySelector(`input[data-someday-idx="${focusedIdx}"]`);
+                if (targetInput) {
+                    targetInput.focus();
+                    if (selStart !== null && selEnd !== null) {
+                        try { targetInput.setSelectionRange(selStart, selEnd); } catch (e) {}
+                    }
+                }
+            }
+        }
+
+        function onSomedayTrackInput(idx, value) {
+            if (!Array.isArray(state.somedayReleaseTracks)) {
+                state.somedayReleaseTracks = normalizeReleaseNightTracks([]);
+            }
+            state.somedayReleaseTracks[idx] = value;
+
+            if (idx === state.somedayReleaseTracks.length - 1 && value.trim().length > 0) {
+                state.somedayReleaseTracks.push('');
+                appendSomedayEmptyRow(state.somedayReleaseTracks.length - 1);
+            }
+
+            updateSomedayRowVisual(idx, value);
+            updateSomedayTracksBadge();
+            scheduleSomedayPersist();
+        }
+
+        function onSomedayTrackKeydown(event, idx) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                flushSomedayPersist();
+                const nextInput = document.querySelector(`#someday-tracks-list input[data-someday-idx="${idx + 1}"]`);
+                if (nextInput) {
+                    nextInput.focus();
+                } else {
+                    state.somedayReleaseTracks.push('');
+                    appendSomedayEmptyRow(state.somedayReleaseTracks.length - 1);
+                    const created = document.querySelector(`#someday-tracks-list input[data-someday-idx="${idx + 1}"]`);
+                    if (created) created.focus();
+                }
+            }
+        }
+
+        function removeSomedayTrack(idx) {
+            if (!Array.isArray(state.somedayReleaseTracks)) return;
+            state.somedayReleaseTracks.splice(idx, 1);
+            state.somedayReleaseTracks = normalizeReleaseNightTracks(state.somedayReleaseTracks);
+            if (somedaySaveDebounceTimer) {
+                clearTimeout(somedaySaveDebounceTimer);
+                somedaySaveDebounceTimer = null;
+            }
+            saveToStorage();
+            renderSomedayTracks(true);
+        }
+
         function initReleaseNightCountdown() {
             updateReleaseNightCountdown();
             if (releaseNightTimer) clearInterval(releaseNightTimer);
             releaseNightTimer = setInterval(updateReleaseNightCountdown, 1000);
             renderReleaseNightTracks();
+            renderSomedayTracks();
         }
 
 
