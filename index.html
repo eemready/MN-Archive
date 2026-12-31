@@ -1326,10 +1326,10 @@
                         </div>
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-white leading-tight">Meraklısına</h2>
-                            <p class="text-[11px] text-zinc-400">Kronoloji, diss tarihi, freestyle turnuvaları, feat, tayfa ve RAP-ID kimlik arşivi</p>
+                            <p class="text-[11px] text-zinc-400">Kronoloji, diss tarihi, freestyle turnuvaları, feat, tayfa, RAP-ID ve Arşiv Unutmaz</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
                         <button type="button" data-curiosity-key="chronology" onclick="setMainTab('chronology')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-amber-500/25 hover:border-amber-400/60 bg-gradient-to-br from-amber-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
@@ -1387,6 +1387,16 @@
                                 <span class="text-xs sm:text-sm font-bold text-cyan-100 group-hover:text-white truncate">RAP-ID</span>
                             </span>
                             <span id="tab-badge-rapid" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-cyan-300 border border-cyan-500/25 shrink-0">0</span>
+                        </button>
+
+                        <button type="button" data-curiosity-key="arsivunutmaz" onclick="setMainTab('arsivunutmaz')" class="glass-panel relative overflow-hidden rounded-xl px-3.5 py-3 border border-fuchsia-500/25 hover:border-fuchsia-400/60 bg-gradient-to-br from-fuchsia-500/15 to-zinc-950/60 flex items-center justify-between gap-2 transition-all active:scale-95 text-left group">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="camera" class="w-4 h-4 text-fuchsia-400"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-bold text-fuchsia-100 group-hover:text-white truncate">Arşiv Unutmaz</span>
+                            </span>
+                            <span id="tab-badge-arsivunutmaz" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-zinc-950/80 text-fuchsia-300 border border-fuchsia-500/25 shrink-0">0</span>
                         </button>
                     </div>
                 </div>
@@ -1538,6 +1548,9 @@
 
             <!-- SEKME 9D: RAP-ID -->
             <section id="rapid-main-section" class="hidden space-y-4"></section>
+
+            <!-- SEKME 9E: ARŞİV UNUTMAZ -->
+            <section id="arsivunutmaz-main-section" class="hidden space-y-4"></section>
 
             <!-- SEKME 10: KADIN SANATÇILAR -->
             <section id="female-artists-main-section" class="hidden space-y-4"></section>
@@ -3580,6 +3593,8 @@
             if (crewsBadge) crewsBadge.innerText = (state.crewEntries || []).length;
             const rapidBadge = document.getElementById('tab-badge-rapid');
             if (rapidBadge) rapidBadge.innerText = (state.rapIdEntries || []).length;
+            const arsivUnutmazBadge = document.getElementById('tab-badge-arsivunutmaz');
+            if (arsivUnutmazBadge) arsivUnutmazBadge.innerText = (state.arsivUnutmazEntries || []).length;
             const freestyleBadge = document.getElementById('tab-badge-freestyle');
             if (freestyleBadge) freestyleBadge.innerText = (state.freestyleTournaments || []).length;
             const femaleArtistsBadge = document.getElementById('tab-badge-female_artists');
@@ -3634,6 +3649,7 @@
             const freestyleMain = document.getElementById('freestyle-main-section');
             const crewsMain = document.getElementById('crews-main-section');
             const rapidMain = document.getElementById('rapid-main-section');
+            const arsivUnutmazMain = document.getElementById('arsivunutmaz-main-section');
             const femaleArtistsMain = document.getElementById('female-artists-main-section');
             const liveMain = document.getElementById('live-main-section');
             const searchResultsMain = document.getElementById('search-results-main-section');
@@ -3650,6 +3666,7 @@
             if (freestyleMain) freestyleMain.classList.toggle('hidden', state.activeTab !== 'freestyle');
             if (crewsMain) crewsMain.classList.toggle('hidden', state.activeTab !== 'crews');
             if (rapidMain) rapidMain.classList.toggle('hidden', state.activeTab !== 'rapid');
+            if (arsivUnutmazMain) arsivUnutmazMain.classList.toggle('hidden', state.activeTab !== 'arsivunutmaz');
             if (femaleArtistsMain) femaleArtistsMain.classList.toggle('hidden', state.activeTab !== 'female_artists');
             if (liveMain) liveMain.classList.toggle('hidden', state.activeTab !== 'live');
             if (searchResultsMain) searchResultsMain.classList.toggle('hidden', state.activeTab !== 'search');
@@ -3667,6 +3684,7 @@
                 state.activeTab === 'freestyle' ||
                 state.activeTab === 'crews' ||
                 state.activeTab === 'rapid' ||
+                state.activeTab === 'arsivunutmaz' ||
                 state.activeTab === 'female_artists' ||
                 state.activeTab === 'live' ||
                 state.activeTab === 'search'
@@ -6311,7 +6329,7 @@
             };
 
             // 3. Meraklısına kart görsellerini uygula
-            const curiosityLabels = { chronology: 'Kronoloji', diss: 'Diss', freestyle: 'Freestyle', featurings: 'Featurings', crews: 'Tayfalar', rapid: 'RAP-ID' };
+            const curiosityLabels = { chronology: 'Kronoloji', diss: 'Diss', freestyle: 'Freestyle', featurings: 'Featurings', crews: 'Tayfalar', rapid: 'RAP-ID', arsivunutmaz: 'Arşiv Unutmaz' };
             document.querySelectorAll('[data-curiosity-key]').forEach(btn => {
                 const key = btn.getAttribute('data-curiosity-key');
                 const imgUrl = (HOME_CARD_IMAGES.curiosity && HOME_CARD_IMAGES.curiosity[key]) || '';
@@ -14939,6 +14957,307 @@ if (state.filters.era === '2026' && y !== 2026) return false;
             };
         }
 
+    </script>
+
+
+    <script>
+        // ============================================================
+        // ARŞİV UNUTMAZ MODÜLÜ (Görsel + Metin, localStorage kalıcı)
+        // ============================================================
+        const ARSIV_UNUTMAZ_STORAGE_KEY = 'mn_archive_arsivunutmaz_v1';
+
+        function loadArsivUnutmazFromStorage() {
+            try {
+                const raw = localStorage.getItem(ARSIV_UNUTMAZ_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.arsivUnutmazEntries = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            if (!Array.isArray(state.arsivUnutmazEntries)) {
+                state.arsivUnutmazEntries = [];
+            }
+        }
+
+        function saveArsivUnutmazToStorage() {
+            try {
+                localStorage.setItem(ARSIV_UNUTMAZ_STORAGE_KEY, JSON.stringify(state.arsivUnutmazEntries || []));
+            } catch (e) {
+                alert('Görsel boyutu çok büyük olduğu için kaydedilemedi. Daha küçük bir görsel veya URL deneyebilirsin.');
+            }
+            if (typeof saveToStorage === 'function') {
+                try { saveToStorage(); } catch (e) {}
+            }
+        }
+
+        function escapeArsivUnutmazHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function ensureArsivUnutmazModals() {
+            if (!document.getElementById('arsivunutmaz-detail-modal')) {
+                const detailModal = document.createElement('div');
+                detailModal.id = 'arsivunutmaz-detail-modal';
+                detailModal.className = 'hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+                detailModal.onclick = (e) => { if (e.target === detailModal) closeArsivUnutmazDetailModal(); };
+                detailModal.innerHTML = `<div id="arsivunutmaz-detail-content" class="glass-panel w-full max-w-2xl rounded-2xl border border-zinc-700/80 bg-zinc-950/95 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"></div>`;
+                document.body.appendChild(detailModal);
+            }
+            if (!document.getElementById('arsivunutmaz-form-modal')) {
+                const formModal = document.createElement('div');
+                formModal.id = 'arsivunutmaz-form-modal';
+                formModal.className = 'hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+                formModal.onclick = (e) => { if (e.target === formModal) closeArsivUnutmazFormModal(); };
+                formModal.innerHTML = `
+                    <div class="glass-panel w-full max-w-lg rounded-2xl border border-zinc-700/80 bg-zinc-950/95 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <div class="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3 mb-4">
+                            <h3 id="arsivunutmaz-form-title" class="text-base font-bold text-white">Yeni Arşiv Unutmaz Kaydı</h3>
+                            <button type="button" onclick="closeArsivUnutmazFormModal()" class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white flex items-center justify-center">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <form id="arsivunutmaz-form" onsubmit="saveArsivUnutmazForm(event)" class="space-y-3 text-xs">
+                            <input type="hidden" id="arsivunutmaz-edit-id" />
+                            <input type="hidden" id="arsivunutmaz-image-data" />
+                            <div>
+                                <label class="block text-zinc-400 mb-1">Görsel Yükle (Bilgisayardan)</label>
+                                <input id="arsivunutmaz-input-file" type="file" accept="image/*" onchange="handleArsivUnutmazFile(event)" class="w-full rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2 text-zinc-200 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-fuchsia-500/20 file:text-fuchsia-300 hover:file:bg-fuchsia-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-zinc-400 mb-1">veya Görsel URL</label>
+                                <input id="arsivunutmaz-input-url" type="url" placeholder="https://..." oninput="handleArsivUnutmazUrl(event)" class="w-full rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2 text-white focus:outline-none focus:border-fuchsia-400" />
+                            </div>
+                            <div id="arsivunutmaz-preview-wrap" class="hidden rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900/60">
+                                <img id="arsivunutmaz-preview-img" src="" alt="Önizleme" class="w-full max-h-56 object-contain bg-black/40" />
+                            </div>
+                            <div>
+                                <label class="block text-zinc-400 mb-1">Metin *</label>
+                                <textarea id="arsivunutmaz-input-text" required rows="4" placeholder="Unutulmaması gereken an, olay veya söz..." class="w-full rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2 text-white focus:outline-none focus:border-fuchsia-400"></textarea>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-2">
+                                <button type="button" onclick="closeArsivUnutmazFormModal()" class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white font-semibold">İptal</button>
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-semibold shadow-lg shadow-fuchsia-900/30">Kaydet</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                document.body.appendChild(formModal);
+                if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+            }
+        }
+
+        function handleArsivUnutmazFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('arsivunutmaz-image-data').value = dataUrl;
+                document.getElementById('arsivunutmaz-input-url').value = '';
+                const wrap = document.getElementById('arsivunutmaz-preview-wrap');
+                const img = document.getElementById('arsivunutmaz-preview-img');
+                if (wrap && img) {
+                    img.src = dataUrl;
+                    wrap.classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleArsivUnutmazUrl(event) {
+            const url = (event.target.value || '').trim();
+            document.getElementById('arsivunutmaz-image-data').value = url;
+            const wrap = document.getElementById('arsivunutmaz-preview-wrap');
+            const img = document.getElementById('arsivunutmaz-preview-img');
+            if (url && wrap && img) {
+                img.src = url;
+                wrap.classList.remove('hidden');
+            } else if (wrap) {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function renderArsivUnutmazView() {
+            const container = document.getElementById('arsivunutmaz-main-section');
+            if (!container) return;
+            loadArsivUnutmazFromStorage();
+            const entries = state.arsivUnutmazEntries || [];
+
+            const badge = document.getElementById('tab-badge-arsivunutmaz');
+            if (badge) badge.innerText = entries.length;
+
+            let cardsHtml = '';
+            if (entries.length === 0) {
+                cardsHtml = `
+                    <div class="glass-panel rounded-2xl p-8 border border-zinc-800/80 text-center space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center">
+                            <i data-lucide="camera" class="w-6 h-6 text-fuchsia-400"></i>
+                        </div>
+                        <p class="text-sm text-zinc-300 font-semibold">Henüz kayıt yok</p>
+                        <p class="text-xs text-zinc-500">Görsel ve metin ekleyerek Arşiv Unutmaz köşesini doldurabilirsin.</p>
+                        <button type="button" onclick="openArsivUnutmazFormModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i> İlk Kaydı Ekle
+                        </button>
+                    </div>
+                `;
+            } else {
+                cardsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">` +
+                    entries.map(item => {
+                        const safeText = escapeArsivUnutmazHtml(item.text || '');
+                        const safeImg = item.image ? escapeArsivUnutmazHtml(item.image) : '';
+                        const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('tr-TR') : '';
+                        return `
+                            <div onclick="openArsivUnutmazDetailModal('${escapeArsivUnutmazHtml(item.id)}')" class="glass-panel rounded-2xl overflow-hidden border border-zinc-800/90 hover:border-fuchsia-400/50 transition-all cursor-pointer group flex flex-col">
+                                ${safeImg ? `<div class="aspect-video w-full bg-zinc-950 overflow-hidden"><img src="${safeImg}" alt="Arşiv görseli" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" /></div>` : ''}
+                                <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                                    <p class="text-xs sm:text-sm text-zinc-200 whitespace-pre-line line-clamp-4">${safeText}</p>
+                                    ${dateStr ? `<span class="text-[10px] font-mono text-zinc-500">${dateStr}</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') + `</div>`;
+            }
+
+            container.innerHTML = `
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-zinc-800/90 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center">
+                            <i data-lucide="camera" class="w-5 h-5 text-fuchsia-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Arşiv Unutmaz</h2>
+                            <p class="text-xs text-zinc-400">Görsel ve metin kayıtları tarayıcıda kalıcı olarak saklanır</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openArsivUnutmazFormModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Yeni Ekle
+                    </button>
+                </div>
+                ${cardsHtml}
+            `;
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        }
+
+        function openArsivUnutmazDetailModal(id) {
+            const item = (state.arsivUnutmazEntries || []).find(x => x.id === id);
+            if (!item) return;
+            ensureArsivUnutmazModals();
+            const modal = document.getElementById('arsivunutmaz-detail-modal');
+            const box = document.getElementById('arsivunutmaz-detail-content');
+            const safeText = escapeArsivUnutmazHtml(item.text || '');
+            const safeImg = item.image ? escapeArsivUnutmazHtml(item.image) : '';
+            const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('tr-TR') : '';
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3 mb-4">
+                    <span class="text-xs font-mono text-fuchsia-300">${dateStr || 'Arşiv Unutmaz'}</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeArsivUnutmazDetailModal(); openArsivUnutmazFormModal('${escapeArsivUnutmazHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-fuchsia-400 text-xs text-zinc-200 font-semibold">Düzenle</button>
+                        <button type="button" onclick="deleteArsivUnutmaz('${escapeArsivUnutmazHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-xs text-rose-300 font-semibold">Sil</button>
+                        <button type="button" onclick="closeArsivUnutmazDetailModal()" class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                ${safeImg ? `<div class="rounded-xl overflow-hidden border border-zinc-800 bg-black/50 mb-4"><img src="${safeImg}" alt="Arşiv görseli" class="w-full max-h-[60vh] object-contain mx-auto" /></div>` : ''}
+                <p class="text-sm text-zinc-100 whitespace-pre-line leading-relaxed">${safeText}</p>
+            `;
+            modal.classList.remove('hidden');
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        }
+
+        function closeArsivUnutmazDetailModal() {
+            const m = document.getElementById('arsivunutmaz-detail-modal');
+            if (m) m.classList.add('hidden');
+        }
+
+        function openArsivUnutmazFormModal(id) {
+            ensureArsivUnutmazModals();
+            const modal = document.getElementById('arsivunutmaz-form-modal');
+            const title = document.getElementById('arsivunutmaz-form-title');
+            const item = id ? (state.arsivUnutmazEntries || []).find(x => x.id === id) : null;
+
+            title.innerText = item ? 'Kaydı Düzenle' : 'Yeni Arşiv Unutmaz Kaydı';
+            document.getElementById('arsivunutmaz-edit-id').value = item ? item.id : '';
+            document.getElementById('arsivunutmaz-input-file').value = '';
+            document.getElementById('arsivunutmaz-image-data').value = item ? (item.image || '') : '';
+            const isUrl = item && item.image && /^https?:\/\//i.test(item.image);
+            document.getElementById('arsivunutmaz-input-url').value = isUrl ? item.image : '';
+            document.getElementById('arsivunutmaz-input-text').value = item ? (item.text || '') : '';
+
+            const wrap = document.getElementById('arsivunutmaz-preview-wrap');
+            const img = document.getElementById('arsivunutmaz-preview-img');
+            if (item && item.image && wrap && img) {
+                img.src = item.image;
+                wrap.classList.remove('hidden');
+            } else if (wrap) {
+                wrap.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeArsivUnutmazFormModal() {
+            const m = document.getElementById('arsivunutmaz-form-modal');
+            if (m) m.classList.add('hidden');
+        }
+
+        function saveArsivUnutmazForm(event) {
+            event.preventDefault();
+            loadArsivUnutmazFromStorage();
+            const id = document.getElementById('arsivunutmaz-edit-id').value.trim();
+            const image = document.getElementById('arsivunutmaz-image-data').value.trim();
+            const text = document.getElementById('arsivunutmaz-input-text').value.trim();
+            if (!text) return;
+
+            if (id) {
+                const idx = state.arsivUnutmazEntries.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    state.arsivUnutmazEntries[idx] = { ...state.arsivUnutmazEntries[idx], image, text };
+                }
+            } else {
+                const newId = 'au_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                state.arsivUnutmazEntries.unshift({ id: newId, image, text, createdAt: Date.now() });
+            }
+
+            saveArsivUnutmazToStorage();
+            closeArsivUnutmazFormModal();
+            renderArsivUnutmazView();
+        }
+
+        function deleteArsivUnutmaz(id) {
+            if (!confirm('Bu Arşiv Unutmaz kaydını silmek istediğine emin misin?')) return;
+            loadArsivUnutmazFromStorage();
+            state.arsivUnutmazEntries = state.arsivUnutmazEntries.filter(x => x.id !== id);
+            saveArsivUnutmazToStorage();
+            closeArsivUnutmazDetailModal();
+            renderArsivUnutmazView();
+        }
+
+        // Load badge count on startup
+        document.addEventListener('DOMContentLoaded', () => {
+            loadArsivUnutmazFromStorage();
+            const badge = document.getElementById('tab-badge-arsivunutmaz');
+            if (badge) badge.innerText = (state.arsivUnutmazEntries || []).length;
+        });
+
+        // Hook setMainTab so switching to 'arsivunutmaz' renders immediately
+        if (typeof setMainTab === 'function') {
+            const _prevSetMainTabForAU = setMainTab;
+            setMainTab = function(tabName) {
+                _prevSetMainTabForAU(tabName);
+                if (tabName === 'arsivunutmaz') {
+                    renderArsivUnutmazView();
+                }
+            };
+        }
     </script>
 
 </body>
